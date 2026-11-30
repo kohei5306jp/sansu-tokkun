@@ -69,7 +69,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .q .box{display:inline-block;min-width:16vmin;border:.7vmin dashed #e53935;border-radius:3vmin;color:#e53935}
 .hintArea{flex:1;display:flex;flex-direction:column;min-height:0;gap:1vmin}
 .hintArea .bugs{background:#fff;border:.5vmin dashed #a5d6a7}
-.hintArea.hide .bugs{visibility:hidden}
+.hintArea.hide{display:none}
+.hintArea{flex:1.2}
 .hintArea .tasu{font-size:4vmin}
 .choices{display:flex;gap:2.5vmin}
 .choices button{flex:1;font-size:10vmin;padding:2vmin 0;background:#fff;border:.7vmin solid #222}
@@ -77,7 +78,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .choices button.ng{background:#bbb;color:#777;border-color:#999;animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2vmin)}75%{transform:translateX(2vmin)}}
 .hintBtn{font-size:3.8vmin;padding:1.4vmin 3vmin;align-self:center}
-.msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:11vmin;font-weight:bold;color:#e53935;text-shadow:0 0 2vmin #fff,0 0 2vmin #fff;pointer-events:none;opacity:0;white-space:nowrap}
+.msg{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);font-size:11vmin;font-weight:bold;color:#e53935;text-shadow:0 0 2vmin #fff,0 0 2vmin #fff;pointer-events:none;opacity:0;white-space:nowrap}
 .msg.show{animation:msg .9s ease-out}
 @keyframes msg{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
 
@@ -96,6 +97,27 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .slot{background:#fff;border:.5vmin dashed #999;border-radius:3vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3.4vmin;font-weight:bold;min-height:0;overflow:hidden}
 .slot.got{border:.5vmin solid #222}
 .slot .q2{font-size:9vmin;color:#ccc}
+
+/* なかま えらび */
+.pick{font-size:3.8vmin;font-weight:bold;text-align:center}
+.partners{flex:1;display:flex;gap:2vmin;min-height:0}
+.pcard{flex:1;background:#fff;border:.6vmin solid #bbb;border-radius:3vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vmin;padding:1vmin;min-height:0;overflow:hidden}
+.pcard b{font-size:4.4vmin}
+.pcard small{font-size:2.6vmin;color:#555;line-height:1.3}
+.pcard.sel{border-color:#e53935;background:#ffebee;box-shadow:0 0 0 .6vmin #ffcdd2}
+
+/* ステージ */
+.stage{position:relative;flex:1;min-height:20vmin;max-height:50vmin;border-radius:3vmin;overflow:hidden;background:linear-gradient(#90caf9,#e3f2fd 75%);border:.5vmin solid #222}
+.ground{position:absolute;left:0;right:0;bottom:0;height:20%;background:repeating-linear-gradient(90deg,#8d6e63 0 6vmin,#a1887f 6vmin 12vmin);border-top:.6vmin solid #5d4037}
+.ground.run{animation:scroll 1.6s linear infinite}
+@keyframes scroll{from{background-position:0 0}to{background-position:-12vmin 0}}
+.chara{position:absolute;left:6%;bottom:18%;z-index:2}
+.chara.run{animation:bob .6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-1.2vmin)}}
+.trail{position:absolute;left:0;width:9%;bottom:24%;height:22%;opacity:0;background:repeating-linear-gradient(#fff0 0 .8vmin,#fff 0 1.4vmin);z-index:1;transition:opacity .4s}
+.obj{position:absolute;right:10%;bottom:17%;line-height:1;z-index:1}
+.stxt{position:absolute;right:1.5vmin;top:1vmin;font-weight:bold;font-size:3.4vmin;background:#fffd;padding:.3vmin 1.6vmin;border-radius:2vmin;z-index:3}
+.boom{position:absolute;font-weight:900;color:#ff6f00;font-size:8vmin;text-shadow:0 0 1vmin #fff,0 0 1vmin #fff;z-index:4;pointer-events:none}
 
 /* はなふぶき */
 .fly{position:fixed;bottom:-15vmin;pointer-events:none;animation:fly 2.2s ease-in forwards;z-index:9}
@@ -124,7 +146,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 <!-- だんの メニュー -->
 <section class="screen" id="menu">
   <div class="bar"><button class="back" data-go="home">もどる</button><h2 id="menuTitle"></h2><span class="spacer"></span></div>
-  <div class="bugs" id="menuBugs"></div>
+  <div class="pick">いっしょに がんばる なかまを えらんでね</div>
+  <div class="partners" id="partners"></div>
   <div class="ctrl" style="flex-direction:column;align-items:center">
     <button class="big red" id="goLearn" style="width:80vmin;max-width:none">① たしざんで かんがえる</button>
     <button class="big black" id="goJun" style="width:80vmin;max-width:none">② クイズ じゅんばん <span id="mJun"></span></button>
@@ -151,6 +174,13 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 <!-- クイズ -->
 <section class="screen" id="quiz">
   <div class="bar"><button class="back" data-go="menu">やめる</button><div class="prog" id="prog" style="flex:1"></div><span class="spacer"></span></div>
+  <div class="stage" id="stage">
+    <div class="ground" id="ground"></div>
+    <div class="trail" id="trail"></div>
+    <div class="obj" id="obj"></div>
+    <div class="chara" id="chara"></div>
+    <div class="stxt" id="stxt"></div>
+  </div>
   <div class="q" id="qText"></div>
   <div class="hintArea hide" id="hintArea">
     <div class="bugs" id="qBugs"></div>
@@ -166,6 +196,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
   <div class="stars" id="resStars"></div>
   <div id="resBug"></div>
   <p id="resMsg"></p>
+  <p id="resPartner" style="color:#c62828"></p>
   <div class="btns">
     <button class="big white" id="resAgain">もういちど</button>
     <button class="big red" id="resNext">つぎへ</button>
@@ -240,7 +271,10 @@ const snd = {
   pop(){ tone(660,0,.12,"triangle"); tone(990,.06,.12,"triangle"); },
   ok(){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.2,"triangle")); },
   ng(){ tone(220,0,.25,"square"); },
-  clear(){ [523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.12,.25,"triangle")); }
+  clear(){ [523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.12,.25,"triangle")); },
+  zoom(){ [400,600,900,1300].forEach((f,i)=>tone(f,i*.04,.12,"sawtooth")); },
+  boom(){ tone(90,0,.35,"square"); tone(60,.05,.4,"sawtooth"); },
+  jump(){ [300,500,800].forEach((f,i)=>tone(f,i*.07,.15,"triangle")); }
 };
 function speak(text){
   try{
@@ -292,6 +326,132 @@ function drawBugs(el, dan, count, popLast){
     html += bugSVG(dan, best).replace('class="bug"', `class="bug${popLast && i===count-1?' pop':''}"`);
   }
   el.innerHTML = html + "</div>";
+}
+
+// ===== なかま（オリジナルキャラ） =====
+const $ = id=>document.getElementById(id);
+function dashSVG(s){ // てんとうむし（よこむき）
+  return `<svg width="${s}" height="${s*0.75}" viewBox="0 0 120 90">
+   <g stroke="#222" stroke-width="3.5" stroke-linecap="round"><line x1="30" y1="70" x2="22" y2="84"/><line x1="55" y1="72" x2="55" y2="86"/><line x1="80" y1="70" x2="88" y2="84"/>
+   <line x1="104" y1="38" x2="110" y2="20"/><line x1="110" y1="42" x2="118" y2="28"/></g>
+   <path d="M10 70 A48 46 0 0 1 100 70 Z" fill="#e53935" stroke="#222" stroke-width="3"/>
+   <circle cx="35" cy="45" r="7" fill="#222"/><circle cx="62" cy="36" r="7" fill="#222"/><circle cx="80" cy="56" r="6" fill="#222"/><circle cx="48" cy="62" r="5" fill="#222"/>
+   <circle cx="102" cy="58" r="15" fill="#222"/><circle cx="108" cy="53" r="5" fill="#fff"/><circle cx="110" cy="53" r="2.4" fill="#222"/>
+   <path d="M100 66 Q108 70 114 64" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <path d="M10 68 L-2 60 L4 70 L-4 76 Z" fill="#222"/></svg>`;
+}
+function donSVG(s){ // カブトムシ
+  return `<svg width="${s}" height="${s*0.75}" viewBox="0 0 120 90">
+   <g stroke="#222" stroke-width="3.5" stroke-linecap="round"><line x1="30" y1="66" x2="20" y2="84"/><line x1="55" y1="68" x2="52" y2="86"/><line x1="78" y1="66" x2="88" y2="84"/></g>
+   <ellipse cx="50" cy="52" rx="42" ry="22" fill="#5d3a1a" stroke="#222" stroke-width="3"/>
+   <path d="M14 46 Q50 30 86 46" stroke="#8d5a2b" stroke-width="4" fill="none"/>
+   <ellipse cx="92" cy="54" rx="14" ry="13" fill="#3e2510" stroke="#222" stroke-width="3"/>
+   <path d="M98 46 Q108 30 106 8 L112 14 L114 4 Q120 30 106 52 Z" fill="#3e2510" stroke="#222" stroke-width="2.5"/>
+   <circle cx="96" cy="56" r="4.5" fill="#fff"/><circle cx="97.5" cy="56" r="2.2" fill="#222"/></svg>`;
+}
+function pyonSVG(s){ // バッタ
+  return `<svg width="${s}" height="${s*0.75}" viewBox="0 0 120 90">
+   <g stroke="#2e7d32" stroke-width="3.5" stroke-linecap="round" fill="none"><line x1="70" y1="62" x2="66" y2="82"/><line x1="84" y1="60" x2="88" y2="80"/>
+   <path d="M96 44 Q104 14 118 6"/><path d="M100 46 Q112 22 120 18"/></g>
+   <ellipse cx="58" cy="54" rx="42" ry="14" fill="#66bb6a" stroke="#1b5e20" stroke-width="3"/>
+   <path d="M20 52 Q55 36 88 50" stroke="#a5d6a7" stroke-width="4" fill="none"/>
+   <path d="M46 56 L26 22 L14 74" stroke="#1b5e20" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M46 56 L26 22 L14 74" stroke="#66bb6a" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+   <ellipse cx="98" cy="50" rx="13" ry="12" fill="#66bb6a" stroke="#1b5e20" stroke-width="3"/>
+   <circle cx="103" cy="46" r="5" fill="#fff"/><circle cx="105" cy="46" r="2.4" fill="#222"/></svg>`;
+}
+const PARTNER = {
+  dash:{name:"ダッシュ", kind:"てんとうむし", svg:dashSVG, desc:"せいかいで どんどん はやくなる！"},
+  don: {name:"ドン", kind:"カブトムシ", svg:donSVG, desc:"ツノアタックで どんどん おおきいものを こわす！"},
+  pyon:{name:"ピョン", kind:"バッタ", svg:pyonSVG, desc:"どんどん おおきいものを とびこえる！"}
+};
+const SPEED = ["よーい","てくてく","とことこ","すたすた","たったか","びゅーん","びゅんびゅん","ジェット","ロケット","マッハ！"];
+const PUNCH = ["📦","🪣","🪨","🌳","🚗","🚌","🏠","🏢","🗻"];
+const JUMP  = ["🪨","🌵","🚲","🚗","🚚","🏠","🏢","🗼","🗻"];
+let partner = PARTNER[save.partner] ? save.partner : "dash";
+let stLv = 0;
+const stH = ()=>$("stage").clientHeight;
+const chSize = ()=>Math.min(stH()*0.6, $("stage").clientWidth*0.22);
+function fitStage(){ if(cur!=="quiz") return; $("chara").innerHTML = PARTNER[partner].svg(chSize()); stageUpdate(false); }
+function boomTxt(text, x, y){
+  const b = document.createElement("div"); b.className = "boom"; b.textContent = text;
+  b.style.left = x+"px"; b.style.top = y+"px"; $("stage").appendChild(b);
+  b.animate([{transform:"scale(.3)",opacity:1},{transform:"scale(1.2)",opacity:1,offset:.4},{transform:"scale(1)",opacity:0}],{duration:900,easing:"ease-out"});
+  setTimeout(()=>b.remove(), 950);
+}
+function stageInit(){
+  stLv = 0;
+  const ch = $("chara");
+  ch.innerHTML = PARTNER[partner].svg(chSize());
+  ch.className = "chara" + (partner==="dash" ? " run" : "");
+  $("ground").className = "ground" + (partner==="dash" ? " run" : "");
+  $("trail").style.display = partner==="dash" ? "" : "none";
+  stageUpdate(false);
+}
+function stageUpdate(appear){
+  const obj = $("obj"), t = $("stxt");
+  if(partner==="dash"){
+    obj.textContent = "";
+    $("ground").style.animationDuration = (1.6/(1+stLv*0.9))+"s";
+    $("chara").style.animationDuration = (0.6/(1+stLv*0.4))+"s";
+    $("trail").style.opacity = Math.min(1, stLv/5);
+    t.textContent = "はやさ：" + SPEED[stLv];
+  }else{
+    const list = partner==="don" ? PUNCH : JUMP;
+    const i = Math.min(stLv, 8);
+    if(obj.getAnimations) obj.getAnimations().forEach(x=>x.cancel());
+    obj.textContent = stLv>=9 ? "" : list[i];
+    obj.style.fontSize = (stH()*(0.2 + 0.52*i/8))+"px";
+    obj.style.opacity = 1; obj.style.transform = "";
+    if(appear && stLv<9) obj.animate([{transform:"translateY(-120%)"},{transform:"translateY(0)"}],{duration:350,easing:"cubic-bezier(.3,1.6,.6,1)"});
+    t.textContent = (partner==="don" ? "こわした：" : "とびこえた：") + stLv + "こ";
+  }
+}
+function stageWin(){
+  const ch = $("chara"), obj = $("obj"), W = $("stage").clientWidth;
+  if(partner==="dash"){
+    stLv++; stageUpdate(false);
+    ch.animate([{translate:"0 0"},{translate:(W*0.35)+"px 0",offset:.4},{translate:"0 0"}],{duration:900,easing:"ease-in-out"});
+    boomTxt(stLv>=9 ? "マッハ！" : "スピードアップ！", W*0.3, stH()*0.15);
+    snd.zoom();
+  }else if(partner==="don"){
+    const d = obj.offsetLeft - ch.offsetLeft - ch.offsetWidth*0.75;
+    ch.animate([{translate:"0 0"},{translate:d+"px 0",offset:.35},{translate:d+"px 0",offset:.5},{translate:"0 0"}],{duration:1000,easing:"ease-in-out"});
+    setTimeout(()=>{
+      snd.boom();
+      boomTxt("ドーン！", obj.offsetLeft - stH()*0.2, stH()*0.1);
+      obj.animate([{transform:"scale(1) rotate(0)",opacity:1},{transform:"scale(1.3) rotate(25deg)",opacity:.8,offset:.3},{transform:"scale(.2) rotate(120deg) translate(50%,-80%)",opacity:0}],{duration:450,fill:"forwards"});
+    }, 360);
+    setTimeout(()=>{ stLv++; stageUpdate(true); }, 1000);
+  }else{
+    const d = obj.offsetLeft + obj.offsetWidth - ch.offsetLeft + 10;
+    const peak = -(obj.offsetHeight + stH()*0.25);
+    snd.jump();
+    ch.animate([{translate:"0 0"},{translate:(d/2)+"px "+peak+"px",offset:.5},{translate:d+"px 0",offset:.8},{translate:d+"px 0",opacity:1,offset:.9},{translate:d+"px 0",opacity:0}],{duration:1100,easing:"ease-out"});
+    setTimeout(()=>boomTxt("ピョーン！", d*0.4, 4), 300);
+    setTimeout(()=>{ stLv++; stageUpdate(true); }, 1100);
+  }
+}
+function stageMiss(){
+  $("chara").animate([{rotate:"0deg"},{rotate:"-15deg"},{rotate:"12deg"},{rotate:"0deg"}],{duration:500});
+  boomTxt("あわわ…", stH()*0.1, 2);
+}
+function stageResult(){
+  const p = PARTNER[partner];
+  if(partner==="dash") return `${p.name}は「${SPEED[stLv]}」に なったよ！`;
+  if(partner==="don") return stLv>=9 ? `${p.name}が ${PUNCH[8]}やまを こわしちゃった！` : `${p.name}は ${stLv}こ こわしたよ！`;
+  return stLv>=9 ? `${p.name}が ${JUMP[8]}やまを とびこえた！` : `${p.name}は ${stLv}こ とびこえたよ！`;
+}
+function renderPartners(){
+  const box = $("partners"); box.innerHTML = "";
+  const s = Math.min(box.clientWidth/3*0.75, box.clientHeight*0.5);
+  Object.keys(PARTNER).forEach(k=>{
+    const p = PARTNER[k], b = document.createElement("button");
+    b.className = "pcard" + (k===partner ? " sel" : "");
+    b.innerHTML = `${p.svg(s)}<b>${p.name}</b><small>${p.kind}<br>${p.desc}</small>`;
+    b.onclick = ()=>{ partner = k; save.partner = k; store(); snd.pop(); renderPartners(); };
+    box.appendChild(b);
+  });
 }
 
 // ===== がめん きりかえ =====
@@ -357,7 +517,7 @@ function renderMenu(){
   document.getElementById("menuTitle").textContent = `${dan}の だん`;
   document.getElementById("mJun").textContent = starStr(prog(dan).jun);
   document.getElementById("mBara").textContent = starStr(prog(dan).bara);
-  requestAnimationFrame(()=>drawBugs(document.getElementById("menuBugs"), dan, 3));
+  requestAnimationFrame(renderPartners);
 }
 document.getElementById("goLearn").onclick = ()=>startLearn();
 document.getElementById("goJun").onclick = ()=>startQuiz("jun");
@@ -396,7 +556,7 @@ function startQuiz(mode){
   qMode = mode; qi = 0; miss = 0;
   qList = [1,2,3,4,5,6,7,8,9];
   if(mode==="bara") shuffle(qList);
-  show("quiz"); renderQ();
+  show("quiz"); stageInit(); renderQ();
 }
 function renderQ(){
   locked = false;
@@ -406,6 +566,7 @@ function renderQ(){
   const ha = document.getElementById("hintArea"); ha.classList.add("hide");
   document.getElementById("qTasu").textContent = "";
   document.getElementById("hintBtn").style.visibility = "visible";
+  fitStage();
   // こたえの こうほ
   let cand = [dan*(b-1), dan*(b+1), c+1, c-1, c+2, c-2].filter(x=>x>0 && x!==c);
   cand = shuffle([...new Set(cand)]).slice(0,2);
@@ -424,6 +585,7 @@ function showHint(){
   drawBugs(document.getElementById("qBugs"), dan, b, false);
   document.getElementById("qTasu").textContent = b>1 ? Array(b).fill(dan).join(" + ") + " = ？" : `てんが ${dan}この てんとうむしが 1ぴき`;
   document.getElementById("hintBtn").style.visibility = "hidden";
+  fitStage();
 }
 document.getElementById("hintBtn").onclick = showHint;
 function answer(bt, v, c){
@@ -433,9 +595,10 @@ function answer(bt, v, c){
     msg(["やったね！","せいかい！","すごい！","ばっちり！"][Math.floor(Math.random()*4)]);
     document.getElementById("qText").innerHTML = `${dan} × ${qList[qi]} = <span class="box" style="border-style:solid">${c}</span>`;
     if(canSpeak) speak(YOMI[dan][qList[qi]-1]);
-    setTimeout(()=>{ qi++; if(qi>=qList.length) finish(); else renderQ(); }, 1300);
+    stageWin();
+    setTimeout(()=>{ qi++; if(qi>=qList.length) finish(); else renderQ(); }, 1700);
   }else{
-    miss++; bt.classList.add("ng"); snd.ng(); msg("おしい！");
+    miss++; bt.classList.add("ng"); snd.ng(); msg("おしい！"); stageMiss();
     showHint();
   }
 }
@@ -455,6 +618,7 @@ function finish(){
     rb.innerHTML = '<span style="font-size:14vmin">🥈</span>';
     document.getElementById("resMsg").textContent = "つぎは バラバラに ちょうせんしよう！";
   }
+  $("resPartner").textContent = stageResult();
   const next = document.getElementById("resNext");
   if(qMode==="jun"){ next.textContent = "バラバラへ ▶"; next.onclick = ()=>startQuiz("bara"); }
   else if(dan<9){ next.textContent = `${dan+1}の だんへ ▶`; next.onclick = ()=>{ dan++; show("menu"); }; }
@@ -481,6 +645,7 @@ addEventListener("resize", ()=>{
   if(cur==="learn") renderLearn(false);
   if(cur==="menu") renderMenu();
   if(cur==="seal") renderSeal();
+  fitStage();
   if(cur==="quiz" && !document.getElementById("hintArea").classList.contains("hide")) drawBugs(document.getElementById("qBugs"), dan, qList[qi], false);
 });
 
