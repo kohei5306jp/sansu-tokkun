@@ -30,6 +30,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounde
 .cal div{border-radius:8px;padding:4px 0;background:var(--stone);line-height:1.3}
 .cal .ok{background:#d9f3e1;color:#0f4a27}.cal .mid{background:#fff3c4;color:#5c4700}.cal .no{background:#fde2df;color:#7a1b14}.cal .fut{opacity:.35}
 .cal b{display:block;font-size:14px}
+.streak{font-size:15px;color:#c2410c}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 14px}
+.bd{background:var(--paper);border:2px solid var(--rule);border-radius:12px;text-align:center;padding:6px 2px;font-size:11px;line-height:1.25;font-weight:800}
+.bd i{display:block;font-style:normal;font-size:26px}
+.bd.off{opacity:.38;filter:grayscale(1)}
+.party{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.party span{position:absolute;top:-40px;font-size:30px;animation:fall 2.6s linear forwards}
+.party .msg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--sun);color:#2a2200;font-weight:800;font-size:24px;padding:16px 22px;border-radius:20px;border:3px solid #1d1b16;white-space:nowrap;animation:pop .4s ease}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.5)}}
+.pin{font-size:28px;letter-spacing:12px;text-align:center;width:100%;min-height:56px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);font-family:inherit}
+textarea{width:100%;min-height:120px;font:16px/1.5 inherit;border:2px solid var(--rule);border-radius:12px;padding:8px;background:var(--paper);color:var(--ink)}
 .top button{min-height:40px;padding:2px 12px;font-size:14px}
 h1{font-size:30px;line-height:1.1;margin:4px 0 8px;text-wrap:balance}
 h2{font-size:21px;margin:18px 0 8px}
@@ -122,7 +134,10 @@ const gcd=(a,b)=>b?gcd(b,a%b):a;
 const red=(n,d)=>{const g=gcd(n,d);return [n/g,d/g]};
 const f=n=>String(+(+n).toFixed(6));
 const fs=(n,d)=>{const [a,b]=red(n,d);return b===1?String(a):`${a}/${b}`};
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+// 時計はGitHubのサーバー時刻を使う（スマホの日付を変えるズル対策）
+const TS={off:0,ok:location.protocol==='file:'};
+const now=()=>Date.now()+TS.off;
+const today=()=>{const d=new Date(now());return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const P=(q,v,unit,h1,h2,ex,t='num')=>({q,ans:{t,v},unit,h1,h2,ex});
 const BASE=[[2,3],[3,4],[3,5],[4,5],[5,6],[2,5],[1,3],[5,7],[3,2],[4,3]];
 const BASE2=[[3,2],[2,3],[4,3],[3,5],[5,3],[2,1],[4,1],[3,4],[5,2]];
@@ -214,7 +229,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');
 // その日の記録（カレンダー用）。操作が5分ないと時間は止まる（開きっぱなし対策）
 const IDLE=300;let lastAct=Date.now();
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
-const hm=()=>{const d=new Date();return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const hm=()=>{const d=new Date(now());return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 function dlog(){S.log=S.log||{};const k=today();return S.log[k]=S.log[k]||{sec:0,n:0,first:null,last:null,floors:[]}}
 const mmss=sec=>`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
 function tick(){const L=dlog(),t=$('timer');t.textContent=mmss(L.sec);t.classList.toggle('over',L.sec>=1800);document.querySelectorAll('.gnow').forEach(e=>e.textContent=Math.floor(L.sec/60));document.querySelectorAll('.gfill').forEach(e=>e.style.width=Math.min(100,L.sec/18)+'%')}
@@ -225,7 +240,7 @@ setInterval(()=>{
   if(s.day>0){const d=S.days[s.day]=S.days[s.day]||{};d.sec=(d.sec||0)+1}
   const L=dlog();L.sec++;L.first=L.first||hm();L.last=hm();
   tick();
-  if(L.sec===1800){toast('🎉 今日の30分たっせい！おつかれさま');}
+  if(L.sec===1800)party('🎉 今日の30分たっせい！');
   if(L.sec%10===0)save();
 },1000);
 
@@ -234,9 +249,27 @@ function state(n){ // done / today / wait(あした) / lock
   const d=S.days[n];if(d&&d.done)return 'done';
   if(n===1||S.unlock[n])return 'today';
   const p=S.days[n-1];if(!p||!p.done)return 'lock';
-  return p.date<today()?'today':'wait';
+  if(p.date>=today())return 'wait';
+  return TS.ok?'today':'sync';
 }
 const curFloor=()=>{for(let n=1;n<=DAYS.length;n++){const s=state(n);if(s!=='done')return [n,s]}return [0,'all']};
+
+/* ========== 連続記録とバッジ ========== */
+const keyOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const okDay=k=>((S.log||{})[k]||{}).sec>=1800;
+function streak(){const d=new Date(now());if(!okDay(keyOf(d)))d.setDate(d.getDate()-1);let n=0;while(okDay(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
+function bestStreak(){const ks=Object.keys(S.log||{}).filter(okDay).sort();let best=0,run=0,prev=null;for(const k of ks){const d=new Date(k+'T12:00');if(prev&&(d-prev)/864e5<1.5)run++;else run=1;best=Math.max(best,run);prev=d}return best}
+const cnt=f=>Object.values(S.days).filter(f).length;
+const BADGES=[
+ ['s3','🔥','3日連続',()=>bestStreak()>=3],['s7','🔥','7日連続',()=>bestStreak()>=7],['s10','☄️','10日連続',()=>bestStreak()>=10],
+ ['t5','⏱','30分×5日',()=>Object.keys(S.log||{}).filter(okDay).length>=5],
+ ['b3','👊','ボス3体',()=>cnt(d=>d.boss==='pass')>=3],['b10','👑','ボス全滅',()=>cnt(d=>d.boss==='pass')>=10],
+ ['nh','💯','ノーヒント',()=>Object.values(S.days).some(d=>d.log&&d.log.filter(x=>x.ph==='prac').every(x=>x.st==='first'))],
+ ['ex','🍚','おかわり30問',()=>Object.values(S.log||{}).reduce((a,v)=>a+(v.ex||0),0)>=30],
+ ['all','🏆','ダンジョン制覇',()=>!!(S.days[10]&&S.days[10].done)]
+];
+function checkBadges(){S.badges=S.badges||[];const nw=BADGES.filter(b=>b[3]()&&!S.badges.includes(b[0]));nw.forEach(b=>S.badges.push(b[0]));if(nw.length){save();setTimeout(()=>party(`${nw[0][1]} バッジ「${nw[0][2]}」ゲット！`),300)}}
+function party(msg){const e=document.createElement('div');e.className='party';const em=['🎉','⭐','✨','🎊','⚽'];e.innerHTML=Array.from({length:26},()=>`<span style="left:${Math.random()*100}%;animation-delay:${Math.random()*0.9}s">${pk(em)}</span>`).join('')+`<div class="msg">${esc(msg)}</div>`;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
 
 /* ========== ホーム ========== */
 function home(){
@@ -248,23 +281,27 @@ function home(){
   let say,btn='';
   if(sess){say=`B${sess.day}Fのとちゅうなのだ。つづきからやるのだ！`;btn=`<button class="big" id="go">つづきから ▶ B${sess.day}F</button>`}
   else if(s==='all'){say='ダンジョン制覇…ワシの負けなのだ。きみは速さと比のマスターなのだ！';btn=''}
+  else if(s==='sync'){say='時計をたしかめているのだ…インターネットにつないでね';btn=''}
   else if(s==='today'){say=n===1?'ワシのダンジョンへようこそ！毎日1フロア、30分でこうりゃくするのだ。紙とえんぴつを用意するのだ！':`今日はB${n}F「${DAYS[n-1].t}」なのだ。かかってこい！`;btn=`<button class="big" id="go">今日の特訓をはじめる ▶ B${n}F</button>`}
   else{say='今日の分はおわりなのだ！また明日来るのだ。ワシはそれまで計算の練習を…いや、しないのだ';btn=''}
-  const L=dlog(),mins=Math.floor(L.sec/60);
+  const L=(S.log||{})[today()]||{sec:0},mins=Math.floor(L.sec/60);
   if(sess&&sess.day===0){say='おかわり練習のとちゅうなのだ！';btn=`<button class="big" id="go">おかわり練習のつづき ▶</button>`}
   else if(!sess&&s!=='today'&&L.sec<1800&&Object.values(S.days).some(x=>x.done)){say=`フロアはクリアしたけど、今日はまだ${mins}分なのだ。あと${30-mins}分、おかわり練習で30分にするのだ！`;btn=`<button class="big" id="go">おかわり練習（あと${30-mins}分）▶</button>`}
   else if(!sess&&s!=='today'&&L.sec>=1800){say='今日の30分、たっせいなのだ！えらいのだ…ワシも見習うのだ';btn=`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button>`}
-  const goal=`<div class="goal"><div class="gl"><span>今日の特訓</span><span><b>${mins}</b> / 30分 ${L.sec>=1800?'✅':''}</span></div><div class="gbar"><i style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`;
+  const sk=streak();
+  const goal=`<div class="goal"><div class="gl"><span>今日の特訓 ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span><b>${mins}</b> / 30分 ${L.sec>=1800?'✅':''}</span></div><div class="gbar"><i style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`;
   $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+goal+btn+
    `<div class="floors">${DAYS.map((d,i)=>{const k=i+1,st=state(k),r=S.days[k];
-     const lab=st==='done'?'⭐'.repeat(r.stars||1):st==='today'?'<span class="chip c1">今日はここ</span>':st==='wait'?'<span class="chip c2">明日ひらく</span>':'🔒';
+     const lab=st==='done'?'⭐'.repeat(r.stars||1):st==='today'?'<span class="chip c1">今日はここ</span>':st==='wait'?'<span class="chip c2">明日ひらく</span>':st==='sync'?'<span class="chip c2">確認中</span>':'🔒';
      return `<button class="fl ${st==='today'?'today':''} ${st==='lock'||st==='wait'?'lock':''}" data-k="${k}" ${st==='done'||st==='today'?'':'disabled'}><span class="no">B${k}F</span><span class="nm">${esc(d.t)}<small>${esc(d.s)}</small></span><span class="st">${lab}</span></button>`}).join('')}</div>
+   <h2 style="margin-top:4px">バッジ</h2><div class="badges">${BADGES.map(b=>`<div class="bd ${(S.badges||[]).includes(b[0])?'':'off'}"><i>${b[1]}</i>${esc(b[2])}</div>`).join('')}</div>
    <button class="wide" id="parent">おうちの人へ（結果を見る）</button>`;
   if($('go'))$('go').onclick=()=>sess?resume():s==='today'?startDay(n):startExtra();
-  if($('rpt'))$('rpt').onclick=()=>shareT(dayText());
+  if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));
   $('view').querySelector('.floors').onclick=e=>{const b=e.target.closest('.fl');if(!b||b.disabled)return;const k=+b.dataset.k;if(S.sess&&S.sess.day===0){S.sess=null}if(S.sess&&S.sess.day!==k){toast(`B${S.sess.day}Fのとちゅうだよ。先にそっちを終わらせよう`);return}S.sess?resume():startDay(k)};
-  $('parent').onclick=report;
+  $('parent').onclick=pinGate;
   window.scrollTo(0,0);
+  checkBadges();
 }
 
 /* ========== 1日のながれ ========== */
@@ -304,9 +341,9 @@ let I;
 function item(){
   $('view').onclick=null;
   const s=S.sess,p=s.list[s.i];
-  I={buf:'',tries:0,hint:0,solved:false,gave:false};
+  I={buf:'',tries:0,hint:0,solved:false,gave:false,t0:Date.now()};
   const n=s.list.length;
-  $('view').innerHTML=stepsBar()+`<div class="card"><div class="qtag"><span>${s.phase==='extra'?`おかわり ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
+  $('view').innerHTML=stepsBar()+`<div class="card"><div class="qtag"><span>${p.twin?'🔁 リベンジ問題　':''}${s.phase==='extra'?`おかわり ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
    <div class="ansrow"><div class="disp empty" id="disp">ここに答え</div><span class="unit">${esc(p.unit)}</span></div>
    <div id="hints"></div><div id="fb"></div>
@@ -340,33 +377,37 @@ function check(){
   }else{
     if(u.t!=='num')msg='この問題は数で答えよう。';
     else if(Math.abs(u.v-p.ans.v)<1e-6)ok=true;
-    else msg=I.tries>=1?'まだちがうみたい。ヒントを見てみよう！':'ちがうみたい。もう一回、紙で確かめよう。';
+    else msg=I.tries>=1&&I.hint<2?'まだちがうみたい。ヒントを見てみよう！':'ちがうみたい。もう一回、紙で確かめよう。';
   }
   if(ok){d.className='disp ok';done(I.hint?'hint':I.tries?'retry':'first')}
-  else{I.tries++;d.className='disp ng';void d.offsetWidth;$('fb').innerHTML=`<div class="fb ng">${esc(msg)}</div>`;if(I.tries>=2)$('giveB').disabled=false;
+  else{I.tries++;d.className='disp ng';void d.offsetWidth;$('fb').innerHTML=`<div class="fb ng">${esc(msg)}</div>`;if(I.tries>=2&&I.hint>=2)$('giveB').disabled=false;
     setTimeout(()=>{I.buf='';const e=$('disp');if(e&&!I.solved){e.className='disp empty';e.textContent='ここに答え'}},700)}
 }
 function showHint(){
   const p=S.sess.list[S.sess.i];if(I.hint>=2)return;I.hint++;
   $('hints').innerHTML+=`<div class="hint">💡 ヒント${I.hint}：${fr(I.hint===1?p.h1:p.h2)}</div>`;
-  if(I.hint>=2){$('hintB').disabled=true;$('giveB').disabled=false}
+  if(I.hint>=2){$('hintB').disabled=true;if(I.tries>=2)$('giveB').disabled=false;else toast('ヒントを見たら、あと'+(2-I.tries)+'回チャレンジしてみよう')}
 }
 function giveUp(){I.gave=true;done('giveup')}
 const PRAISE=['せいかい！','やるのだ…','ナイス！','カンペキ！','天才か！？'];
 function done(st){
   const s=S.sess,p=s.list[s.i];I.solved=true;
-  s.log.push({ph:s.phase,g:p.g,q:p.q,st,tries:I.tries,hint:I.hint});
-  const L=dlog();L.n++;if(s.phase==='extra'){L.ex=(L.ex||0)+1;if(st!=='first')(L.exm=L.exm||[]).push({q:p.q,st})}
+  const ms=Date.now()-I.t0,fast=st==='first'&&ms<6000&&s.phase!=='warm';
+  s.log.push({ph:s.phase,g:p.g,q:p.q,st,tries:I.tries,hint:I.hint,ms,twin:!!p.twin});
+  const L=dlog();L.n++;if(fast)L.fast=(L.fast||0)+1;if(st==='giveup')L.give=(L.give||0)+1;if(st==='hint')L.hint=(L.hint||0)+1;
+  const twin=st==='giveup'&&!p.twin;
+  const twinMsg=twin?'<br><b>🔁 このあと、にた問題でリベンジだよ！</b>紙の式をよく見てからチャレンジしよう。':'';if(s.phase==='extra'){L.ex=(L.ex||0)+1;if(st!=='first')(L.exm=L.exm||[]).push({q:p.q,st})}
   if(s.phase==='extra'){
     const reached=L.sec>=1800;
-    $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}</div>${reached?'<div class="fb ok"><b>🎉 今日の30分たっせい！</b> おわってもいいし、つづけてもいいよ。</div>':''}<div class="tools" style="margin-top:0"><button id="ex1">おわる</button><button class="big" id="nx" style="min-height:50px;font-size:17px">つぎの問題 →</button></div>`;
+    $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${twinMsg}</div>${reached?'<div class="fb ok"><b>🎉 今日の30分たっせい！</b> おわってもいいし、つづけてもいいよ。</div>':''}<div class="tools" style="margin-top:0"><button id="ex1">おわる</button><button class="big" id="nx" style="min-height:50px;font-size:17px">つぎの問題 →</button></div>`;
     $('pad').classList.add('hide');$('hintB').parentElement.classList.add('hide');
-    $('nx').onclick=()=>{const g=pk(s.pool.length?s.pool:['w60']);s.list.push({g,...GEN[g]()});s.i++;save();item()};
+    $('nx').onclick=()=>{const g=twin?p.g:pk(s.pool.length?s.pool:['w60']);s.list.push({g,...GEN[g](),twin});s.i++;save();item()};
     $('ex1').onclick=()=>{S.sess=null;save();home()};
     $('nx').scrollIntoView({block:'nearest'});save();return;
   }
+  if(twin)s.list.splice(s.i+1,0,{g:p.g,...GEN[p.g](),twin:true});
   const last=s.i===s.list.length-1;
-  $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${st==='giveup'?'<br>紙に正しい式を書きうつしておこう。':''}</div><button class="big" id="nx">${last?(s.phase==='warm'?'今日のポイントへ →':'ボスへ →'):'つぎへ →'}</button>`;
+  $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${st==='giveup'?'<br>紙に正しい式を書きうつしておこう。':''}${twinMsg}</div><button class="big" id="nx">${last?(s.phase==='warm'?'今日のポイントへ →':'ボスへ →'):'つぎへ →'}</button>`;
   $('pad').classList.add('hide');document.querySelector('.tools').classList.add('hide');
   $('nx').onclick=()=>{if(last)nextPhase();else{s.i++;save();item()}};
   $('nx').scrollIntoView({block:'nearest'});
@@ -433,15 +474,20 @@ function dayEnd(){
    ${last?'':`<p class="sub">つぎのフロア（B${s.day+1}F）は明日ひらくよ。</p>`}
    ${L.sec<1800?`<div class="fb ng"><b>今日はまだ${Math.floor(L.sec/60)}分！</b> おかわり練習で30分にしよう。</div><button class="big" id="ext">おかわり練習（あと${30-Math.floor(L.sec/60)}分）▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
    :`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`}`;
-  $('hm').onclick=home;if($('ext'))$('ext').onclick=startExtra;if($('rpt'))$('rpt').onclick=()=>shareT(dayText());window.scrollTo(0,0);
+  $('hm').onclick=home;if($('ext'))$('ext').onclick=startExtra;if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));window.scrollTo(0,0);
 }
 
 /* ========== おうちの人へ ========== */
 const STL={first:'1回で正解',retry:'やりなおして正解',hint:'ヒントで正解',giveup:'答えを見た'};
+// 確認コード（報告の書きかえチェック）
+const SALT='gaba-hakase-2026';
+const sig=t=>{let h=2166136261;const x=String(t).replace(/\s/g,'')+SALT;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36).toUpperCase().padStart(7,'0').slice(-6)};
+const signed=t=>`${t}\n確認コード：${sig(t)}`;
+function verify(t){const i=t.lastIndexOf('確認コード：');if(i<0)return null;const body=t.slice(0,i).replace(/\s+$/,''),code=t.slice(i+6).trim().slice(0,6).toUpperCase();return sig(body)===code}
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n時間：${m}分 ${L.sec>=1800?'✅ 30分たっせい':'（30分まであと'+(30-m)+'分）'}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}`;
+  return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n時間：${m}分 ${L.sec>=1800?'✅ 30分たっせい':'（30分まであと'+(30-m)+'分）'}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問\n連続たっせい：${streak()}日${L.fast?`\n⚠ はやすぎる正解：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}`;
 }
 function calRows(){const out=[],d=new Date();d.setDate(d.getDate()-13);for(let i=0;i<14;i++){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;out.push([k,(S.log||{})[k],d.getDay()]);d.setDate(d.getDate()+1)}return out}
 function summaryText(){
@@ -452,6 +498,20 @@ function summaryText(){
     L.push(`B${i+1}F ${d.t}（${r.date}・${Math.round((r.sec||0)/60)}分）${'★'.repeat(r.stars||0)} 1回正解${pr.filter(x=>x.st==='first').length}/${pr.length} ボス:${r.boss==='pass'?'撃破':r.boss||'-'}`);
     (r.log||[]).filter(x=>x.st!=='first').forEach(x=>L.push(`  ・${x.q} → ${STL[x.st]}`));});
   return L.join('\n');
+}
+function pinGate(){
+  $('view').onclick=null;$('homeBtn').classList.remove('hide');$('timer').classList.add('hide');$('ttl').textContent='おうちの人へ';
+  const setup=!S.pin;
+  $('view').innerHTML=`<h1>${setup?'暗証番号を決めてください':'暗証番号'}</h1><p class="sub">${setup?'おうちの人だけが知っている4けたの数字。記録の消去やフロアの解放はこの番号がないとできません。忘れないようにメモしてください。':'おうちの人用の画面です。'}</p>
+   <input class="pin" id="p1" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+   ${setup?'<p class="sub" style="margin:10px 0 4px">確認のため、もう一度</p><input class="pin" id="p2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">':''}
+   <div id="pm"></div><button class="big" id="pok" style="margin-top:12px">${setup?'この番号にする':'ひらく'}</button>`;
+  $('pok').onclick=()=>{const a=$('p1').value;
+    if(!/^\d{4}$/.test(a)){$('pm').innerHTML='<div class="fb ng">4けたの数字を入れてください</div>';return}
+    if(setup){if(a!==$('p2').value){$('pm').innerHTML='<div class="fb ng">2回の番号がちがいます</div>';return}S.pin=sig('pin'+a);save();report()}
+    else if(sig('pin'+a)===S.pin){report()}
+    else{S.pinNg=(S.pinNg||0)+1;save();$('pm').innerHTML='<div class="fb ng">番号がちがいます</div>';$('p1').value=''}};
+  $('p1').focus();window.scrollTo(0,0);
 }
 function report(){
   $('homeBtn').classList.remove('hide');$('timer').classList.add('hide');$('ttl').textContent='おうちの人へ';
@@ -468,14 +528,18 @@ function report(){
    <h2>ヒントや答えを見た問題</h2><div class="card">${weak.length?`<table>${weak.map(x=>`<tr><td>B${x.day}F</td><td>${fr(x.q)}</td><td class="n"><span class="chip ${x.st==='giveup'?'c0':'c2'}">${STL[x.st]}</span></td></tr>`).join('')}</table>`:'<p class="sub" style="margin:0">ありません</p>'}</div>
    <h2>記録を送る</h2><p class="sub">LINEなどで送って、Claudeに貼りつけると分析できます。</p>
    <div class="tools" style="margin-top:0"><button id="share">📤 LINEなどで送る</button><button id="copy">📋 コピー</button></div>
+   <h2>報告が本物かチェック</h2><p class="sub">LINEで届いた報告をまるごと貼りつけると、書きかえられていないか確認できます（おうちの人のスマホでこのページを開いても使えます）。</p>
+   <textarea id="vt" placeholder="ここに報告を貼りつけ"></textarea><button class="wide" id="vf" style="margin-top:8px">チェックする</button><div id="vr"></div>
+   ${S.pinNg?`<p class="sub">⚠ 暗証番号のまちがい：これまでに${S.pinNg}回</p>`:''}
    <h2>おうちの人用の操作</h2>
    <button class="wide" id="unl" ${s==='wait'?'':'disabled'}>${s==='wait'?`B${n}Fを今日ひらく（2回タップ）`:'今日ひらけるフロアはありません'}</button>
    <button class="wide" id="rst" style="margin-top:8px">記録をすべて消す（2回タップ）</button>`;
-  $('share').onclick=()=>shareT(summaryText());
-  $('copy').onclick=()=>copyT(summaryText());
+  $('share').onclick=()=>shareT(signed(summaryText()));
+  $('copy').onclick=()=>copyT(signed(summaryText()));
+  $('vf').onclick=()=>{const r=verify($('vt').value);$('vr').innerHTML=r===null?'<div class="fb ng">確認コードが見つかりません。報告をまるごと貼りつけてください。</div>':r?'<div class="fb ok"><b>✅ 本物です</b>（アプリが作った報告のままです）</div>':'<div class="fb ng"><b>❌ 書きかえられています</b>（数字や文字が変わっています）</div>'};
   const two=(id,fn)=>{$(id).onclick=()=>{const b=$(id);if(b.dataset.c){fn()}else{b.dataset.c='1';b.textContent='もう一度タップで実行'}}};
   two('unl',()=>{S.unlock[n]=true;save();toast(`B${n}Fをひらきました`);home()});
-  two('rst',()=>{S={days:{},sess:null,unlock:{},log:{}};save();home()});
+  two('rst',()=>{S={days:{},sess:null,unlock:{},log:{},pin:S.pin};save();home()});
   window.scrollTo(0,0);
 }
 async function shareT(t){try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}copyT(t)}
@@ -483,6 +547,12 @@ async function copyT(t){try{await navigator.clipboard.writeText(t);toast('コピ
 $('homeBtn').onclick=()=>{$('view').onclick=null;home()};
 window.__tk=()=>S;
 home();
+(async()=>{if(TS.ok)return;
+  try{const r=await fetch(location.href.split('#')[0].split('?')[0]+'?t='+Date.now(),{method:'HEAD',cache:'no-store'});const h=r.headers.get('Date');
+    if(h){TS.off=new Date(h).getTime()-Date.now();TS.ok=true;
+      const sk=Math.round(Math.abs(TS.off)/60000);if(sk>=10){dlog().skew=sk;save()}
+      if(!S.sess)home()}}
+  catch(e){toast('インターネットにつないでね（時計の確認ができません）')}})();
 }
 </script>
 </body>
