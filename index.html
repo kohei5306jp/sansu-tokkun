@@ -30,6 +30,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounde
 .cal div{border-radius:8px;padding:4px 0;background:var(--stone);line-height:1.3}
 .cal .ok{background:#d9f3e1;color:#0f4a27}.cal .mid{background:#fff3c4;color:#5c4700}.cal .no{background:#fde2df;color:#7a1b14}.cal .fut{opacity:.35}
 .cal b{display:block;font-size:14px}
+.mons{display:grid;gap:6px;margin:6px 0 14px}
+.mon{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--paper);border:2px solid var(--rule);border-radius:14px;padding:6px 10px}
+.mon i{font-style:normal;font-size:28px;text-align:center}
+.mon b{display:block;font-size:15px;line-height:1.3}.mon small{display:block;color:var(--sub);font-size:12px;line-height:1.3}
+.mon .hp{font-size:14px;white-space:nowrap}
+.mon.top{border-color:var(--red);box-shadow:0 0 0 3px light-dark(#fde2df,#3a1d1b)}
+.mon.dead{opacity:.55}.mon.dead b{text-decoration:line-through}
+.mon.big{margin-bottom:12px}
 .streak{font-size:15px;color:#c2410c}
 .badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 14px}
 .bd{background:var(--paper);border:2px solid var(--rule);border-radius:12px;text-align:center;padding:6px 2px;font-size:11px;line-height:1.25;font-weight:800}
@@ -207,6 +215,52 @@ const BOSS=[
  ["2/3 Lのコーラを 1/6 Lずつ。何杯？",[["2/3 ÷ 1/6",""],["＝ 2/3 × 1/6 ＝ 2/18","わり算もかければいいのだ"],["＝ 1/9 杯","1杯もないのだ…"]],1,["4杯","1/9杯","1/4杯"],"ひっくり返して 2/3×6/1＝4杯"],
  ["博士が時速48kmで45分走った。何km？",[["45分 ＝ 0.75時間","60分で1時間なのだ"],["48 × 0.75 ＝ 36",""],["36 km","今回はカンペキなのだ！"]],-1,["36km","2160km","21.6km"],"合ってる！45÷60＝0.75時間、48×0.75＝36km"]
 ];
+// 技（スキル）ごとの苦手モンスター
+const SKN={
+ jik1:['👻','ジカンナオサズ','分を「◯時間」（小数）になおす','60分で1時間。分÷60で時間になるよ。'],
+ jik2:['👻','フンニモドセン','「◯時間」を分になおす','時間×60で分になるよ。'],
+ jik3:['👻','イチジカンハン','「◯時間◯分」を時間になおす','分だけ÷60して、時間にたす。30分は0.5時間！'],
+ jik4:['👻','ブンスウジカン','分を分数の時間になおす','分/60 を約分しよう。20分＝20/60＝1/3時間。'],
+ spd1:['🐉','ハヤサワカラン','速さ＝道のり÷時間','「1秒（1時間）で何進む？」道のりを時間でわる。'],
+ spd2:['🐉','ミチノリクン','道のり＝速さ×時間','1時間分の道のりが、何回分あるかでかける。'],
+ spd3:['🐉','ジカンカカール','時間＝道のり÷速さ','道のりの中に「1時間分」が何回入る？でわる。'],
+ spd4:['🐉','サンジュップン','「◯時間◯分」つきの道のり','先に時間を小数になおしてから、速さ×時間。'],
+ spd5:['🐉','ナンプンダッケ','「◯分」から時速を出す','分を時間になおしてから、道のり÷時間。'],
+ spd6:['🐉','タンイガエ','時速→分速→秒速','kmをmに×1000、1つ小さい時間へは÷60。'],
+ rat1:['👹','ワリキレーヌ','比をかんたんにする','両方を同じ数で、もうわれなくなるまでわる。'],
+ rat2:['👹','ヒノアタイ','比の値','前÷後ろ。2:3なら2/3。'],
+ rat3:['👹','ヒトシイヒ','等しい比のxを求める','何倍したかを見つけて、もう片方も同じ倍にする。'],
+ rat4:['👹','ヒトツブンデトマール','比で分ける','①全部÷（つ分の合計）で1つ分 ②1つ分×自分のつ分。②を忘れない！'],
+ rat5:['👹','カタホウクン','片方からもう片方を出す','わかっている方÷その比の数＝1つ分。それに相手の比の数をかける。'],
+ rat6:['👹','チガイマン','ちがいから全体を出す','ちがいは「比の数の差」つ分。1つ分を出して全体のつ分をかける。'],
+ frd1:['🧟','ナンバイブン','分数のわり算＝いくつ分','分母をそろえて、1こ分が何こ入るか考える。'],
+ frd2:['🧟','ヒックリカエサズ','分数のわり算の計算','わる数をひっくり返してかける。最後に約分。'],
+ frd3:['🧟','イチアタリン','1あたり（分数）','1mあたり＝重さ÷長さ。ひっくり返してかける。']
+};
+const ORDER=Object.keys(SKN);
+const BOSSK=['jik3','spd1','spd3','spd4','spd6','rat1','rat4','rat5','frd1','spd4'];
+const addDays=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return keyOf(d)};
+function sk(g){S.sk=S.sk||{};return S.sk[g]=S.sk[g]||{state:'none',hp:0,hist:[],hits:{}}}
+function rec(g,st,rev){ // 答えるたびに呼ぶ。戻り値：画面に出すメッセージ
+  if(!SKN[g])return '';const k=sk(g),t=today(),bad=st==='hint'||st==='giveup'||st==='boss';
+  k.hist.push([t,st]);if(k.hist.length>30)k.hist.shift();
+  const nm=SKN[g][0]+' '+SKN[g][1];
+  if(rev){k.checked=true;if(st!=='first'){k.state='weak';k.hp=2;k.hits={};return `💥 抜き打ちチェック失敗…${nm}が復活した！`}return `✨ 抜き打ちチェック合格！${nm}は完全に消えた！`}
+  if(k.state!=='weak'){
+    const r=k.hist.slice(-3).filter(x=>x[1]==='retry').length;
+    if(bad||r>=2){const back=k.state==='down';k.state='weak';k.hp=3;k.hits={};k.born=k.born||t;return back?`💥 ${nm}が復活した！`:`👀 苦手モンスター ${nm} が現れた！`}
+    return '';
+  }
+  if(st==='first'){const h=k.hits[t]||0;if(h>=2)return `🛡 ${nm}への今日のダメージは上限（2）。とどめは明日！`;
+    k.hits[t]=h+1;k.hp--;if(k.hp<=0){k.state='down';k.downAt=t;k.checked=false;setTimeout(()=>party(`⚔️ ${SKN[g][1]}をたおした！`),200);return `🏆 ${nm}をたおした！3日後に抜き打ちチェックがあるよ`}
+    return `⚔️ ${nm}に1ダメージ！のこりHP ${k.hp}`}
+  if(bad){k.hp=Math.min(3,k.hp+1);return `🛡 ${nm}が回復した…（HP ${k.hp}）`}
+  return '';
+}
+const monsters=()=>ORDER.filter(g=>S.sk&&S.sk[g]&&S.sk[g].state==='weak');
+const target=()=>monsters().find(g=>(S.sk[g].hits[today()]||0)<2);
+const dueCheck=()=>ORDER.find(g=>{const k=S.sk&&S.sk[g];return k&&k.state==='down'&&!k.checked&&addDays(k.downAt,3)<=today()});
+const hpBar=k=>'❤️'.repeat(Math.max(0,k.hp))+'🤍'.repeat(Math.max(0,3-k.hp));
 const TOPIC=g=>g.startsWith('jik')||g==='w60'?'時間の変換':g.startsWith('spd')?'速さ':g.startsWith('rat')?'比':'分数のわり算';
 
 /* ========== 保存 ========== */
@@ -285,8 +339,9 @@ function home(){
   else if(s==='today'){say=n===1?'ワシのダンジョンへようこそ！毎日1フロア、30分でこうりゃくするのだ。紙とえんぴつを用意するのだ！':`今日はB${n}F「${DAYS[n-1].t}」なのだ。かかってこい！`;btn=`<button class="big" id="go">今日の特訓をはじめる ▶ B${n}F</button>`}
   else{say='今日の分はおわりなのだ！また明日来るのだ。ワシはそれまで計算の練習を…いや、しないのだ';btn=''}
   const L=(S.log||{})[today()]||{sec:0},mins=Math.floor(L.sec/60);
-  if(sess&&sess.day===0){say='おかわり練習のとちゅうなのだ！';btn=`<button class="big" id="go">おかわり練習のつづき ▶</button>`}
-  else if(!sess&&s!=='today'&&L.sec<1800&&Object.values(S.days).some(x=>x.done)){say=`フロアはクリアしたけど、今日はまだ${mins}分なのだ。あと${30-mins}分、おかわり練習で30分にするのだ！`;btn=`<button class="big" id="go">おかわり練習（あと${30-mins}分）▶</button>`}
+  const tg=target(),ms=monsters(),exLab=tg?`⚔️ 苦手たいじ（${SKN[tg][1]}）`:'おかわり練習';
+  if(sess&&sess.day===0){say='苦手たいじ・おかわりのとちゅうなのだ！';btn=`<button class="big" id="go">つづきから ▶</button>`}
+  else if(!sess&&s!=='today'&&L.sec<1800&&Object.values(S.days).some(x=>x.done)){say=tg?`今日はまだ${mins}分なのだ。のこりの時間で、苦手モンスター「${SKN[tg][1]}」をたおすのだ！`:`フロアはクリアしたけど、今日はまだ${mins}分なのだ。あと${30-mins}分、おかわり練習で30分にするのだ！`;btn=`<button class="big" id="go">${exLab}（あと${30-mins}分）▶</button>`}
   else if(!sess&&s!=='today'&&L.sec>=1800){say='今日の30分、たっせいなのだ！えらいのだ…ワシも見習うのだ';btn=`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button>`}
   const sk=streak();
   const goal=`<div class="goal"><div class="gl"><span>今日の特訓 ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span><b>${mins}</b> / 30分 ${L.sec>=1800?'✅':''}</span></div><div class="gbar"><i style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`;
@@ -294,6 +349,7 @@ function home(){
    `<div class="floors">${DAYS.map((d,i)=>{const k=i+1,st=state(k),r=S.days[k];
      const lab=st==='done'?'⭐'.repeat(r.stars||1):st==='today'?'<span class="chip c1">今日はここ</span>':st==='wait'?'<span class="chip c2">明日ひらく</span>':st==='sync'?'<span class="chip c2">確認中</span>':'🔒';
      return `<button class="fl ${st==='today'?'today':''} ${st==='lock'||st==='wait'?'lock':''}" data-k="${k}" ${st==='done'||st==='today'?'':'disabled'}><span class="no">B${k}F</span><span class="nm">${esc(d.t)}<small>${esc(d.s)}</small></span><span class="st">${lab}</span></button>`}).join('')}</div>
+   <h2 style="margin-top:4px">苦手モンスター ${ms.length?`<span class="sub">のこり${ms.length}体</span>`:''}</h2>${monList()}
    <h2 style="margin-top:4px">バッジ</h2><div class="badges">${BADGES.map(b=>`<div class="bd ${(S.badges||[]).includes(b[0])?'':'off'}"><i>${b[1]}</i>${esc(b[2])}</div>`).join('')}</div>
    <button class="wide" id="parent">おうちの人へ（結果を見る）</button>`;
   if($('go'))$('go').onclick=()=>sess?resume():s==='today'?startDay(n):startExtra();
@@ -304,29 +360,39 @@ function home(){
   checkBadges();
 }
 
+function monList(){
+  const all=ORDER.filter(g=>S.sk&&S.sk[g]&&S.sk[g].state!=='none');
+  if(!all.length)return '<p class="sub">まだいないよ。ヒントや答えを見た「技」が、ここにモンスターとして現れるよ。</p>';
+  const tg=target();
+  return `<div class="mons">${all.sort((a,b)=>(S.sk[a].state==='weak'?0:1)-(S.sk[b].state==='weak'?0:1)||ORDER.indexOf(a)-ORDER.indexOf(b)).map(g=>{const m=SKN[g],k=S.sk[g],dead=k.state==='down';
+    return `<div class="mon ${dead?'dead':''} ${g===tg?'top':''}"><i>${m[0]}</i><span><b>${esc(m[1])}</b><small>${esc(m[2])}</small></span><span class="hp">${dead?(k.checked?'✨消滅':'たおした'):hpBar(k)}</span></div>`}).join('')}</div>`;
+}
+
 /* ========== 1日のながれ ========== */
 const PH=['warm','point','prac','boss'],PHN=['ウォームアップ','ポイント','練習','ボス'];
-function warmFor(n){if(n===1)return ['w60','w60','w60'];const pool=[];for(let d=Math.max(1,n-2);d<n;d++)pool.push(...DAYS[d-1].g);return shuffle(pool).slice(0,3)}
+function warmFor(n){if(n===1)return ['w60','w60','w60'];const pool=[];for(let d=Math.max(1,n-2);d<n;d++)pool.push(...DAYS[d-1].g);const w=shuffle(pool).slice(0,3);const c=dueCheck();if(c)w[0]=c;return w}
 function startDay(n){
   const replay=!!(S.days[n]&&S.days[n].done);
-  S.sess={day:n,phase:'warm',i:0,replay,list:warmFor(n).map(g=>({g,...GEN[g]()})),log:[]};
+  const c=dueCheck();S.sess={day:n,phase:'warm',i:0,replay,list:warmFor(n).map((g,i)=>({g,...GEN[g](),rev:i===0&&g===c})),log:[]};
   S.days[n]=S.days[n]||{};save();resume();
 }
+function nextExtra(pool){const c=dueCheck();if(c)return {g:c,rev:true};const t=target();if(t)return {g:t,mon:true};return {g:pk(pool.length?pool:['w60'])}}
 function startExtra(){
   const pool=[];DAYS.forEach((d,i)=>{if(S.days[i+1]&&S.days[i+1].done)pool.push(...d.g)});
-  const g=pk(pool.length?pool:['w60']);
-  S.sess={day:0,phase:'extra',i:0,pool:[...new Set(pool)],list:[{g,...GEN[g]()}],log:[]};save();resume();
+  const x=nextExtra(pool);
+  S.sess={day:0,phase:'extra',i:0,pool:[...new Set(pool)],list:[{...x,...GEN[x.g]()}],log:[]};save();resume();
 }
 function resume(){
   const s=S.sess;$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');lastAct=Date.now();
-  $('ttl').textContent=s.day===0?'おかわり練習':`B${s.day}F ${DAYS[s.day-1].t}`;
+  $('ttl').textContent=s.day===0?'苦手たいじ・おかわり':`B${s.day}F ${DAYS[s.day-1].t}`;
   tick();
   if(s.phase==='point')return point();
   if(s.phase==='boss')return boss();
   if(s.phase==='done')return dayEnd();
   item();
 }
-const stepsBar=()=>{if(S.sess.phase==='extra'){const L=dlog();return `<div class="goal"><div class="gl"><span>今日の30分</span><span><span class="gnow">${Math.floor(L.sec/60)}</span> / 30分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`}const k=PH.indexOf(S.sess.phase);return `<div class="steps">${PHN.map((n,i)=>`<span class="${i<k?'dn':i===k?'on':''}">${n}</span>`).join('')}</div>`};
+const monCard=p=>{if(!p||!SKN[p.g])return '';const m=SKN[p.g],k=sk(p.g);if(p.rev)return `<div class="mon big top"><i>${m[0]}</i><span><b>抜き打ちチェック！ ${esc(m[1])}</b><small>前にたおした苦手。忘れてないかな？</small></span><span class="hp">❓</span></div>`;if(k.state!=='weak')return '';return `<div class="mon big top"><i>${m[0]}</i><span><b>${esc(m[1])}</b><small>${esc(m[2])}</small><small>💡 作戦：${esc(m[3])}</small></span><span class="hp">${hpBar(k)}</span></div>`};
+const stepsBar=()=>{if(S.sess.phase==='extra'){const L=dlog();return monCard(S.sess.list[S.sess.i])+`<div class="goal"><div class="gl"><span>今日の30分</span><span><span class="gnow">${Math.floor(L.sec/60)}</span> / 30分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`}const k=PH.indexOf(S.sess.phase);return `<div class="steps">${PHN.map((n,i)=>`<span class="${i<k?'dn':i===k?'on':''}">${n}</span>`).join('')}</div>`};
 function nextPhase(){
   const s=S.sess;
   if(s.phase==='warm'){s.phase='point';s.i=0}
@@ -343,7 +409,7 @@ function item(){
   const s=S.sess,p=s.list[s.i];
   I={buf:'',tries:0,hint:0,solved:false,gave:false,t0:Date.now()};
   const n=s.list.length;
-  $('view').innerHTML=stepsBar()+`<div class="card"><div class="qtag"><span>${p.twin?'🔁 リベンジ問題　':''}${s.phase==='extra'?`おかわり ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
+  $('view').innerHTML=stepsBar()+`<div class="card"><div class="qtag"><span>${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
    <div class="ansrow"><div class="disp empty" id="disp">ここに答え</div><span class="unit">${esc(p.unit)}</span></div>
    <div id="hints"></div><div id="fb"></div>
@@ -396,18 +462,20 @@ function done(st){
   s.log.push({ph:s.phase,g:p.g,q:p.q,st,tries:I.tries,hint:I.hint,ms,twin:!!p.twin});
   const L=dlog();L.n++;if(fast)L.fast=(L.fast||0)+1;if(st==='giveup')L.give=(L.give||0)+1;if(st==='hint')L.hint=(L.hint||0)+1;
   const twin=st==='giveup'&&!p.twin;
+  const mmsg=p.g==='w60'?'':rec(p.g,st,p.rev);save();
+  const monMsg=mmsg?`<div class="fb ${/復活|現れた|回復/.test(mmsg)?'ng':'ok'}"><b>${esc(mmsg)}</b></div>`:'';
   const twinMsg=twin?'<br><b>🔁 このあと、にた問題でリベンジだよ！</b>紙の式をよく見てからチャレンジしよう。':'';if(s.phase==='extra'){L.ex=(L.ex||0)+1;if(st!=='first')(L.exm=L.exm||[]).push({q:p.q,st})}
   if(s.phase==='extra'){
     const reached=L.sec>=1800;
-    $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${twinMsg}</div>${reached?'<div class="fb ok"><b>🎉 今日の30分たっせい！</b> おわってもいいし、つづけてもいいよ。</div>':''}<div class="tools" style="margin-top:0"><button id="ex1">おわる</button><button class="big" id="nx" style="min-height:50px;font-size:17px">つぎの問題 →</button></div>`;
+    $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${twinMsg}</div>${monMsg}${reached?'<div class="fb ok"><b>🎉 今日の30分たっせい！</b> おわってもいいし、つづけてもいいよ。</div>':''}<div class="tools" style="margin-top:0"><button id="ex1">おわる</button><button class="big" id="nx" style="min-height:50px;font-size:17px">つぎの問題 →</button></div>`;
     $('pad').classList.add('hide');$('hintB').parentElement.classList.add('hide');
-    $('nx').onclick=()=>{const g=twin?p.g:pk(s.pool.length?s.pool:['w60']);s.list.push({g,...GEN[g](),twin});s.i++;save();item()};
+    $('nx').onclick=()=>{const x=twin?{g:p.g,twin:true,mon:p.mon}:nextExtra(s.pool);s.list.push({...x,...GEN[x.g]()});s.i++;save();item()};
     $('ex1').onclick=()=>{S.sess=null;save();home()};
     $('nx').scrollIntoView({block:'nearest'});save();return;
   }
   if(twin)s.list.splice(s.i+1,0,{g:p.g,...GEN[p.g](),twin:true});
   const last=s.i===s.list.length-1;
-  $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${st==='giveup'?'<br>紙に正しい式を書きうつしておこう。':''}${twinMsg}</div><button class="big" id="nx">${last?(s.phase==='warm'?'今日のポイントへ →':'ボスへ →'):'つぎへ →'}</button>`;
+  $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${st==='giveup'?'<br>紙に正しい式を書きうつしておこう。':''}${twinMsg}</div>${monMsg}<button class="big" id="nx">${last?(s.phase==='warm'?'今日のポイントへ →':'ボスへ →'):'つぎへ →'}</button>`;
   $('pad').classList.add('hide');document.querySelector('.tools').classList.add('hide');
   $('nx').onclick=()=>{if(last)nextPhase();else{s.i++;save();item()}};
   $('nx').scrollIntoView({block:'nearest'});
@@ -434,6 +502,7 @@ function boss(){
   const judge=()=>render('doya',s.day===10?'ファイナルなのだ！最後の答案、見ぬけるかな？':'ふっふっふ。この答案、100点まちがいなしなのだ！',
     `<p style="font-weight:800;margin:0 0 8px">博士の答え、合ってる？</p><div class="b3"><button class="b-ok" data-a="ok">⭕ 合ってる</button><button class="b-ng" data-a="ng">❌ まちがい</button><button data-a="idk">😵 わからん</button></div>`);
   const fin=r=>{
+    if(s.bstage!=='fb'&&r!=='pass')rec(BOSSK[DAYS[s.day-1].b],'boss');
     s.boss=r;s.bstage='fb';save();
     const caught=r==='pass';
     const say=caught?(b[2]<0?'ほら見ろ、今回は合ってたのだ！見る目があるのだ':pk(['ギャフン！！バレたのだ…','ぐぬぬ…きみ、さては天才だな？'])):r==='idk'?'わからんと言えるのはえらいのだ':r==='nearly'?'ま、まちがいには気づいたか…おしいのだ':r==='doubt'?'ひどい！今回は合ってたのだ〜！':'ふっふっふ、だまされたのだ〜';
@@ -472,7 +541,7 @@ function dayEnd(){
    `<h1>B${s.day}F クリア！</h1><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
    <div class="card"><table><tr><th>練習：1回で正解</th><td class="n">${first} / ${prac.length}</td></tr><tr><th>練習：正解（ヒント・やりなおし含む）</th><td class="n">${ok} / ${prac.length}</td></tr><tr><th>ボス（博士の答案）</th><td class="n">${s.boss==='pass'?'撃破！':'ざんねん'}</td></tr><tr><th>今日の時間</th><td class="n">${Math.floor(L.sec/60)}分 ${L.sec>=1800?'✅':''}</td></tr></table></div>
    ${last?'':`<p class="sub">つぎのフロア（B${s.day+1}F）は明日ひらくよ。</p>`}
-   ${L.sec<1800?`<div class="fb ng"><b>今日はまだ${Math.floor(L.sec/60)}分！</b> おかわり練習で30分にしよう。</div><button class="big" id="ext">おかわり練習（あと${30-Math.floor(L.sec/60)}分）▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
+   ${L.sec<1800?`<div class="fb ng"><b>今日はまだ${Math.floor(L.sec/60)}分！</b> ${target()?'苦手モンスターをたおして30分にしよう。':'おかわり練習で30分にしよう。'}</div><button class="big" id="ext">${target()?'⚔️ 苦手たいじ':'おかわり練習'}（あと${30-Math.floor(L.sec/60)}分）▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
    :`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`}`;
   $('hm').onclick=home;if($('ext'))$('ext').onclick=startExtra;if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));window.scrollTo(0,0);
 }
@@ -487,12 +556,14 @@ function verify(t){const i=t.lastIndexOf('確認コード：');if(i<0)return nul
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n時間：${m}分 ${L.sec>=1800?'✅ 30分たっせい':'（30分まであと'+(30-m)+'分）'}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問\n連続たっせい：${streak()}日${L.fast?`\n⚠ はやすぎる正解：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}`;
+  return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n時間：${m}分 ${L.sec>=1800?'✅ 30分たっせい':'（30分まであと'+(30-m)+'分）'}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問\n連続たっせい：${streak()}日${L.fast?`\n⚠ はやすぎる正解：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}`;
 }
 function calRows(){const out=[],d=new Date();d.setDate(d.getDate()-13);for(let i=0;i<14;i++){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;out.push([k,(S.log||{})[k],d.getDay()]);d.setDate(d.getDate()+1)}return out}
 function summaryText(){
   const L=['【特訓ダンジョンの記録】','■ 毎日の時間'];
   calRows().forEach(([k,v])=>{if(v&&v.sec)L.push(`${+k.slice(5,7)}/${+k.slice(8)} ${Math.floor(v.sec/60)}分${v.sec>=1800?' ✅':''} ${v.first||''}〜${v.last||''} ${v.n}問`)});
+  L.push('■ 技ごと（1回正解/回数・状態）');
+  ORDER.forEach(g=>{const k=S.sk&&S.sk[g];if(!k||!k.hist.length)return;const h=k.hist.filter(x=>x[1]!=='boss');L.push(`${SKN[g][2]}：${h.filter(x=>x[1]==='first').length}/${h.length}・${k.state==='weak'?'苦手HP'+k.hp:k.state==='down'?(k.checked?'消滅':'たおした'):'OK'}`)});
   L.push('■ フロア');
   DAYS.forEach((d,i)=>{const r=S.days[i+1];if(!r||!r.done)return;const pr=(r.log||[]).filter(x=>x.ph==='prac');
     L.push(`B${i+1}F ${d.t}（${r.date}・${Math.round((r.sec||0)/60)}分）${'★'.repeat(r.stars||0)} 1回正解${pr.filter(x=>x.st==='first').length}/${pr.length} ボス:${r.boss==='pass'?'撃破':r.boss||'-'}`);
@@ -523,6 +594,8 @@ function report(){
    <h2>毎日の30分チェック（直近2週間）</h2><div class="card"><div class="cal">${['日','月','火','水','木','金','土'].map(w=>`<div style="background:none">${w}</div>`).join('')}${(()=>{const rows=calRows();const pad=rows[0][2];const st=Object.keys(S.log||{}).sort()[0]||today();return '<div style="background:none"></div>'.repeat(pad)+rows.map(([k,v])=>{const m=v?Math.floor(v.sec/60):0,pre=k<st||k>today(),c=pre?'fut':m>=30?'ok':m>0?'mid':'no';return `<div class="${c}">${+k.slice(8)}<b>${pre?'&nbsp;':m>=30?'✅':m>0?m+'分':'✖'}</b></div>`}).join('')})()}</div>
    <table style="margin-top:10px"><tr><th>日付</th><th>時間帯</th><td class="n">時間</td><td class="n">問題</td></tr>${calRows().filter(([k,v])=>v&&v.sec).reverse().map(([k,v])=>`<tr><td>${+k.slice(5,7)}/${+k.slice(8)}</td><td>${esc(v.first||'')}〜${esc(v.last||'')}</td><td class="n">${Math.floor(v.sec/60)}分${v.sec>=1800?' ✅':''}</td><td class="n">${v.n}問</td></tr>`).join('')||'<tr><td colspan="4">まだ記録がありません</td></tr>'}</table>
    <p class="sub" style="margin:6px 0 0">✅＝30分以上、数字＝やった分数、✖＝やらなかった日。時間は「問題の画面を開いて操作している時間」です。5分以上なにも操作しないと止まります（開きっぱなし対策）。</p></div>
+   <h2>苦手の分析（技ごと）</h2><div class="card"><p class="sub" style="margin:0 0 6px">ヒント・答えを見た・ボスに負けた技が「苦手」になり、1回で正解するとHPが減ります（1日2まで＝最低2日かけて定着）。たおした3日後に抜き打ちチェックがあります。</p>
+   <table><tr><th>技</th><td class="n">1回正解</td><td class="n">状態</td></tr>${ORDER.filter(g=>S.sk&&S.sk[g]&&S.sk[g].hist.length).map(g=>{const k=S.sk[g],h=k.hist.filter(x=>x[1]!=='boss'),f=h.filter(x=>x[1]==='first').length;const stt=k.state==='weak'?`<span class="chip c0">苦手 ${hpBar(k)}</span>`:k.state==='down'?`<span class="chip c1">${k.checked?'消滅':'たおした'}</span>`:'<span class="chip c1">OK</span>';return `<tr><td>${esc(SKN[g][2])}</td><td class="n">${f}/${h.length}</td><td class="n">${stt}</td></tr>`}).join('')||'<tr><td>まだ記録がありません</td></tr>'}</table></div>
    <h2>単元ごとの正解率（1回で正解）</h2><div class="card"><table>${Object.keys(tp).length?Object.entries(tp).map(([t,v])=>{const r=v.f/v.n,c=r>=.8?'c1':r>=.5?'c2':'c0';return `<tr><th>${esc(t)}</th><td class="n"><span class="chip ${c}">${Math.round(r*100)}%</span> ${v.f}/${v.n}${v.g?`（答えを見た${v.g}）`:''}</td></tr>`}).join(''):'<tr><td>まだ記録がありません</td></tr>'}</table></div>
    <h2>フロアごと</h2><div class="card"><table><tr><th>フロア</th><th>日付</th><td class="n">時間</td><td class="n">評価</td></tr>${DAYS.map((d,i)=>{const r=S.days[i+1];return `<tr><th>B${i+1}F ${esc(d.t)}</th><td class="n">${r&&r.done?esc(+r.date.slice(5,7)+'/'+ +r.date.slice(8)):'-'}</td><td class="n">${r&&r.sec?Math.round(r.sec/60)+'分':'-'}</td><td class="n">${r&&r.done?'⭐'.repeat(r.stars||1)+(r.boss==='pass'?' 👑':''):'-'}</td></tr>`}).join('')}</table><p class="sub" style="margin:6px 0 0">👑＝ボス（博士の答案）のまちがいを見ぬけた日</p></div>
    <h2>ヒントや答えを見た問題</h2><div class="card">${weak.length?`<table>${weak.map(x=>`<tr><td>B${x.day}F</td><td>${fr(x.q)}</td><td class="n"><span class="chip ${x.st==='giveup'?'c0':'c2'}">${STL[x.st]}</span></td></tr>`).join('')}</table>`:'<p class="sub" style="margin:0">ありません</p>'}</div>
