@@ -291,7 +291,7 @@ const koe = new Audio();
 function sayKuku(d, n){
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
   try{
-    koe.pause(); koe.src = `koe/${d}_${n}.mp3?v=2`; koe.currentTime = 0;
+    koe.pause(); koe.src = `koe/${d}_${n}.mp3?v=3`; koe.currentTime = 0;
     const p = koe.play();
     if(p && p.catch) p.catch(()=>speak(YOMI[d][n-1]));
   }catch(e){ speak(YOMI[d][n-1]); }
