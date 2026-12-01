@@ -38,6 +38,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounde
 .mon.top{border-color:var(--red);box-shadow:0 0 0 3px light-dark(#fde2df,#3a1d1b)}
 .mon.dead{opacity:.55}.mon.dead b{text-decoration:line-through}
 .mon.big{margin-bottom:12px}
+.gang{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:-6px 0 14px}
+.gang small{font-size:12px;color:var(--sub);font-weight:800;margin-right:4px}
+.gang button{min-height:44px;min-width:44px;padding:0;font-size:26px;border:0;background:transparent;line-height:1}
+.gang button.away{opacity:.3}
+.zukan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 14px}
+.tm{background:var(--paper);border:2px solid var(--rule);border-radius:12px;text-align:center;padding:6px 4px;font-size:12px;line-height:1.3;font-weight:800;min-height:0}
+.tm i{display:block;font-style:normal;font-size:30px;line-height:1.2}
+.tm small{display:block;font-weight:500;color:var(--sub);font-size:11px}
+.tm.off{opacity:.45}.tm.off i{filter:grayscale(1) brightness(.4)}
+.tm.away{border-style:dashed}
 .streak{font-size:15px;color:#c2410c}
 .badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 14px}
 .bd{background:var(--paper);border:2px solid var(--rule);border-radius:12px;text-align:center;padding:6px 2px;font-size:11px;line-height:1.25;font-weight:800}
@@ -45,7 +55,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounde
 .bd.off{opacity:.38;filter:grayscale(1)}
 .party{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
 .party span{position:absolute;top:-40px;font-size:30px;animation:fall 2.6s linear forwards}
-.party .msg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--sun);color:#2a2200;font-weight:800;font-size:24px;padding:16px 22px;border-radius:20px;border:3px solid #1d1b16;white-space:nowrap;animation:pop .4s ease}
+.party .msg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--sun);color:#2a2200;font-weight:800;font-size:24px;padding:16px 22px;border-radius:20px;border:3px solid #1d1b16;width:max-content;max-width:88vw;text-align:center;line-height:1.4;animation:pop .4s ease}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.5)}}
 .pin{font-size:28px;letter-spacing:12px;text-align:center;width:100%;min-height:56px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);font-family:inherit}
@@ -322,8 +332,32 @@ const BADGES=[
  ['ex','🍚','おかわり30問',()=>Object.values(S.log||{}).reduce((a,v)=>a+(v.ex||0),0)>=30],
  ['all','🏆','ダンジョン制覇',()=>!!(S.days[10]&&S.days[10].done)]
 ];
-function checkBadges(){S.badges=S.badges||[];const nw=BADGES.filter(b=>b[3]()&&!S.badges.includes(b[0]));nw.forEach(b=>S.badges.push(b[0]));if(nw.length){save();setTimeout(()=>party(`${nw[0][1]} バッジ「${nw[0][2]}」ゲット！`),300)}}
-function party(msg){const e=document.createElement('div');e.className='party';const em=['🎉','⭐','✨','🎊','⚽'];e.innerHTML=Array.from({length:26},()=>`<span style="left:${Math.random()*100}%;animation-delay:${Math.random()*0.9}s">${pk(em)}</span>`).join('')+`<div class="msg">${esc(msg)}</div>`;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
+function checkBadges(){S.badges=S.badges||[];const nw=BADGES.filter(b=>b[3]()&&!S.badges.includes(b[0]));nw.forEach(b=>S.badges.push(b[0]));if(nw.length){save();nw.forEach(b=>party(`${b[1]} バッジ「${b[2]}」ゲット！`))}}
+const PQ=[];function party(msg){PQ.push(msg);if(PQ.length===1)runParty()}
+function runParty(){const msg=PQ[0];if(!msg)return;const e=document.createElement('div');e.className='party';const em=['🎉','⭐','✨','🎊','⚽'];e.innerHTML=Array.from({length:26},()=>`<span style="left:${Math.random()*100}%;animation-delay:${Math.random()*0.9}s">${pk(em)}</span>`).join('')+`<div class="msg">${esc(msg)}</div>`;document.body.appendChild(e);setTimeout(()=>{e.remove();PQ.shift();runParty()},3200)}
+
+/* ========== 博士のお供 ========== */
+const TF=[
+ ['🐤','トケイピヨ','60分で1時間ピヨ！博士はいつも忘れるピヨ'],
+ ['🐢','ノロノロカメ','速さは道のり÷時間。ぼくの秒速は0.05mだよ…'],
+ ['🐎','ハシルウマ','時速40kmで3時間なら、40が3回で120km。ヒヒーン！'],
+ ['🚀','ロケットくん','1時間30分は1.5時間！1.3じゃないぞ、発射！'],
+ ['🐆','チーター部長','時速を分速にするなら÷60。部長命令だ'],
+ ['🐧','ペンギン兄弟','ぼくらは2:3でならぶのが好き。4:6でもいいけど、かんたんなのは2:3'],
+ ['🐙','タコ分配','3:5に分けるなら全部で8つ分。足も8本。ぐうぜん？'],
+ ['🦉','フクロウ探偵','まず1つ分を出す。それですべてがわかるのじゃ'],
+ ['🦊','ヒックリギツネ','わり算は、わる数をひっくり返してかける。コンコン'],
+ ['🐲','ラスボスドラゴン','博士…じつはわしも算数が苦手で、きみに教わりたい']
+];
+const TOMO=[...TF.map((t,i)=>({id:'f'+(i+1),e:t[0],n:t[1],s:t[2],how:`B${i+1}Fクリア`,ok:()=>!!(S.days[i+1]&&S.days[i+1].done),seen:()=>true})),
+ ...Object.keys(SKN).map(g=>({id:'m'+g,e:SKN[g][0],n:SKN[g][1],s:`もう負けないぞ。作戦：${SKN[g][3]}`,how:`「${SKN[g][1]}」をたおす`,mon:g,ok:()=>!!(S.sk&&S.sk[g]&&S.sk[g].state==='down'),seen:()=>!!(S.sk&&S.sk[g]&&S.sk[g].state!=='none')}))];
+const joined=t=>(S.tomo||[]).includes(t.id);
+const away=t=>joined(t)&&t.mon&&!t.ok();
+function checkTomo(){S.tomo=S.tomo||[];const nw=TOMO.filter(t=>t.ok()&&!joined(t));nw.forEach(t=>{S.tomo.push(t.id);party(`${t.e} ${t.n}${t.mon?'が改心して':'が'}博士のお供になった！`)});if(nw.length){save();return true}return false}
+function gang(){const js=TOMO.filter(joined);if(!js.length)return '';return `<div class="gang"><small>ガバ博士一味 ${js.length}</small>${js.map(t=>`<button class="${away(t)?'away':''}" data-t="${t.id}" aria-label="${esc(t.n)}">${t.e}</button>`).join('')}</div>`}
+function zukan(){const n=TOMO.filter(joined).length;return `<h2 style="margin-top:4px">お供図鑑 <span class="sub">${n} / ${TOMO.length}</span></h2><div class="zukan">${(()=>{const hid=TOMO.filter(t=>!joined(t)&&!t.seen());return TOMO.filter(t=>joined(t)||t.seen()).map(t=>{const j=joined(t),sn=t.seen();return `<button class="tm ${j?'':'off'} ${away(t)?'away':''}" data-t="${t.id}"><i>${j||sn?t.e:'❓'}</i>${j?esc(t.n):sn?esc(t.n):'？？？'}<small>${j?(away(t)?'家出中💨':'なかま'):esc(t.how)}</small></button>`}).join('')+(hid.length?`<div class="tm off"><i>❓</i>ひみつのなかま<small>あと${hid.length}体</small></div>`:'')})()}</div>`}
+function tomoTalk(id){const t=TOMO.find(x=>x.id===id);if(!t)return;const b=document.querySelector('.hero .bubble');if(!b)return;
+  b.innerHTML=!joined(t)?`${t.e}「まだ仲間じゃないよ。${esc(t.how)}${t.mon?'と':'すると'}会えるよ」`:away(t)?`${t.e} ${esc(t.n)}は家出中なのだ…もう一回たおすと戻ってくるのだ`:`${t.e} ${esc(t.n)}「${esc(t.s)}」`;b.scrollIntoView({block:'nearest'})}
 
 /* ========== ホーム ========== */
 function home(){
@@ -345,11 +379,12 @@ function home(){
   else if(!sess&&s!=='today'&&L.sec>=1800){say='今日の30分、たっせいなのだ！えらいのだ…ワシも見習うのだ';btn=`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button>`}
   const sk=streak();
   const goal=`<div class="goal"><div class="gl"><span>今日の特訓 ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span><b>${mins}</b> / 30分 ${L.sec>=1800?'✅':''}</span></div><div class="gbar"><i style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`;
-  $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+goal+btn+
+  $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+gang()+goal+btn+
    `<div class="floors">${DAYS.map((d,i)=>{const k=i+1,st=state(k),r=S.days[k];
      const lab=st==='done'?'⭐'.repeat(r.stars||1):st==='today'?'<span class="chip c1">今日はここ</span>':st==='wait'?'<span class="chip c2">明日ひらく</span>':st==='sync'?'<span class="chip c2">確認中</span>':'🔒';
      return `<button class="fl ${st==='today'?'today':''} ${st==='lock'||st==='wait'?'lock':''}" data-k="${k}" ${st==='done'||st==='today'?'':'disabled'}><span class="no">B${k}F</span><span class="nm">${esc(d.t)}<small>${esc(d.s)}</small></span><span class="st">${lab}</span></button>`}).join('')}</div>
    <h2 style="margin-top:4px">苦手モンスター ${ms.length?`<span class="sub">のこり${ms.length}体</span>`:''}</h2>${monList()}
+   ${zukan()}
    <h2 style="margin-top:4px">バッジ</h2><div class="badges">${BADGES.map(b=>`<div class="bd ${(S.badges||[]).includes(b[0])?'':'off'}"><i>${b[1]}</i>${esc(b[2])}</div>`).join('')}</div>
    <button class="wide" id="parent">おうちの人へ（結果を見る）</button>`;
   if($('go'))$('go').onclick=()=>sess?resume():s==='today'?startDay(n):startExtra();
@@ -357,7 +392,8 @@ function home(){
   $('view').querySelector('.floors').onclick=e=>{const b=e.target.closest('.fl');if(!b||b.disabled)return;const k=+b.dataset.k;if(S.sess&&S.sess.day===0){S.sess=null}if(S.sess&&S.sess.day!==k){toast(`B${S.sess.day}Fのとちゅうだよ。先にそっちを終わらせよう`);return}S.sess?resume():startDay(k)};
   $('parent').onclick=pinGate;
   window.scrollTo(0,0);
-  checkBadges();
+  checkBadges();if(checkTomo()){home();return}
+  $('view').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tomoTalk(b.dataset.t)};
 }
 
 function monList(){
@@ -499,7 +535,8 @@ function boss(){
     $('view').innerHTML=stepsBar()+hero(sayM,say)+`<div class="sheet ${s.bstage==='line'?'pick':''}"><span class="stamp ${stamp?'on':''}">${b[2]<0?'⭕':'❌'}</span><div class="qtag"><span>ボス：博士の答案</span></div><div class="qtxt" style="font-size:18px;padding-right:56px">${fr(b[0])}</div><div id="lines" style="margin-top:8px">${lines(mark)}</div></div><div id="ctrl">${ctrl}</div>`;
     window.scrollTo(0,0);
   };
-  const judge=()=>render('doya',s.day===10?'ファイナルなのだ！最後の答案、見ぬけるかな？':'ふっふっふ。この答案、100点まちがいなしなのだ！',
+  const js=TOMO.filter(t=>joined(t)&&!away(t)),buddy=js.length?pk(js):null;
+  const judge=()=>render('doya',s.day===10?'ファイナルなのだ！最後の答案、見ぬけるかな？':buddy?`ふっふっふ。今日はお供の${buddy.e}${buddy.n}もついてるのだ。この答案、100点まちがいなしなのだ！`:'ふっふっふ。この答案、100点まちがいなしなのだ！',
     `<p style="font-weight:800;margin:0 0 8px">博士の答え、合ってる？</p><div class="b3"><button class="b-ok" data-a="ok">⭕ 合ってる</button><button class="b-ng" data-a="ng">❌ まちがい</button><button data-a="idk">😵 わからん</button></div>`);
   const fin=r=>{
     if(s.bstage!=='fb'&&r!=='pass')rec(BOSSK[DAYS[s.day-1].b],'boss');
