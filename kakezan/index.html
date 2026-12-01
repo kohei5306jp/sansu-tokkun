@@ -281,10 +281,21 @@ function speak(text){
     if(!window.speechSynthesis) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = .9;
+    const v = speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang)); if(v) u.voice = v;
     speechSynthesis.speak(u);
   }catch(e){}
 }
-const canSpeak = !!window.speechSynthesis;
+const canSpeak = true;
+// くくの こえ（koe/だん_かず.mp3）。なければ ブラウザの よみあげに きりかえ
+const koe = new Audio();
+function sayKuku(d, n){
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  try{
+    koe.pause(); koe.src = `koe/${d}_${n}.mp3`; koe.currentTime = 0;
+    const p = koe.play();
+    if(p && p.catch) p.catch(()=>speak(YOMI[d][n-1]));
+  }catch(e){ speak(YOMI[d][n-1]); }
+}
 
 // ===== てんとうむし の え =====
 function bugSVG(n, size, col){
@@ -562,10 +573,10 @@ function renderLearn(pop){
 }
 document.getElementById("lPlus").onclick = ()=>{
   if(lN>=9){ startQuiz("jun"); return; }
-  lN++; snd.pop(); renderLearn(true);
+  lN++; snd.pop(); renderLearn(true); setTimeout(()=>sayKuku(dan, lN), 250);
 };
 document.getElementById("lMinus").onclick = ()=>{ if(lN>1){ lN--; renderLearn(false); } };
-document.getElementById("lSay").onclick = ()=>speak(YOMI[dan][lN-1]);
+document.getElementById("lSay").onclick = ()=>sayKuku(dan, lN);
 
 // ===== クイズ =====
 let qMode="jun", qList=[], qi=0, miss=0, locked=false;
@@ -612,7 +623,7 @@ function answer(bt, v, c){
     locked = true; bt.classList.add("ok"); snd.ok();
     msg(["やったね！","せいかい！","すごい！","ばっちり！"][Math.floor(Math.random()*4)]);
     document.getElementById("qText").innerHTML = `${dan} × ${qList[qi]} = <span class="box" style="border-style:solid">${c}</span>`;
-    if(canSpeak) speak(YOMI[dan][qList[qi]-1]);
+    sayKuku(dan, qList[qi]);
     stageWin();
     setTimeout(()=>{ qi++; if(qi>=qList.length) finish(); else renderQ(); }, 1700);
   }else{
