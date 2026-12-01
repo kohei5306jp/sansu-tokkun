@@ -288,6 +288,21 @@ function speak(text){
 const canSpeak = true;
 // くくの こえ（koe/だん_かず.mp3）。なければ ブラウザの よみあげに きりかえ
 const koe = new Audio();
+const homete = new Audio();
+// ほめことば → くくの よみ の じゅんに ながす。おわったら next()
+function praiseAndKuku(d, n, next){
+  const t0 = Date.now(); let done = false;
+  const go = ()=>{ if(done) return; done = true; const w = Math.max(0, 1700-(Date.now()-t0)); setTimeout(next, w); };
+  const fallback = setTimeout(go, 5000);
+  koe.onended = ()=>{ clearTimeout(fallback); setTimeout(go, 250); };
+  const kuku = ()=>{ homete.onended = null; sayKuku(d, n); };
+  try{
+    homete.src = `koe/homete_${1+Math.floor(Math.random()*5)}.mp3?v=1`;
+    homete.onended = kuku;
+    const p = homete.play();
+    if(p && p.catch) p.catch(kuku);
+  }catch(e){ kuku(); }
+}
 function sayKuku(d, n){
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
   try{
@@ -621,11 +636,10 @@ function answer(bt, v, c){
   if(locked || bt.classList.contains("ng")) return;
   if(v===c){
     locked = true; bt.classList.add("ok"); snd.ok();
-    msg(["やったね！","せいかい！","すごい！","ばっちり！"][Math.floor(Math.random()*4)]);
+    msg("⭕ せいかい！");
     document.getElementById("qText").innerHTML = `${dan} × ${qList[qi]} = <span class="box" style="border-style:solid">${c}</span>`;
-    sayKuku(dan, qList[qi]);
     stageWin();
-    setTimeout(()=>{ qi++; if(qi>=qList.length) finish(); else renderQ(); }, 1700);
+    praiseAndKuku(dan, qList[qi], ()=>{ qi++; if(qi>=qList.length) finish(); else renderQ(); });
   }else{
     miss++; bt.classList.add("ng"); snd.ng(); msg("おしい！"); stageMiss();
     showHint();
