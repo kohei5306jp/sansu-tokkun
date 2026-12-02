@@ -295,13 +295,15 @@ function praiseAndKuku(d, n, next){
   const go = ()=>{ if(done) return; done = true; const w = Math.max(0, 1700-(Date.now()-t0)); setTimeout(next, w); };
   const fallback = setTimeout(go, 5000);
   koe.onended = ()=>{ clearTimeout(fallback); setTimeout(go, 250); };
-  const kuku = ()=>{ homete.onended = null; sayKuku(d, n); };
+  sayKuku(d, n);   // 1もんごとの ほめことばは なし（テンポ優先）
+}
+// クリアしたときだけ ほめことばを 1かい ながす
+function playPraise(){
   try{
+    koe.pause();
     homete.src = `koe/homete_${1+Math.floor(Math.random()*5)}.mp3?v=1`;
-    homete.onended = kuku;
-    const p = homete.play();
-    if(p && p.catch) p.catch(kuku);
-  }catch(e){ kuku(); }
+    const p = homete.play(); if(p && p.catch) p.catch(()=>{});
+  }catch(e){}
 }
 function sayKuku(d, n){
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
@@ -650,7 +652,7 @@ function finish(){
   const p = prog(dan);
   const firstSeal = !p.bara && qMode==="bara";
   p[qMode] = Math.max(p[qMode], stars); store();
-  snd.clear(); confetti();
+  snd.clear(); confetti(); setTimeout(playPraise, 900);
   document.getElementById("resTitle").textContent = `${dan}の だん ${qMode==="jun"?"じゅんばん":"バラバラ"} クリア！`;
   document.getElementById("resStars").textContent = starStr(stars);
   const rb = document.getElementById("resBug");
