@@ -38,6 +38,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounde
 .mon.top{border-color:var(--red);box-shadow:0 0 0 3px light-dark(#fde2df,#3a1d1b)}
 .mon.dead{opacity:.55}.mon.dead b{text-decoration:line-through}
 .mon.big{margin-bottom:12px}
+.fstep{background:light-dark(#eef4ff,#1a2233);border:2px solid #2f6fe0;border-radius:14px;padding:10px 12px;margin:10px 0}
+.fstep p{font-weight:800;margin:0 0 8px}
+.fopts{display:grid;gap:8px}.fopts button{font-size:19px;min-height:52px}
+.fopts button.x{opacity:.4;text-decoration:line-through;border-color:var(--red)}
 .gang{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:-6px 0 14px}
 .gang small{font-size:12px;color:var(--sub);font-weight:800;margin-right:4px}
 .gang button{min-height:44px;min-width:44px;padding:0;font-size:26px;border:0;background:transparent;line-height:1}
@@ -156,36 +160,36 @@ const fs=(n,d)=>{const [a,b]=red(n,d);return b===1?String(a):`${a}/${b}`};
 const TS={off:0,ok:location.protocol==='file:'};
 const now=()=>Date.now()+TS.off;
 const today=()=>{const d=new Date(now());return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const P=(q,v,unit,h1,h2,ex,t='num')=>({q,ans:{t,v},unit,h1,h2,ex});
+const P=(q,v,unit,h1,h2,ex,t,F)=>({q,ans:{t:t||'num',v},unit,h1,h2,ex,F});
 const BASE=[[2,3],[3,4],[3,5],[4,5],[5,6],[2,5],[1,3],[5,7],[3,2],[4,3]];
 const BASE2=[[3,2],[2,3],[4,3],[3,5],[5,3],[2,1],[4,1],[3,4],[5,2]];
 
 /* ========== 問題メーカー（毎回ちがう数字が出る） ========== */
 const GEN={
  w60:()=>{const x=pk([2,3,4,5,6,10,12,15,20,30]);return P(`60 ÷ ${x} ＝ ？`,60/x,'','60を同じ数ずつ分けると？',`${x}×□＝60 の□をさがそう。`,`60 ÷ ${x} ＝ ${60/x}`)},
- jik1:()=>{const m=pk([6,12,15,18,24,30,36,42,45,48,54]);return P(`${m}分は何時間？（小数で）`,m/60,'時間','1時間＝60分だよ。',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ ${f(m/60)}時間`)},
- jik2:()=>{const h=pk([0.1,0.2,0.25,0.5,0.75,1.5,1.2,2.25]);return P(`${h}時間は何分？`,h*60,'分','1時間＝60分。時間を分にするには？',`${h} × 60 を計算しよう。`,`${h} × 60 ＝ ${f(h*60)}分`)},
- jik3:()=>{const h=ri(1,3),m=pk([15,30,45,6,12,24,36,48]),v=h+m/60;return P(`${h}時間${m}分は何時間？（小数で）`,v,'時間',`まず${m}分だけを時間になおそう。`,`${m} ÷ 60 ＝ ？ それに${h}をたす。`,`${m}÷60＝${f(m/60)}、${h}＋${f(m/60)}＝${f(v)}時間`)},
- jik4:()=>{const [m,n,d]=pk([[20,1,3],[40,2,3],[10,1,6],[50,5,6],[15,1,4],[45,3,4]]);return P(`${m}分は何時間？（分数で）`,n/d,'時間','分数は「/」ボタンで入れてね（例：1/3）。',`${m}/60 を約分しよう。`,`${m}/60 ＝ ${n}/${d}時間`)},
- spd1:()=>{if(Math.random()<.5){const s=pk([4,5,6,7,8]),t=pk([10,12,15,20]),d=s*t;return P(`${d}mを${t}秒で走った。秒速何m？`,s,'m','「1秒で何m進むか」が秒速だよ。',`${d}mを${t}こに分けると1こ分は？（${d}÷${t}）`,`${d} ÷ ${t} ＝ ${s} → 秒速${s}m`)}
-  const s=pk([40,45,50,60,80]),t=pk([2,3,4]),d=s*t;return P(`車が${d}kmを${t}時間で走った。時速何km？`,s,'km','「1時間で何km進むか」が時速だよ。',`${d} ÷ ${t} を計算しよう。`,`${d} ÷ ${t} ＝ ${s} → 時速${s}km`)},
- spd2:()=>{if(Math.random()<.5){const s=pk([40,50,60,80]),t=pk([2,3,4,5]);return P(`時速${s}kmで${t}時間走ると、何km進む？`,s*t,'km',`1時間で${s}km。それが${t}回分だよ。`,`${s} × ${t} を計算しよう。`,`${s} × ${t} ＝ ${s*t}km`)}
-  const s=pk([60,70,75,80]),t=pk([10,12,15,20]);return P(`分速${s}mで${t}分歩くと、何m進む？`,s*t,'m',`1分で${s}m。それが${t}回分だよ。`,`${s} × ${t} を計算しよう。`,`${s} × ${t} ＝ ${s*t}m`)},
- spd3:()=>{if(Math.random()<.5){const s=pk([40,50,60,80]),t=pk([2,3,4,5]);return P(`${s*t}kmの道のりを時速${s}kmで走ると、何時間かかる？`,t,'時間',`1時間で${s}km。${s*t}kmは${s}kmの何回分？`,`${s*t} ÷ ${s} を計算しよう。`,`${s*t} ÷ ${s} ＝ ${t}時間`)}
-  const s=pk([60,70,80]),t=pk([5,8,10,15]);return P(`${s*t}mの道を分速${s}mで歩くと、何分かかる？`,t,'分',`1分で${s}m。何回分？`,`${s*t} ÷ ${s} を計算しよう。`,`${s*t} ÷ ${s} ＝ ${t}分`)},
- spd4:()=>{const s=pk([20,40,48,60,80]),h=ri(1,2),m=pk([15,30,45]),T=h+m/60;return P(`時速${s}kmで${h}時間${m}分走ると、何km進む？`,s*T,'km',`まず${h}時間${m}分を「◯時間」になおそう。`,`${m}分＝${f(m/60)}時間だから、${h}時間${m}分＝${f(T)}時間。${s} × ${f(T)} を計算。`,`${h}時間${m}分＝${f(T)}時間、${s}×${f(T)}＝${f(s*T)}km`)},
- spd5:()=>{const [t,ss]=pk([[30,[40,50,60,80]],[15,[40,48,60,80]],[20,[30,45,60,90]],[45,[40,48,60,80]]]),s=pk(ss),d=s*t/60;const tt=t===20?'1/3':f(t/60);return P(`${d}kmを${t}分で走った。時速何km？`,s,'km',`時速は「1時間で何km」。まず${t}分を「◯時間」になおそう。`,`${t}分＝${tt}時間。${d} ÷ ${tt} を計算。${t===20?'（20分は1時間の1/3だから、3倍すればいいね）':''}`,`${t}分＝${tt}時間、${d}÷${tt}＝時速${s}km`)},
- spd6:()=>{if(Math.random()<.5){const s=pk([3,6,9,12,18,36,60,72]),v=s*1000/60;return P(`時速${s}kmは、分速何m？`,v,'m','まずkmをmに（×1000）。それから1時間＝60分だから÷60。',`${s}km＝${s*1000}m。${s*1000} ÷ 60 を計算。`,`${s*1000} ÷ 60 ＝ 分速${f(v)}m`)}
-  const m=pk([60,120,180,300,90,600]);return P(`分速${m}mは、秒速何m？`,m/60,'m','1分＝60秒。1秒あたりにするには？',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ 秒速${f(m/60)}m`)},
- rat1:()=>{const [p,q]=pk(BASE),k=ri(2,8);return P(`${p*k}:${q*k} を、いちばんかんたんな比にしよう。`,[p,q],'','両方を同じ数でわろう。「:」ボタンも使ってね。',`${p*k}と${q*k}を、両方われるいちばん大きい数でわる。`,`両方を${k}でわって ${p}:${q}`,'ratio')},
- rat2:()=>{const [p,q]=pk(BASE);return P(`${p}:${q} の比の値は？（分数で）`,p/q,'','比の値は「前 ÷ 後ろ」だよ。',`${p} ÷ ${q} を分数にすると？（「/」ボタン）`,`${p} ÷ ${q} ＝ ${fs(p,q)}`)},
- rat3:()=>{const [p,q]=pk(BASE),k=ri(2,9);return Math.random()<.5?P(`${p}:${q} ＝ x:${q*k}　xは？`,p*k,'',`${q}が${q*k}になるには、何倍した？`,`${q*k}÷${q}＝${k}倍。${p}も${k}倍しよう。`,`${p}×${k}＝${p*k}`):P(`${p}:${q} ＝ ${p*k}:x　xは？`,q*k,'',`${p}が${p*k}になるには、何倍した？`,`${p*k}÷${p}＝${k}倍。${q}も${k}倍しよう。`,`${q}×${k}＝${q*k}`)},
- rat4:()=>{const [p,q]=pk(BASE2),k=ri(3,9),T=(p+q)*k,it=pk(['カード','あめ','シール','ちくわ']),me=Math.random()<.5,x=me?p:q;return P(`${it}${T}こを、きみと友だちで ${p}:${q} に分ける。${me?'きみ':'友だち'}は何こ？`,x*k,'こ',`全部で ${p}＋${q}＝${p+q} つ分に分けるよ。線分図をかいてみよう。`,`1つ分は ${T}÷${p+q}。そのあと「${x}つ分」にする（×${x}）のを忘れずに！`,`1つ分 ${T}÷${p+q}＝${k}、${k}×${x}＝${x*k}こ`)},
- rat5:()=>{const [p,q]=pk(BASE2),k=ri(2,9);return P(`きみと弟のカードの枚数の比は ${p}:${q}。きみが${p*k}枚なら、弟は何枚？`,q*k,'枚',`きみの${p*k}枚は「${p}つ分」。1つ分は何枚？`,`1つ分＝${p*k}÷${p}。弟は${q}つ分だから×${q}。`,`${p*k}÷${p}＝${k}、${k}×${q}＝${q*k}枚`)},
- rat6:()=>{const [p,q]=pk(BASE2),k=ri(2,8),df=Math.abs(p-q),D=df*k;return P(`赤玉と白玉の数の比は ${p}:${q}。赤と白のちがいは${D}こ。全部で何こ？`,(p+q)*k,'こ',`ちがいの${D}こは「${df}つ分」だよ。`,`1つ分＝${D}÷${df}。全部は${p+q}つ分。`,`1つ分 ${D}÷${df}＝${k}こ、${k}×${p+q}＝${(p+q)*k}こ`)},
- frd1:()=>{let d,n;do{d=pk([2,3,4,6,8]);n=ri(2,6)}while(n%d===0);const [a,b]=red(n,d);return P(`${a}/${b} Lのジュースを 1/${d} Lずつコップに入れる。何杯できる？`,n,'杯',`${a}/${b}を、分母が${d}の分数になおしてみよう。`,`${a}/${b}＝${n}/${d}。1/${d}が何こ分？`,`${a}/${b}÷1/${d}＝${a}/${b}×${d}/1＝${n}杯`)},
- frd2:()=>{let a,b,c,d;do{b=ri(2,6);a=ri(1,b-1);d=ri(2,6);c=ri(1,d-1)}while(gcd(a,b)!==1||gcd(c,d)!==1||a*d===b*c);return P(`${a}/${b} ÷ ${c}/${d} ＝ ？`,(a*d)/(b*c),'',`わる数（${c}/${d}）をひっくり返して、かけ算にしよう。`,`${a}/${b} × ${d}/${c} を計算して約分。分数は「/」で入れてね。`,`${a}/${b}×${d}/${c}＝${fs(a*d,b*c)}`)},
- frd3:()=>{const [l1,l2]=pk([[2,3],[3,4],[1,2],[3,5]]),[w1,w2]=pk([[4,5],[3,4],[2,3],[5,6]]);return P(`${l1}/${l2} mで ${w1}/${w2} kgのぼう。1mでは何kg？`,(w1/w2)/(l1/l2),'kg','「1mあたり」は 重さ ÷ 長さ だよ。',`${w1}/${w2} ÷ ${l1}/${l2} ＝ ${w1}/${w2} × ${l2}/${l1}。仮分数のまま入れてOK。`,`${w1}/${w2}×${l2}/${l1}＝${fs(w1*l2,w2*l1)}kg`)}
+ jik1:()=>{const m=pk([6,12,15,18,24,30,36,42,45,48,54]);return P(`${m}分は何時間？（小数で）`,m/60,'時間','1時間＝60分だよ。',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ ${f(m/60)}時間`,0,[`${m} ÷ 60`,`${m} ÷ 100`,`${m} × 60`])},
+ jik2:()=>{const h=pk([0.1,0.2,0.25,0.5,0.75,1.5,1.2,2.25]);return P(`${h}時間は何分？`,h*60,'分','1時間＝60分。時間を分にするには？',`${h} × 60 を計算しよう。`,`${h} × 60 ＝ ${f(h*60)}分`,0,[`${h} × 60`,`${h} × 100`,`${h} ÷ 60`])},
+ jik3:()=>{const h=ri(1,3),m=pk([15,30,45,6,12,24,36,48]),v=h+m/60;return P(`${h}時間${m}分は何時間？（小数で）`,v,'時間',`まず${m}分だけを時間になおそう。`,`${m} ÷ 60 ＝ ？ それに${h}をたす。`,`${m}÷60＝${f(m/60)}、${h}＋${f(m/60)}＝${f(v)}時間`,0,[`${h} ＋ ${m} ÷ 60`,`${h} ＋ ${m} ÷ 100`,`(${h} ＋ ${m}) ÷ 60`])},
+ jik4:()=>{const [m,n,d]=pk([[20,1,3],[40,2,3],[10,1,6],[50,5,6],[15,1,4],[45,3,4]]);return P(`${m}分は何時間？（分数で）`,n/d,'時間','分数は「/」ボタンで入れてね（例：1/3）。',`${m}/60 を約分しよう。`,`${m}/60 ＝ ${n}/${d}時間`,0,[`${m}/60 を約分`,`${m}/100 を約分`,`60/${m} を約分`])},
+ spd1:()=>{if(Math.random()<.5){const s=pk([4,5,6,7,8]),t=pk([10,12,15,20]),d=s*t;return P(`${d}mを${t}秒で走った。秒速何m？`,s,'m','「1秒で何m進むか」が秒速だよ。',`${d}mを${t}こに分けると1こ分は？（${d}÷${t}）`,`${d} ÷ ${t} ＝ ${s} → 秒速${s}m`,0,[`${d} ÷ ${t}`,`${t} ÷ ${d}`,`${d} × ${t}`])}
+  const s=pk([40,45,50,60,80]),t=pk([2,3,4]),d=s*t;return P(`車が${d}kmを${t}時間で走った。時速何km？`,s,'km','「1時間で何km進むか」が時速だよ。',`${d} ÷ ${t} を計算しよう。`,`${d} ÷ ${t} ＝ ${s} → 時速${s}km`,0,[`${d} ÷ ${t}`,`${t} ÷ ${d}`,`${d} × ${t}`])},
+ spd2:()=>{if(Math.random()<.5){const s=pk([40,50,60,80]),t=pk([2,3,4,5]);return P(`時速${s}kmで${t}時間走ると、何km進む？`,s*t,'km',`1時間で${s}km。それが${t}回分だよ。`,`${s} × ${t} を計算しよう。`,`${s} × ${t} ＝ ${s*t}km`,0,[`${s} × ${t}`,`${s} ÷ ${t}`,`${s} ＋ ${t}`])}
+  const s=pk([60,70,75,80]),t=pk([10,12,15,20]);return P(`分速${s}mで${t}分歩くと、何m進む？`,s*t,'m',`1分で${s}m。それが${t}回分だよ。`,`${s} × ${t} を計算しよう。`,`${s} × ${t} ＝ ${s*t}m`,0,[`${s} × ${t}`,`${s} ÷ ${t}`,`${s} ＋ ${t}`])},
+ spd3:()=>{if(Math.random()<.5){const s=pk([40,50,60,80]),t=pk([2,3,4,5]);return P(`${s*t}kmの道のりを時速${s}kmで走ると、何時間かかる？`,t,'時間',`1時間で${s}km。${s*t}kmは${s}kmの何回分？`,`${s*t} ÷ ${s} を計算しよう。`,`${s*t} ÷ ${s} ＝ ${t}時間`,0,[`${s*t} ÷ ${s}`,`${s*t} × ${s}`,`${s} ÷ ${s*t}`])}
+  const s=pk([60,70,80]),t=pk([5,8,10,15]);return P(`${s*t}mの道を分速${s}mで歩くと、何分かかる？`,t,'分',`1分で${s}m。何回分？`,`${s*t} ÷ ${s} を計算しよう。`,`${s*t} ÷ ${s} ＝ ${t}分`,0,[`${s*t} ÷ ${s}`,`${s*t} × ${s}`,`${s} ÷ ${s*t}`])},
+ spd4:()=>{const s=pk([20,40,48,60,80]),h=ri(1,2),m=pk([15,30,45]),T=h+m/60;return P(`時速${s}kmで${h}時間${m}分走ると、何km進む？`,s*T,'km',`まず${h}時間${m}分を「◯時間」になおそう。`,`${m}分＝${f(m/60)}時間だから、${h}時間${m}分＝${f(T)}時間。${s} × ${f(T)} を計算。`,`${h}時間${m}分＝${f(T)}時間、${s}×${f(T)}＝${f(s*T)}km`,0,[`${s} × ${f(T)}`,`${s} × ${h}.${m}`,`${s} × ${h}`])},
+ spd5:()=>{const [t,ss]=pk([[30,[40,50,60,80]],[15,[40,48,60,80]],[20,[30,45,60,90]],[45,[40,48,60,80]]]),s=pk(ss),d=s*t/60;const tt=t===20?'1/3':f(t/60);return P(`${d}kmを${t}分で走った。時速何km？`,s,'km',`時速は「1時間で何km」。まず${t}分を「◯時間」になおそう。`,`${t}分＝${tt}時間。${d} ÷ ${tt} を計算。${t===20?'（20分は1時間の1/3だから、3倍すればいいね）':''}`,`${t}分＝${tt}時間、${d}÷${tt}＝時速${s}km`,0,[`${d} ÷ ${tt}`,`${d} ÷ ${t}`,`${d} × ${tt}`])},
+ spd6:()=>{if(Math.random()<.5){const s=pk([3,6,9,12,18,36,60,72]),v=s*1000/60;return P(`時速${s}kmは、分速何m？`,v,'m','まずkmをmに（×1000）。それから1時間＝60分だから÷60。',`${s}km＝${s*1000}m。${s*1000} ÷ 60 を計算。`,`${s*1000} ÷ 60 ＝ 分速${f(v)}m`,0,[`${s*1000} ÷ 60`,`${s} ÷ 60`,`${s*1000} × 60`])}
+  const m=pk([60,120,180,300,90,600]);return P(`分速${m}mは、秒速何m？`,m/60,'m','1分＝60秒。1秒あたりにするには？',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ 秒速${f(m/60)}m`,0,[`${m} ÷ 60`,`${m} × 60`,`${m} ÷ 100`])},
+ rat1:()=>{const [p,q]=pk(BASE),k=ri(2,8);return P(`${p*k}:${q*k} を、いちばんかんたんな比にしよう。`,[p,q],'','両方を同じ数でわろう。「:」ボタンも使ってね。',`${p*k}と${q*k}を、両方われるいちばん大きい数でわる。`,`両方を${k}でわって ${p}:${q}`,'ratio',[`両方を ${k} でわる`,`両方から ${k} をひく`,`${p*k} ÷ ${q*k} を計算する`])},
+ rat2:()=>{const [p,q]=pk(BASE);return P(`${p}:${q} の比の値は？（分数で）`,p/q,'','比の値は「前 ÷ 後ろ」だよ。',`${p} ÷ ${q} を分数にすると？（「/」ボタン）`,`${p} ÷ ${q} ＝ ${fs(p,q)}`,0,[`${p} ÷ ${q}`,`${q} ÷ ${p}`,`${p} × ${q}`])},
+ rat3:()=>{const [p,q]=pk(BASE),k=ri(2,9);return Math.random()<.5?P(`${p}:${q} ＝ x:${q*k}　xは？`,p*k,'',`${q}が${q*k}になるには、何倍した？`,`${q*k}÷${q}＝${k}倍。${p}も${k}倍しよう。`,`${p}×${k}＝${p*k}`,0,[`${p} × ${k}`,`${p} ＋ ${q*k-q}`,`${q*k} ÷ ${p}`]):P(`${p}:${q} ＝ ${p*k}:x　xは？`,q*k,'',`${p}が${p*k}になるには、何倍した？`,`${p*k}÷${p}＝${k}倍。${q}も${k}倍しよう。`,`${q}×${k}＝${q*k}`,0,[`${q} × ${k}`,`${q} ＋ ${p*k-p}`,`${p*k} ÷ ${q}`])},
+ rat4:()=>{const [p,q]=pk(BASE2.filter(([a,b])=>a>1&&b>1)),k=ri(3,9),T=(p+q)*k,it=pk(['カード','あめ','シール','ちくわ']),me=Math.random()<.5,x=me?p:q;return P(`${it}${T}こを、きみと友だちで ${p}:${q} に分ける。${me?'きみ':'友だち'}は何こ？`,x*k,'こ',`全部で ${p}＋${q}＝${p+q} つ分に分けるよ。線分図をかいてみよう。`,`1つ分は ${T}÷${p+q}。そのあと「${x}つ分」にする（×${x}）のを忘れずに！`,`1つ分 ${T}÷${p+q}＝${k}、${k}×${x}＝${x*k}こ`,0,[`${T} ÷ ${p+q} × ${x}`,`${T} ÷ ${p+q}`,`${T} ÷ ${x}`])},
+ rat5:()=>{const [p,q]=pk(BASE2),k=ri(2,9);return P(`きみと弟のカードの枚数の比は ${p}:${q}。きみが${p*k}枚なら、弟は何枚？`,q*k,'枚',`きみの${p*k}枚は「${p}つ分」。1つ分は何枚？`,`1つ分＝${p*k}÷${p}。弟は${q}つ分だから×${q}。`,`${p*k}÷${p}＝${k}、${k}×${q}＝${q*k}枚`,0,[`${p*k} ÷ ${p} × ${q}`,`${p*k} × ${q}`,`${p*k} ÷ ${q}`])},
+ rat6:()=>{const [p,q]=pk(BASE2),k=ri(2,8),df=Math.abs(p-q),D=df*k;return P(`赤玉と白玉の数の比は ${p}:${q}。赤と白のちがいは${D}こ。全部で何こ？`,(p+q)*k,'こ',`ちがいの${D}こは「${df}つ分」だよ。`,`1つ分＝${D}÷${df}。全部は${p+q}つ分。`,`1つ分 ${D}÷${df}＝${k}こ、${k}×${p+q}＝${(p+q)*k}こ`,0,(df===1?[`${D} × ${p+q}`,`${D} ÷ ${p+q}`,`${D} × ${p}`]:[`${D} ÷ ${df} × ${p+q}`,`${D} × ${p+q}`,`${D} ÷ ${df}`]))},
+ frd1:()=>{let d,n;do{d=pk([2,3,4,6,8]);n=ri(2,6)}while(n%d===0);const [a,b]=red(n,d);return P(`${a}/${b} Lのジュースを 1/${d} Lずつコップに入れる。何杯できる？`,n,'杯',`${a}/${b}を、分母が${d}の分数になおしてみよう。`,`${a}/${b}＝${n}/${d}。1/${d}が何こ分？`,`${a}/${b}÷1/${d}＝${a}/${b}×${d}/1＝${n}杯`,0,[`${a}/${b} ÷ 1/${d}`,`${a}/${b} × 1/${d}`,`1/${d} ÷ ${a}/${b}`])},
+ frd2:()=>{let a,b,c,d;do{b=ri(2,6);a=ri(1,b-1);d=ri(2,6);c=ri(1,d-1)}while(gcd(a,b)!==1||gcd(c,d)!==1||a*d===b*c);return P(`${a}/${b} ÷ ${c}/${d} ＝ ？`,(a*d)/(b*c),'',`わる数（${c}/${d}）をひっくり返して、かけ算にしよう。`,`${a}/${b} × ${d}/${c} を計算して約分。分数は「/」で入れてね。`,`${a}/${b}×${d}/${c}＝${fs(a*d,b*c)}`,0,[`${a}/${b} × ${d}/${c}`,`${a}/${b} × ${c}/${d}`,`${b}/${a} × ${c}/${d}`])},
+ frd3:()=>{let l1,l2,w1,w2;do{[l1,l2]=pk([[2,3],[3,4],[1,2],[3,5]]);[w1,w2]=pk([[4,5],[3,4],[2,3],[5,6]])}while(l1*w2===l2*w1);return P(`${l1}/${l2} mで ${w1}/${w2} kgのぼう。1mでは何kg？`,(w1/w2)/(l1/l2),'kg','「1mあたり」は 重さ ÷ 長さ だよ。',`${w1}/${w2} ÷ ${l1}/${l2} ＝ ${w1}/${w2} × ${l2}/${l1}。仮分数のまま入れてOK。`,`${w1}/${w2}×${l2}/${l1}＝${fs(w1*l2,w2*l1)}kg`,0,[`${w1}/${w2} ÷ ${l1}/${l2}`,`${l1}/${l2} ÷ ${w1}/${w2}`,`${w1}/${w2} × ${l1}/${l2}`])}
 };
 
 /* ========== 10日分のメニュー ========== */
@@ -251,7 +255,7 @@ const ORDER=Object.keys(SKN);
 const BOSSK=['jik3','spd1','spd3','spd4','spd6','rat1','rat4','rat5','frd1','spd4'];
 const addDays=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return keyOf(d)};
 function sk(g){S.sk=S.sk||{};return S.sk[g]=S.sk[g]||{state:'none',hp:0,hist:[],hits:{}}}
-function rec(g,st,rev){ // 答えるたびに呼ぶ。戻り値：画面に出すメッセージ
+function rec(g,st,rev,fast){ // 答えるたびに呼ぶ。戻り値：画面に出すメッセージ
   if(!SKN[g])return '';const k=sk(g),t=today(),bad=st==='hint'||st==='giveup'||st==='boss';
   k.hist.push([t,st]);if(k.hist.length>30)k.hist.shift();
   const nm=SKN[g][0]+' '+SKN[g][1];
@@ -261,6 +265,7 @@ function rec(g,st,rev){ // 答えるたびに呼ぶ。戻り値：画面に出�
     if(bad||r>=2){const back=k.state==='down';k.state='weak';k.hp=3;k.hits={};k.born=k.born||t;return back?`💥 ${nm}が復活した！`:`👀 苦手モンスター ${nm} が現れた！`}
     return '';
   }
+  if(st==='first'&&fast)return `🤨 はやすぎるのだ…紙に書いたのだ？ ${nm}にはダメージなし！`;
   if(st==='first'){const h=k.hits[t]||0;if(h>=2)return `🛡 ${nm}への今日のダメージは上限（2）。とどめは明日！`;
     k.hits[t]=h+1;k.hp--;if(k.hp<=0){k.state='down';k.downAt=t;k.checked=false;setTimeout(()=>party(`⚔️ ${SKN[g][1]}をたおした！`),200);return `🏆 ${nm}をたおした！3日後に抜き打ちチェックがあるよ`}
     return `⚔️ ${nm}に1ダメージ！のこりHP ${k.hp}`}
@@ -412,7 +417,7 @@ function startDay(n){
   const c=dueCheck();S.sess={day:n,phase:'warm',i:0,replay,list:warmFor(n).map((g,i)=>({g,...GEN[g](),rev:i===0&&g===c})),log:[]};
   S.days[n]=S.days[n]||{};save();resume();
 }
-function nextExtra(pool){const c=dueCheck();if(c)return {g:c,rev:true};const t=target();if(t)return {g:t,mon:true};return {g:pk(pool.length?pool:['w60'])}}
+function nextExtra(pool){const c=dueCheck();if(c)return {g:c,rev:true};const t=target();if(t)return {g:t,mon:true};const ms=monsters();if(ms.length)return {g:pk(ms),mon:true};return {g:pk(pool.length?pool:['w60'])}}
 function startExtra(){
   const pool=[];DAYS.forEach((d,i)=>{if(S.days[i+1]&&S.days[i+1].done)pool.push(...d.g)});
   const x=nextExtra(pool);
@@ -443,14 +448,19 @@ let I;
 function item(){
   $('view').onclick=null;
   const s=S.sess,p=s.list[s.i];
-  I={buf:'',tries:0,hint:0,solved:false,gave:false,t0:Date.now()};
+  I={buf:'',tries:0,hint:0,solved:false,gave:false,t0:Date.now(),fWrong:false};
   const n=s.list.length;
+  const fneed=p.F&&SKN[p.g]&&(p.rev||(S.sk&&S.sk[p.g]&&S.sk[p.g].state==='weak'));
   $('view').innerHTML=stepsBar()+`<div class="card"><div class="qtag"><span>${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
-   <div class="ansrow"><div class="disp empty" id="disp">ここに答え</div><span class="unit">${esc(p.unit)}</span></div>
+   ${fneed?`<div class="fstep" id="fstep"><p>✏️ まず紙に式を書こう。きみが書いた式はどれ？</p><div class="fopts">${shuffle(p.F.map((x,j)=>[x,j])).map(([x,j])=>`<button data-f="${j}">${fr(x)}</button>`).join('')}</div><div id="fmsg"></div></div>`:''}
+   <div id="ansArea" class="${fneed?'hide':''}"><div class="ansrow"><div class="disp empty" id="disp">ここに答え</div><span class="unit">${esc(p.unit)}</span></div>
    <div id="hints"></div><div id="fb"></div>
    <div class="pad" id="pad">${['7','8','9','⌫','4','5','6','/','1','2','3',':','0','.'].map(k=>`<button class="${'⌫/:.'.includes(k)?'fn':''}" data-k="${k}">${k}</button>`).join('')}<button class="go" data-k="ok">こたえる</button></div>
-   <div class="tools"><button id="hintB">💡 ヒント</button><button id="giveB" disabled>答えを見る</button></div>`;
+   <div class="tools"><button id="hintB">💡 ヒント</button><button id="giveB" disabled>答えを見る</button></div></div>`;
+  if(fneed)$('fstep').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||b.classList.contains('x'))return;
+    if(b.dataset.f==='0'){$('fstep').innerHTML=`<p>✏️ 式：${fr(p.F[0])}　⭕ その式で計算しよう！</p>`;$('ansArea').classList.remove('hide')}
+    else{I.fWrong=true;b.classList.add('x');$('fmsg').innerHTML=`<div class="fb ng"><b>その式だと博士と同じまちがいなのだ！</b><br>💡 ${fr(p.h1)}</div>`}};
   $('pad').onclick=e=>{const b=e.target.closest('button');if(!b||I.solved)return;key(b.dataset.k)};
   $('hintB').onclick=showHint;$('giveB').onclick=giveUp;
   window.scrollTo(0,0);
@@ -481,7 +491,7 @@ function check(){
     else if(Math.abs(u.v-p.ans.v)<1e-6)ok=true;
     else msg=I.tries>=1&&I.hint<2?'まだちがうみたい。ヒントを見てみよう！':'ちがうみたい。もう一回、紙で確かめよう。';
   }
-  if(ok){d.className='disp ok';done(I.hint?'hint':I.tries?'retry':'first')}
+  if(ok){d.className='disp ok';done(I.hint?'hint':(I.tries||I.fWrong)?'retry':'first')}
   else{I.tries++;d.className='disp ng';void d.offsetWidth;$('fb').innerHTML=`<div class="fb ng">${esc(msg)}</div>`;if(I.tries>=2&&I.hint>=2)$('giveB').disabled=false;
     setTimeout(()=>{I.buf='';const e=$('disp');if(e&&!I.solved){e.className='disp empty';e.textContent='ここに答え'}},700)}
 }
@@ -498,8 +508,8 @@ function done(st){
   s.log.push({ph:s.phase,g:p.g,q:p.q,st,tries:I.tries,hint:I.hint,ms,twin:!!p.twin});
   const L=dlog();L.n++;if(fast)L.fast=(L.fast||0)+1;if(st==='giveup')L.give=(L.give||0)+1;if(st==='hint')L.hint=(L.hint||0)+1;
   const twin=st==='giveup'&&!p.twin;
-  const mmsg=p.g==='w60'?'':rec(p.g,st,p.rev);save();
-  const monMsg=mmsg?`<div class="fb ${/復活|現れた|回復/.test(mmsg)?'ng':'ok'}"><b>${esc(mmsg)}</b></div>`:'';
+  const mmsg=p.g==='w60'?'':rec(p.g,st,p.rev,fast);save();
+  const monMsg=mmsg?`<div class="fb ${/復活|現れた|回復|はやすぎ/.test(mmsg)?'ng':'ok'}"><b>${esc(mmsg)}</b></div>`:'';
   const twinMsg=twin?'<br><b>🔁 このあと、にた問題でリベンジだよ！</b>紙の式をよく見てからチャレンジしよう。':'';if(s.phase==='extra'){L.ex=(L.ex||0)+1;if(st!=='first')(L.exm=L.exm||[]).push({q:p.q,st})}
   if(s.phase==='extra'){
     const reached=L.sec>=1800;
