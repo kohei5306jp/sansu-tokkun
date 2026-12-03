@@ -255,6 +255,8 @@ const ORDER=Object.keys(SKN);
 const BOSSK=['jik3','spd1','spd3','spd4','spd6','rat1','rat4','rat5','frd1','spd4'];
 const addDays=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return keyOf(d)};
 function sk(g){S.sk=S.sk||{};return S.sk[g]=S.sk[g]||{state:'none',hp:0,hist:[],hits:{}}}
+// 式が2段階以上あって、紙に書かないと4秒以内では解きにくい技だけを「スピード正解」として数える（参考情報）
+const MULTI=['jik3','spd4','spd5','spd6','rat4','rat5','rat6','frd2','frd3'];
 function rec(g,st,rev,fast){ // 答えるたびに呼ぶ。戻り値：画面に出すメッセージ
   if(!SKN[g])return '';const k=sk(g),t=today(),bad=st==='hint'||st==='giveup'||st==='boss';
   k.hist.push([t,st]);if(k.hist.length>30)k.hist.shift();
@@ -265,7 +267,6 @@ function rec(g,st,rev,fast){ // 答えるたびに呼ぶ。戻り値：画面に
     if(bad||r>=2){const back=k.state==='down';k.state='weak';k.hp=3;k.hits={};k.born=k.born||t;return back?`💥 ${nm}が復活した！`:`👀 苦手モンスター ${nm} が現れた！`}
     return '';
   }
-  if(st==='first'&&fast)return `🤨 はやすぎるのだ…紙に書いたのだ？ ${nm}にはダメージなし！`;
   if(st==='first'){const h=k.hits[t]||0;if(h>=2)return `🛡 ${nm}への今日のダメージは上限（2）。とどめは明日！`;
     k.hits[t]=h+1;k.hp--;if(k.hp<=0){k.state='down';k.downAt=t;k.checked=false;setTimeout(()=>party(`⚔️ ${SKN[g][1]}をたおした！`),200);return `🏆 ${nm}をたおした！3日後に抜き打ちチェックがあるよ`}
     return `⚔️ ${nm}に1ダメージ！のこりHP ${k.hp}`}
@@ -585,13 +586,13 @@ function giveUp(){I.gave=true;done('giveup')}
 const PRAISE=['せいかい！','やるのだ…','ナイス！','カンペキ！','天才か！？'];
 function done(st){
   const s=S.sess,p=s.list[s.i];I.solved=true;
-  const ms=Date.now()-I.t0,fast=st==='first'&&ms<6000&&s.phase!=='warm';
+  const ms=Date.now()-I.t0,fast=st==='first'&&MULTI.includes(p.g)&&ms<4000&&s.phase!=='warm';
   s.log.push({ph:s.phase,g:p.g,q:p.q,st,tries:I.tries,hint:I.hint,ms,twin:!!p.twin,w:I.w.slice(0,3),mis:I.mis,fw:I.fw});
   const L=dlog();L.n++;
   if(p.g!=='w60'){(L.it=L.it||[]).push({g:p.g,st,s:Math.round(ms/1000),mis:[...I.fw,...I.mis],w:I.w.slice(0,3),q:st==='first'?'':p.q});if(L.it.length>300)L.it.shift()}if(fast)L.fast=(L.fast||0)+1;if(st==='giveup')L.give=(L.give||0)+1;if(st==='hint')L.hint=(L.hint||0)+1;
   const twin=st==='giveup'&&!p.twin;
   const mmsg=p.g==='w60'?'':rec(p.g,st,p.rev,fast);save();
-  const monMsg=mmsg?`<div class="fb ${/復活|現れた|回復|はやすぎ/.test(mmsg)?'ng':'ok'}"><b>${esc(mmsg)}</b></div>`:'';
+  const monMsg=mmsg?`<div class="fb ${/復活|現れた|回復/.test(mmsg)?'ng':'ok'}"><b>${esc(mmsg)}</b></div>`:'';
   const twinMsg=twin?'<br><b>🔁 このあと、にた問題でリベンジだよ！</b>紙の式をよく見てからチャレンジしよう。':'';if(s.phase==='extra'){L.ex=(L.ex||0)+1;if(st!=='first')(L.exm=L.exm||[]).push({q:p.q,st})}
   if(s.phase==='extra'){
     const reached=L.sec>=1800;
@@ -683,11 +684,11 @@ const sig=t=>{let h=2166136261;const x=String(t).replace(/\s/g,'')+SALT;for(let 
 const signed=t=>`${t}\n確認コード：${sig(t)}`;
 function verify(t){const i=t.lastIndexOf('確認コード：');if(i<0)return null;const body=t.slice(0,i).replace(/\s+$/,''),code=t.slice(i+6).trim().slice(0,6).toUpperCase();return sig(body)===code}
 function analyze(items){
-  const by={};for(const x of items||[]){const b=by[x.g]=by[x.g]||{n:0,f:0,h:0,gv:0,fast:0,sec:0,mis:{}};b.n++;if(x.st==='first')b.f++;if(x.st==='hint')b.h++;if(x.st==='giveup')b.gv++;if(x.st==='first'&&x.s<6)b.fast++;b.sec+=x.s||0;(x.mis||[]).forEach(m=>{const [j,ex]=String(m).split('|');const e=b.mis[j]=b.mis[j]||[0,ex];e[0]++;e[1]=ex})}
+  const by={};for(const x of items||[]){const b=by[x.g]=by[x.g]||{n:0,f:0,h:0,gv:0,fast:0,sec:0,mis:{}};b.n++;if(x.st==='first')b.f++;if(x.st==='hint')b.h++;if(x.st==='giveup')b.gv++;if(x.st==='first'&&x.s<4&&MULTI.includes(x.g))b.fast++;b.sec+=x.s||0;(x.mis||[]).forEach(m=>{const [j,ex]=String(m).split('|');const e=b.mis[j]=b.mis[j]||[0,ex];e[0]++;e[1]=ex})}
   const rows=ORDER.filter(g=>by[g]).map(g=>{const b=by[g],rate=Math.round(b.f/b.n*100),t0=Object.values(b.mis).sort((a,c)=>c[0]-a[0])[0],top=t0?[t0[1],t0[0]]:null;return {g,b,rate,top}});
   const notes=[];
   rows.forEach(r=>{if(r.b.n>=3&&r.rate<60)notes.push(`${SKN[r.g][2]}がまだ不安定（1回正解${r.rate}%）`);if(r.top&&r.top[1]>=2)notes.push(`${SKN[r.g][2]}で「${r.top[0]}」のまちがいがくり返し出ている`)});
-  const fast=rows.reduce((a,r)=>a+r.b.fast,0);if(fast>=3)notes.push(`6秒以内の正解が${fast}問。紙に書かずに暗算している可能性`);
+  const fast=rows.reduce((a,r)=>a+r.b.fast,0);if(fast>=3)notes.push(`2段階の計算がいる問題を4秒以内に正解したのが${fast}問。慣れてきたサインかも。気になるときは紙の式を見せてもらってください`);
   const good=rows.filter(r=>r.b.n>=3&&r.rate>=90).map(r=>SKN[r.g][2]);if(good.length)notes.push(`安定してきた技：${good.join('、')}`);
   return {rows,notes};
 }
@@ -695,7 +696,7 @@ const misLabel=k=>`${k} のような式`;
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n時間：${m}分 ${L.sec>=1800?'✅ 30分たっせい':'（30分まであと'+(30-m)+'分）'}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問\n連続たっせい：${streak()}日${L.fast?`\n⚠ はやすぎる正解：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n時間：${m}分 ${L.sec>=1800?'✅ 30分たっせい':'（30分まであと'+(30-m)+'分）'}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問\n連続たっせい：${streak()}日${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n■ 技ごと（1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n■ 見えてきたこと\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`;
 }
 function calRows(){const out=[],d=new Date();d.setDate(d.getDate()-13);for(let i=0;i<14;i++){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;out.push([k,(S.log||{})[k],d.getDay()]);d.setDate(d.getDate()+1)}return out}
