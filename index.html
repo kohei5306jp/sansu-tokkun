@@ -167,20 +167,20 @@ const BASE2=[[3,2],[2,3],[4,3],[3,5],[5,3],[2,1],[4,1],[3,4],[5,2]];
 /* ========== 問題メーカー（毎回ちがう数字が出る） ========== */
 const GEN={
  w60:()=>{const x=pk([2,3,4,5,6,10,12,15,20,30]);return P(`60 ÷ ${x} ＝ ？`,60/x,'','60を同じ数ずつ分けると？',`${x}×□＝60 の□をさがそう。`,`60 ÷ ${x} ＝ ${60/x}`)},
- jik1:()=>{const m=pk([6,12,15,18,24,30,36,42,45,48,54]);return P(`${m}分は何時間？（小数で）`,m/60,'時間','1時間＝60分だよ。',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ ${f(m/60)}時間`,0,[`${m} ÷ 60`,`${m} ÷ 100`,`${m} × 60`],{r:m,b:false,w:'時間は分より大きい単位。同じ長さを時間で表すと、数は小さくなるよ'})},
- jik2:()=>{const h=pk([0.1,0.2,0.25,0.5,0.75,1.5,1.2,2.25]);return P(`${h}時間は何分？`,h*60,'分','1時間＝60分。時間を分にするには？',`${h} × 60 を計算しよう。`,`${h} × 60 ＝ ${f(h*60)}分`,0,[`${h} × 60`,`${h} × 100`,`${h} ÷ 60`],{r:h,b:true,w:'分は時間より小さい単位。同じ長さを分で表すと、数は大きくなるよ'})},
+ jik1:()=>{const m=pk([6,12,15,18,24,30,36,42,45,48,54]);return P(`${m}分は何時間？（小数で）`,m/60,'時間','1時間＝60分だよ。',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ ${f(m/60)}時間`,0,[`${m} ÷ 60`,`${m} ÷ 100`,`${m} × 60`],{q:`${m}分は、1時間（60分）より…`,o:['長い','短い'],a:1,w:'1時間より短いから、答えは1より小さい数（0.○時間）になるよ'})},
+ jik2:()=>{const h=pk([0.1,0.2,0.25,0.5,0.75,1.5,1.2,2.25]);return P(`${h}時間は何分？`,h*60,'分','1時間＝60分。時間を分にするには？',`${h} × 60 を計算しよう。`,`${h} × 60 ＝ ${f(h*60)}分`,0,[`${h} × 60`,`${h} × 100`,`${h} ÷ 60`],{q:`${h}時間は、1時間より…`,o:['長い','短い'],a:h>1?0:1,w:h>1?'1時間より長いから、答えは60分より多くなるよ':'1時間より短いから、答えは60分より少なくなるよ'})},
  jik3:()=>{const h=ri(1,3),m=pk([15,30,45,6,12,24,36,48]),v=h+m/60;return P(`${h}時間${m}分は何時間？（小数で）`,v,'時間',`まず${m}分だけを時間になおそう。`,`${m} ÷ 60 ＝ ？ それに${h}をたす。`,`${m}÷60＝${f(m/60)}、${h}＋${f(m/60)}＝${f(v)}時間`,0,[`${h} ＋ ${m} ÷ 60`,`${h} ＋ ${m} ÷ 100`,`(${h} ＋ ${m}) ÷ 60`])},
  jik4:()=>{const [m,n,d]=pk([[20,1,3],[40,2,3],[10,1,6],[50,5,6],[15,1,4],[45,3,4]]);return P(`${m}分は何時間？（分数で）`,n/d,'時間','分数は「/」ボタンで入れてね（例：1/3）。',`${m}/60 を約分しよう。`,`${m}/60 ＝ ${n}/${d}時間`,0,[`${m}/60 を約分`,`${m}/100 を約分`,`60/${m} を約分`])},
  spd1:()=>{if(Math.random()<.5){const s=pk([4,5,6,7,8]),t=pk([10,12,15,20]),d=s*t;return P(`${d}mを${t}秒で走った。秒速何m？`,s,'m','「1秒で何m進むか」が秒速だよ。',`${d}mを${t}こに分けると1こ分は？（${d}÷${t}）`,`${d} ÷ ${t} ＝ ${s} → 秒速${s}m`,0,[`${d} ÷ ${t}`,`${t} ÷ ${d}`,`${d} × ${t}`])}
   const s=pk([40,45,50,60,80]),t=pk([2,3,4]),d=s*t;return P(`車が${d}kmを${t}時間で走った。時速何km？`,s,'km','「1時間で何km進むか」が時速だよ。',`${d} ÷ ${t} を計算しよう。`,`${d} ÷ ${t} ＝ ${s} → 時速${s}km`,0,[`${d} ÷ ${t}`,`${t} ÷ ${d}`,`${d} × ${t}`])},
- spd2:()=>{if(Math.random()<.5){const s=pk([40,50,60,80]),t=pk([2,3,4,5]);return P(`時速${s}kmで${t}時間走ると、何km進む？`,s*t,'km',`1時間で${s}km。それが${t}回分だよ。`,`${s} × ${t} を計算しよう。`,`${s} × ${t} ＝ ${s*t}km`,0,[`${s} × ${t}`,`${s} ÷ ${t}`,`${s} ＋ ${t}`],{r:s,b:true,w:'1回分の道のりの何回分も進むから、道のりは大きくなるよ'})}
-  const s=pk([60,70,75,80]),t=pk([10,12,15,20]);return P(`分速${s}mで${t}分歩くと、何m進む？`,s*t,'m',`1分で${s}m。それが${t}回分だよ。`,`${s} × ${t} を計算しよう。`,`${s} × ${t} ＝ ${s*t}m`,0,[`${s} × ${t}`,`${s} ÷ ${t}`,`${s} ＋ ${t}`],{r:s,b:true,w:'1回分の道のりの何回分も進むから、道のりは大きくなるよ'})},
- spd3:()=>{if(Math.random()<.5){const s=pk([40,50,60,80]),t=pk([2,3,4,5]);return P(`${s*t}kmの道のりを時速${s}kmで走ると、何時間かかる？`,t,'時間',`1時間で${s}km。${s*t}kmは${s}kmの何回分？`,`${s*t} ÷ ${s} を計算しよう。`,`${s*t} ÷ ${s} ＝ ${t}時間`,0,[`${s*t} ÷ ${s}`,`${s*t} × ${s}`,`${s} ÷ ${s*t}`],{r:s*t,b:false,w:'時間は「1回分が何回入るか」の数。道のりの数より小さくなるよ'})}
-  const s=pk([60,70,80]),t=pk([5,8,10,15]);return P(`${s*t}mの道を分速${s}mで歩くと、何分かかる？`,t,'分',`1分で${s}m。何回分？`,`${s*t} ÷ ${s} を計算しよう。`,`${s*t} ÷ ${s} ＝ ${t}分`,0,[`${s*t} ÷ ${s}`,`${s*t} × ${s}`,`${s} ÷ ${s*t}`],{r:s*t,b:false,w:'時間は「1回分が何回入るか」の数。道のりの数より小さくなるよ'})},
- spd4:()=>{const s=pk([20,40,48,60,80]),h=ri(1,2),m=pk([15,30,45]),T=h+m/60;return P(`時速${s}kmで${h}時間${m}分走ると、何km進む？`,s*T,'km',`まず${h}時間${m}分を「◯時間」になおそう。`,`${m}分＝${f(m/60)}時間だから、${h}時間${m}分＝${f(T)}時間。${s} × ${f(T)} を計算。`,`${h}時間${m}分＝${f(T)}時間、${s}×${f(T)}＝${f(s*T)}km`,0,[`${s} × ${f(T)}`,`${s} × ${h}.${m}`,`${s} × ${h}`])},
- spd5:()=>{const [t,ss]=pk([[30,[40,50,60,80]],[15,[40,48,60,80]],[20,[30,45,60,90]],[45,[40,48,60,80]]]),s=pk(ss),d=s*t/60;const tt=t===20?'1/3':f(t/60);return P(`${d}kmを${t}分で走った。時速何km？`,s,'km',`時速は「1時間で何km」。まず${t}分を「◯時間」になおそう。`,`${t}分＝${tt}時間。${d} ÷ ${tt} を計算。${t===20?'（20分は1時間の1/3だから、3倍すればいいね）':''}`,`${t}分＝${tt}時間、${d}÷${tt}＝時速${s}km`,0,[`${d} ÷ ${tt}`,`${d} ÷ ${t}`,`${d} × ${tt}`])},
- spd6:()=>{if(Math.random()<.5){const s=pk([3,6,9,12,18,36,60,72]),v=s*1000/60;return P(`時速${s}kmは、分速何m？`,v,'m','まずkmをmに（×1000）。それから1時間＝60分だから÷60。',`${s}km＝${s*1000}m。${s*1000} ÷ 60 を計算。`,`${s*1000} ÷ 60 ＝ 分速${f(v)}m`,0,[`${s*1000} ÷ 60`,`${s} ÷ 60`,`${s*1000} × 60`],{r:s,b:true,w:'kmをmにすると数がうんと大きくなる。÷60しても、もとの数より大きいよ'})}
-  const m=pk([60,120,180,300,90,600]);return P(`分速${m}mは、秒速何m？`,m/60,'m','1分＝60秒。1秒あたりにするには？',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ 秒速${f(m/60)}m`,0,[`${m} ÷ 60`,`${m} × 60`,`${m} ÷ 100`],{r:m,b:false,w:'1秒は1分より短い。1秒で進む道のりは小さくなるよ'})},
+ spd2:()=>{if(Math.random()<.5){const s=pk([40,50,60,80]),t=pk([2,3,4,5]);return P(`時速${s}kmで${t}時間走ると、何km進む？`,s*t,'km',`1時間で${s}km。それが${t}回分だよ。`,`${s} × ${t} を計算しよう。`,`${s} × ${t} ＝ ${s*t}km`,0,[`${s} × ${t}`,`${s} ÷ ${t}`,`${s} ＋ ${t}`],{q:`${t}時間走ると、1時間で進む${s}kmより…`,o:['遠くまで行ける','近くまでしか行けない'],a:0,w:`1時間で${s}km。それを${t}回くりかえすから、${s}kmより遠くまで行けるよ（だから×）`})}
+  const s=pk([60,70,75,80]),t=pk([10,12,15,20]);return P(`分速${s}mで${t}分歩くと、何m進む？`,s*t,'m',`1分で${s}m。それが${t}回分だよ。`,`${s} × ${t} を計算しよう。`,`${s} × ${t} ＝ ${s*t}m`,0,[`${s} × ${t}`,`${s} ÷ ${t}`,`${s} ＋ ${t}`],{q:`${t}分歩くと、1分で進む${s}mより…`,o:['遠くまで行ける','近くまでしか行けない'],a:0,w:`1分で${s}m。それを${t}回くりかえすから、${s}mより遠くまで行けるよ（だから×）`})},
+ spd3:()=>{if(Math.random()<.5){const s=pk([40,50,60,80]),t=pk([2,3,4,5]);return P(`${s*t}kmの道のりを時速${s}kmで走ると、何時間かかる？`,t,'時間',`1時間で${s}km。${s*t}kmは${s}kmの何回分？`,`${s*t} ÷ ${s} を計算しよう。`,`${s*t} ÷ ${s} ＝ ${t}時間`,0,[`${s*t} ÷ ${s}`,`${s*t} × ${s}`,`${s} ÷ ${s*t}`],{q:`${s*t}km進むのに、1時間より…`,o:['長くかかる','短くてすむ'],a:0,w:`1時間で${s}kmしか進まないから、${s*t}kmには1時間より長くかかるよ（${s}kmが何回入るか＝÷）`})}
+  const s=pk([60,70,80]),t=pk([5,8,10,15]);return P(`${s*t}mの道を分速${s}mで歩くと、何分かかる？`,t,'分',`1分で${s}m。何回分？`,`${s*t} ÷ ${s} を計算しよう。`,`${s*t} ÷ ${s} ＝ ${t}分`,0,[`${s*t} ÷ ${s}`,`${s*t} × ${s}`,`${s} ÷ ${s*t}`],{q:`${s*t}m歩くのに、1分より…`,o:['長くかかる','短くてすむ'],a:0,w:`1分で${s}mしか進まないから、${s*t}mには1分より長くかかるよ（${s}mが何回入るか＝÷）`})},
+ spd4:()=>{const s=pk([20,40,48,60,80]),h=ri(1,2),m=pk([15,30,45]),T=h+m/60;return {...P(`時速${s}kmで${h}時間${m}分走ると、何km進む？`,s*T,'km',`まず${h}時間${m}分を「◯時間」になおそう。`,`${m}分＝${f(m/60)}時間だから、${h}時間${m}分＝${f(T)}時間。${s} × ${f(T)} を計算。`,`${h}時間${m}分＝${f(T)}時間、${s}×${f(T)}＝${f(s*T)}km`,0,[`${s} × ${f(T)}`,`${s} × ${h}.${m}`,`${s} × ${h}`]),pre:{q:`${h}時間${m}分 ＝ □時間（小数で）`,v:T,unit:'時間',h:`${m}分は ${m}÷60 時間。それに${h}をたすよ（15分＝0.25、30分＝0.5、45分＝0.75）`}}},
+ spd5:()=>{const T5=[[30,[40,50,60,80]],[15,[40,48,60,80]],[45,[40,48,60,80]]];if(S.days[9]&&S.days[9].done)T5.push([20,[30,45,60,90]]);const [t,ss]=pk(T5),s=pk(ss),d=s*t/60;const tt=t===20?'1/3':f(t/60);return {...P(`${d}kmを${t}分で走った。時速何km？`,s,'km',`時速は「1時間で何km」。まず${t}分を「◯時間」になおそう。`,`${t}分＝${tt}時間。${d} ÷ ${tt} を計算。${t===20?'（20分は1時間の1/3だから、3倍すればいいね）':''}`,`${t}分＝${tt}時間、${d}÷${tt}＝時速${s}km`,0,[`${d} ÷ ${tt}`,`${d} ÷ ${t}`,`${d} × ${tt}`]),pre:{q:`${t}分 ＝ □時間（小数${t===20?'か分数':''}で）`,v:t/60,unit:'時間',h:`${t}÷60 を計算しよう（15分＝0.25、30分＝0.5、45分＝0.75）`}}},
+ spd6:()=>{if(Math.random()<.5){const s=pk([3,6,9,12,18,36,60,72]),v=s*1000/60;return P(`時速${s}kmは、分速何m？`,v,'m','まずkmをmに（×1000）。それから1時間＝60分だから÷60。',`${s}km＝${s*1000}m。${s*1000} ÷ 60 を計算。`,`${s*1000} ÷ 60 ＝ 分速${f(v)}m`,0,[`${s*1000} ÷ 60`,`${s} ÷ 60`,`${s*1000} × 60`],{q:`答えの数は「${s}」より…`,o:['大きくなる ⬆','小さくなる ⬇'],a:0,w:'kmをmにすると数がうんと大きくなる。÷60しても、もとの数より大きいよ'})}
+  const m=pk([60,120,180,300,90,600]);return P(`分速${m}mは、秒速何m？`,m/60,'m','1分＝60秒。1秒あたりにするには？',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ 秒速${f(m/60)}m`,0,[`${m} ÷ 60`,`${m} × 60`,`${m} ÷ 100`],{q:`答えの数は「${m}」より…`,o:['大きくなる ⬆','小さくなる ⬇'],a:1,w:'1秒は1分より短い。1秒で進む道のりは小さくなるよ'})},
  rat1:()=>{const [p,q]=pk(BASE),k=ri(2,8);return P(`${p*k}:${q*k} を、いちばんかんたんな比にしよう。`,[p,q],'','両方を同じ数でわろう。「:」ボタンも使ってね。',`${p*k}と${q*k}を、両方われるいちばん大きい数でわる。`,`両方を${k}でわって ${p}:${q}`,'ratio',[`両方を ${k} でわる`,`両方から ${k} をひく`,`${p*k} ÷ ${q*k} を計算する`])},
  rat2:()=>{const [p,q]=pk(BASE);return P(`${p}:${q} の比の値は？（分数で）`,p/q,'','比の値は「前 ÷ 後ろ」だよ。',`${p} ÷ ${q} を分数にすると？（「/」ボタン）`,`${p} ÷ ${q} ＝ ${fs(p,q)}`,0,[`${p} ÷ ${q}`,`${q} ÷ ${p}`,`${p} × ${q}`])},
  rat3:()=>{const [p,q]=pk(BASE),k=ri(2,9);return Math.random()<.5?P(`${p}:${q} ＝ x:${q*k}　xは？`,p*k,'',`${q}が${q*k}になるには、何倍した？`,`${q*k}÷${q}＝${k}倍。${p}も${k}倍しよう。`,`${p}×${k}＝${p*k}`,0,[`${p} × ${k}`,`${p} ＋ ${q*k-q}`,`${q*k} ÷ ${p}`]):P(`${p}:${q} ＝ ${p*k}:x　xは？`,q*k,'',`${p}が${p*k}になるには、何倍した？`,`${p*k}÷${p}＝${k}倍。${q}も${k}倍しよう。`,`${q}×${k}＝${q*k}`,0,[`${q} × ${k}`,`${q} ＋ ${p*k-p}`,`${p*k} ÷ ${q}`])},
@@ -532,19 +532,21 @@ function item(){
   I={buf:'',tries:0,hint:0,solved:false,gave:false,t0:Date.now(),fWrong:false,w:[],mis:[],fw:[]};
   const n=s.list.length;
   const fneed=p.F&&SKN[p.g]&&(p.rev||(S.sk&&S.sk[p.g]&&S.sk[p.g].state==='weak'));
-  const eneed=!!p.E;
+  if(p.E&&p.E.q===undefined&&p.E.r!==undefined)p.E={q:`答えの数は「${f(p.E.r)}」より…`,o:['大きくなる ⬆','小さくなる ⬇'],a:p.E.b?0:1,w:p.E.w};
+  const eneed=!!p.E,pneed=!!(p.pre&&fneed);I.pre=pneed;
   $('view').innerHTML=stepsBar()+`<div class="card"><div class="qtag"><span>${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
-   ${eneed?`<div class="fstep" id="estep"><p>🔍 見当チェック：答えは「${f(p.E.r)}」より…</p><div class="fopts" style="grid-template-columns:1fr 1fr">${shuffle([['1','大きくなる ⬆'],['0','小さくなる ⬇']]).map(([v,t])=>`<button data-e="${v}">${t}</button>`).join('')}</div><div id="emsg"></div></div>`:''}
-   ${fneed?`<div class="fstep ${eneed?'hide':''}" id="fstep"><p>✏️ まず紙に式を書こう。きみが書いた式はどれ？</p><div class="fopts">${shuffle(p.F.map((x,j)=>[x,j])).map(([x,j])=>`<button data-f="${j}">${fr(x)}</button>`).join('')}</div><div id="fmsg"></div></div>`:''}
-   <div id="ansArea" class="${fneed||eneed?'hide':''}"><div class="ansrow"><div class="disp empty" id="disp">ここに答え</div><span class="unit">${esc(p.unit)}</span></div>
+   ${pneed?`<div class="fstep" id="prebox"><p>🪜 ステップ1：まず時間になおそう</p><div class="qtxt" style="font-size:19px">${fr(p.pre.q)}</div></div>`:''}
+   ${eneed?`<div class="fstep ${pneed?'hide':''}" id="estep"><p>🔍 見当チェック：${esc(p.E.q)}</p><div class="fopts" style="grid-template-columns:1fr 1fr">${shuffle(p.E.o.map((t,v)=>[v,t])).map(([v,t])=>`<button data-e="${v}">${esc(t)}</button>`).join('')}</div><div id="emsg"></div></div>`:''}
+   ${fneed?`<div class="fstep ${eneed||pneed?'hide':''}" id="fstep"><p>✏️ まず紙に式を書こう。きみが書いた式はどれ？</p><div class="fopts">${shuffle(p.F.map((x,j)=>[x,j])).map(([x,j])=>`<button data-f="${j}">${fr(x)}</button>`).join('')}</div><div id="fmsg"></div></div>`:''}
+   <div id="ansArea" class="${(fneed||eneed)&&!pneed?'hide':''}"><div class="ansrow"><div class="disp empty" id="disp">ここに答え</div><span class="unit" id="uS">${esc(pneed?p.pre.unit:p.unit)}</span></div>
    <div id="hints"></div><div id="fb"></div>
    <div class="pad" id="pad">${['7','8','9','⌫','4','5','6','/','1','2','3',':','0','.'].map(k=>`<button class="${'⌫/:.'.includes(k)?'fn':''}" data-k="${k}">${k}</button>`).join('')}<button class="go" data-k="ok">こたえる</button></div>
    <div class="tools"><button id="hintB">💡 ヒント</button><button id="giveB" disabled>答えを見る</button></div></div>`;
   if(eneed)$('estep').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||b.classList.contains('x'))return;
-    const ok=(b.dataset.e==='1')===p.E.b;
-    if(ok){$('estep').innerHTML=`<p>🔍 見当：「${f(p.E.r)}」より${p.E.b?'大きくなる ⬆':'小さくなる ⬇'}　⭕ ${esc(p.E.w)}</p>`;(fneed?$('fstep'):$('ansArea')).classList.remove('hide')}
-    else{I.fWrong=true;I.fw.push('e|見当（大きい・小さい）が逆');b.classList.add('x');$('emsg').innerHTML=`<div class="fb ng"><b>逆なのだ！</b><br>${esc(p.E.w)}</div>`}};
+    const ok=+b.dataset.e===p.E.a;
+    if(ok){$('estep').innerHTML=`<p>🔍 ${esc(p.E.q)} → ${esc(p.E.o[p.E.a])}　⭕ ${esc(p.E.w)}</p>`;(fneed?$('fstep'):$('ansArea')).classList.remove('hide')}
+    else{I.fWrong=true;I.fw.push('e|見当が逆（×か÷かの判断）');b.classList.add('x');$('emsg').innerHTML=`<div class="fb ng"><b>逆なのだ！</b><br>${esc(p.E.w)}</div>`}};
   if(fneed)$('fstep').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||b.classList.contains('x'))return;
     if(b.dataset.f==='0'){$('fstep').innerHTML=`<p>✏️ 式：${fr(p.F[0])}　⭕ その式で計算しよう！</p>`;$('ansArea').classList.remove('hide')}
     else{I.fWrong=true;I.fw.push(b.dataset.f+'|'+p.F[+b.dataset.f]);b.classList.add('x');$('fmsg').innerHTML=`<div class="fb ng"><b>その式だと博士と同じまちがいなのだ！</b><br>💡 ${fr(p.h1)}</div>`}};
@@ -570,6 +572,13 @@ const misOf=(p,v)=>{const j=misIdx(p,v);return j>0?p.F[j]:undefined};
 function check(){
   const p=S.sess.list[S.sess.i],u=parse(I.buf),d=$('disp');
   if(!I.buf)return;
+  if(I.pre){
+    if(u&&u.t==='num'&&Math.abs(u.v-p.pre.v)<1e-6){I.pre=false;I.buf='';d.className='disp empty';d.textContent='ここに答え';$('uS').textContent=p.unit;$('fb').innerHTML='';
+      $('prebox').innerHTML=`<p>🪜 ステップ1：${fr(p.pre.q.replace('□',f(p.pre.v)))}　⭕ 時間になおせた！つぎは本番だよ</p>`;
+      const nx=$('estep')||$('fstep');if(nx){nx.classList.remove('hide');$('ansArea').classList.add('hide')}}
+    else{I.fWrong=true;I.fw.push('p|ステップ1（時間になおす）でまちがい');d.className='disp ng';void d.offsetWidth;$('fb').innerHTML=`<div class="fb ng"><b>ちがうのだ。</b> 💡 ${fr(p.pre.h)}</div>`;
+      setTimeout(()=>{I.buf='';const e=$('disp');if(e&&I.pre){e.className='disp empty';e.textContent='ここに答え'}},700)}
+    return}
   let ok=false,msg='';
   if(!u)msg='入れ方がちがうみたい。数字・分数（3/4）・比（2:3）で入れてね。';
   else if(p.ans.t==='ratio'){
@@ -703,7 +712,7 @@ function analyze(items){
   const good=rows.filter(r=>r.b.n>=3&&r.rate>=90).map(r=>SKN[r.g][2]);if(good.length)notes.push(`安定してきた技：${good.join('、')}`);
   return {rows,notes};
 }
-const misLabel=k=>`${k} のような式`;
+const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
