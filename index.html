@@ -264,6 +264,7 @@ function rec(g,st,rev,fast){ // 答えるたびに呼ぶ。戻り値：画面に
   k.hist.push([t,st]);if(k.hist.length>30)k.hist.shift();
   const nm=SKN[g][0]+' '+SKN[g][1];
   if(rev){k.checked=true;if(st!=='first'){k.state='weak';k.hp=2;k.hits={};return `💥 抜き打ちチェック失敗…${nm}が復活した！`}return `✨ 抜き打ちチェック合格！${nm}は完全に消えた！`}
+  if(k.state==='down')return ''; // たおしたモンスターが復活するのは「抜き打ちチェック」と「週1テスト」だけ
   if(k.state!=='weak'){
     const r=k.hist.slice(-3).filter(x=>x[1]==='retry').length;
     if(bad||r>=2){const back=k.state==='down';k.state='weak';k.hp=3;k.hits={};k.born=k.born||t;return back?`💥 ${nm}が復活した！`:`👀 苦手モンスター ${nm} が現れた！`}
@@ -272,6 +273,7 @@ function rec(g,st,rev,fast){ // 答えるたびに呼ぶ。戻り値：画面に
   if(st==='first'){const h=k.hits[t]||0;if(h>=2)return `🛡 ${nm}への今日のダメージは上限（2）。とどめは明日！`;
     k.hits[t]=h+1;k.hp--;if(k.hp<=0){k.state='down';k.downAt=t;k.checked=false;setTimeout(()=>party(`⚔️ ${SKN[g][1]}をたおした！`),200);return `🏆 ${nm}をたおした！3日後に抜き打ちチェックがあるよ`}
     return `⚔️ ${nm}に1ダメージ！のこりHP ${k.hp}`}
+  if(st==='slip')return `🛡 見当か式でまちがえたから、${nm}にはダメージなし。問題文をよく読んでね`;
   if(bad){k.hp=Math.min(3,k.hp+1);return `🛡 ${nm}が回復した…（HP ${k.hp}）`}
   return '';
 }
@@ -475,6 +477,7 @@ function home(){
   $('view').querySelector('.floors').onclick=e=>{const b=e.target.closest('.fl');if(!b||b.disabled)return;const k=+b.dataset.k;if(due&&!(S.days[k]&&S.days[k].done)){toast('先に博士の挑戦状を受けよう！');return}if(S.sess&&S.sess.day===0){S.sess=null}if(S.sess&&S.sess.day!==k){toast(`B${S.sess.day}Fのとちゅうだよ。先にそっちを終わらせよう`);return}S.sess?resume():startDay(k)};
   $('parent').onclick=pinGate;
   window.scrollTo(0,0);
+  if(S.migN){party(`🙇 ワシのまちがいで復活してたモンスター${S.migN}体を、元にもどしたのだ…`);delete S.migN;save()}
   checkBadges();if(checkTomo()){home();return}
   $('view').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tomoTalk(b.dataset.t)};
 }
@@ -502,7 +505,7 @@ function nextExtra(pool,last){const c=dueCheck();if(c)return {g:c,rev:true};
   const cand=all.filter(g=>g!==last);const g=cand.length?pk(cand):(all[0]||'w60');
   return {g,mon:ms.includes(g)}}
 function startExtra(){
-  const pool=[];DAYS.forEach((d,i)=>{if(S.days[i+1]&&S.days[i+1].done)pool.push(...d.g)});
+  const doneF=DAYS.map((d,i)=>i+1).filter(n=>S.days[n]&&S.days[n].done).slice(-2),pool=[];doneF.forEach(n=>pool.push(...DAYS[n-1].g));
   const x=nextExtra(pool);
   S.sess={day:0,phase:'extra',i:0,pool:[...new Set(pool)],list:[{...x,...GEN[x.g]()}],log:[]};save();resume();
 }
@@ -535,7 +538,7 @@ function item(){
   const n=s.list.length;
   const fneed=p.F&&SKN[p.g]&&(p.rev||(S.sk&&S.sk[p.g]&&S.sk[p.g].state==='weak'));
   if(p.E&&p.E.q===undefined&&p.E.r!==undefined)p.E={q:`答えの数は「${f(p.E.r)}」より…`,o:['大きくなる ⬆','小さくなる ⬇'],a:p.E.b?0:1,w:p.E.w};
-  const eneed=!!p.E,pneed=!!(p.pre&&fneed);I.pre=pneed;
+  const eneed=!!(p.E&&SKN[p.g]&&(p.rev||(S.sk&&S.sk[p.g]&&S.sk[p.g].state==='weak'))),pneed=!!(p.pre&&fneed);I.pre=pneed;
   $('view').innerHTML=stepsBar()+`<div class="card"><div class="qtag"><span>${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
    ${pneed?`<div class="fstep" id="prebox"><p>🪜 ステップ1：まず時間になおそう</p><div class="qtxt" style="font-size:19px">${fr(p.pre.q)}</div></div>`:''}
@@ -548,7 +551,8 @@ function item(){
   if(eneed)$('estep').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||b.classList.contains('x'))return;
     const ok=+b.dataset.e===p.E.a;
     if(ok){$('estep').innerHTML=`<p>🔍 ${esc(p.E.q)} → ${esc(p.E.o[p.E.a])}　⭕ ${esc(p.E.w)}</p>`;(fneed?$('fstep'):$('ansArea')).classList.remove('hide')}
-    else{I.fWrong=true;I.fw.push('e|見当が逆（×か÷かの判断）');b.classList.add('x');$('emsg').innerHTML=`<div class="fb ng"><b>逆なのだ！</b><br>${esc(p.E.w)}</div>`}};
+    else{I.fWrong=true;I.fw.push('e|見当が逆（×か÷かの判断）');b.classList.add('x');$('emsg').innerHTML=`<div class="fb ng"><b>逆なのだ！ 問題文をもう一回、声に出して読んでみて。</b><br>${esc(p.E.w)}</div>`;
+      const bs=$('estep').querySelectorAll('button');bs.forEach(x=>x.disabled=true);setTimeout(()=>bs.forEach(x=>{if(!x.classList.contains('x'))x.disabled=false}),2000)}};
   if(fneed)$('fstep').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||b.classList.contains('x'))return;
     if(b.dataset.f==='0'){$('fstep').innerHTML=`<p>✏️ 式：${fr(p.F[0])}　⭕ その式で計算しよう！</p>`;$('ansArea').classList.remove('hide')}
     else{I.fWrong=true;I.fw.push(b.dataset.f+'|'+p.F[+b.dataset.f]);b.classList.add('x');$('fmsg').innerHTML=`<div class="fb ng"><b>その式だと博士と同じまちがいなのだ！</b><br>💡 ${fr(p.h1)}</div>`}};
@@ -595,7 +599,7 @@ function check(){
       else msg=I.tries>=1&&I.hint<2?'まだちがうみたい。ヒントを見てみよう！':'ちがうみたい。もう一回、紙で確かめよう。'}
   }
   if(!ok&&I.buf)I.w.push(I.buf);
-  if(ok){d.className='disp ok';done(I.hint?'hint':(I.tries||I.fWrong)?'retry':'first')}
+  if(ok){d.className='disp ok';done(I.hint?'hint':I.tries?'retry':I.fWrong?'slip':'first')}
   else{I.tries++;d.className='disp ng';void d.offsetWidth;$('fb').innerHTML=`<div class="fb ng">${esc(msg)}</div>`;if(I.tries>=2&&I.hint>=2)$('giveB').disabled=false;
     setTimeout(()=>{I.buf='';const e=$('disp');if(e&&!I.solved){e.className='disp empty';e.textContent='ここに答え'}},700)}
 }
@@ -614,7 +618,7 @@ function done(st){
   if(p.g!=='w60'){(L.it=L.it||[]).push({g:p.g,st,s:Math.round(ms/1000),mis:[...I.fw,...I.mis],w:I.w.slice(0,3),q:st==='first'?'':p.q});if(L.it.length>300)L.it.shift()}if(fast)L.fast=(L.fast||0)+1;if(st==='giveup')L.give=(L.give||0)+1;if(st==='hint')L.hint=(L.hint||0)+1;
   const twin=st==='giveup'&&!p.twin;
   const mmsg=p.g==='w60'?'':rec(p.g,st,p.rev,fast);save();
-  const monMsg=mmsg?`<div class="fb ${/復活|現れた|回復/.test(mmsg)?'ng':'ok'}"><b>${esc(mmsg)}</b></div>`:'';
+  const monMsg=mmsg?`<div class="fb ${/復活|現れた|回復|ダメージなし/.test(mmsg)?'ng':'ok'}"><b>${esc(mmsg)}</b></div>`:'';
   const twinMsg=twin?'<br><b>🔁 このあと、にた問題でリベンジだよ！</b>紙の式をよく見てからチャレンジしよう。':'';if(s.phase==='extra'){L.ex=(L.ex||0)+1;if(st!=='first')(L.exm=L.exm||[]).push({q:p.q,st})}
   if(s.phase==='extra'){
     const reached=L.sec>=1800;
@@ -632,7 +636,7 @@ function done(st){
   $('nx').scrollIntoView({block:'nearest'});
   save();
 }
-const pick2=st=>st==='first'?pk(PRAISE):st==='retry'?'やりなおして正解！':'ヒントで正解！';
+const pick2=st=>st==='first'?pk(PRAISE):st==='retry'||st==='slip'?'やりなおして正解！':'ヒントで正解！';
 
 /* ---- 今日のポイント ---- */
 function point(){
@@ -788,6 +792,7 @@ function report(){
 async function shareT(t){try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}copyT(t)}
 async function copyT(t){try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch(e){toast('コピーできませんでした')}}
 $('homeBtn').onclick=()=>{$('view').onclick=null;home()};
+if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
 window.__tk=()=>S;
 home();
 (async()=>{if(TS.ok)return;
