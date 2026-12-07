@@ -139,6 +139,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ktext .kp{font-size:17px;line-height:1.9;margin:0 0 10px;text-indent:0}.kn{display:inline-block;color:var(--sub);font-size:13px;margin-right:6px}
 .kbox{background:var(--paper);border:2px solid var(--rule);border-radius:14px;padding:8px 12px;margin-bottom:12px}.kbox summary{font-weight:800;min-height:40px;display:flex;align-items:center;cursor:pointer}
 .kbox .ktext{max-height:45vh;overflow:auto;padding-top:6px}
+.ksel .kp{line-height:2.1}.tk{cursor:pointer;border-radius:4px;padding:2px 0}.tk.on{background:#ffd23f;color:#2a2200}.tk.ans{box-shadow:inset 0 -6px 0 #7fd39a}
 .kchk{display:flex;gap:10px;align-items:flex-start;font-size:16px;margin:8px 0;line-height:1.5}.kchk input{width:22px;height:22px;flex:none;margin-top:2px}
 .hide{display:none!important}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -586,7 +587,7 @@ function eAnswer(ok,btn){
 
 /* ========== 国語（長文読解）：文章はすべてオリジナル ========== */
 const KTYPE={shiji:'指示語',setsu:'接続語',imi:'言葉の意味',riyu:'理由',kimochi:'気持ち',yoshi:'要旨・主題'};
-// q: {t:種類, q:問い, o:選択肢(正解が先頭), x:解説} / 記述は {t, q, kj:{m:模範解答, p:[採点ポイント]}, x}
+// q: {t:種類, q:問い, o:選択肢(正解が先頭), x:解説} / 本文から選ぶ問題は {t, q, m:模範解答, sel:{a:[[ふくむべき言葉…],…別解], max:最大字数, end:正しい文末}, x}
 const PASS=[
  {id:'k1',tag:'診断①',kind:'物語',title:'バトン',p:[
   '運動会のリレーで、ぼくはアンカーだった。前の走者の健太からバトンを受け取る、ほんの一瞬だった。手がすべって、バトンが地面に転がった。拾ってふり返ったときには、もう二人にぬかれていた。結果は三位。ゴールしたあと、ぼくは顔を上げることができなかった。',
@@ -601,7 +602,7 @@ const PASS=[
   {t:'kimochi',q:'①段落で「ぼく」が「顔を上げることができなかった」のは、どんな気持ちだったからですか。',o:['自分の失敗でチームが負けたと思い、はずかしく申しわけない気持ち','三位になれて、ほっとした気持ち','バトンをわたした健太に、腹を立てている気持ち','走りつかれて、ねむたい気持ち'],x:'バトンを落として二人にぬかれた直後。「自分のせいだ」という気持ちが、顔を上げられないようすに表れています。'},
   {t:'shiji',q:'②段落「そればかり考えていた」の「それ」は、何を指していますか。',o:['みんなに何を言われるか','教室に入ること','バトンを落としたこと','健太のこと'],x:'指示語は、すぐ前を見るのが基本。「みんなに何を言われるか、そればかり」と、直前に答えがあります。'},
   {t:'imi',q:'⑥段落「胸の中でかたまっていたもの」は、何をたとえていますか。',o:['失敗を気にする、重くて苦しい気持ち','朝ごはんで食べたもの','健太へのいかり','リレーへのやる気'],x:'健太の言葉で「とけていく」ものなので、ずっと心にのしかかっていた不安やつらさのたとえです。'},
-  {t:'riyu',q:'⑧段落「教室のドアは、さっきよりずっと軽く感じられた」のはなぜですか。「〜から。」で書きましょう。',kj:{m:'健太が自分にもまちがいがあったと言ってくれて、せめられると思っていた不安がなくなったから。',p:['健太の言葉（あやまってくれた・いっしょに練習しようと言った）にふれている','こわさや不安がなくなった（気持ちが楽になった）ことが書けている','文の終わりが「〜から。」になっている']},x:'ドアが本当に軽くなったのではなく、「ぼく」の気持ちが軽くなったことを表しています。'},
+  {t:'riyu',q:'⑧段落「教室のドアは、さっきよりずっと軽く感じられた」のはなぜですか。理由がわかるところを、本文からなぞって選びましょう。',m:'健太が自分にもまちがいがあったと言ってくれて、せめられると思っていた不安がなくなったから。',sel:{a:[['胸の中でかたまっていたもの'],['バトンを出すのが早すぎたんだ']],max:40,end:'から。'},x:'ドアが本当に軽くなったのではなく、「ぼく」の気持ちが軽くなったことを表しています。'},
   {t:'yoshi',q:'この文章で、「ぼく」の気持ちはどう変わりましたか。',o:['不安でこわい気持ち → 安心して前向きな気持ち','楽しい気持ち → 悲しい気持ち','腹が立つ気持ち → さびしい気持ち','前向きな気持ち → 不安な気持ち'],x:'はじめは「教室に入るのがこわかった」。最後は「大きくうなずいた」「ドアが軽い」。気持ちの変化は、はじめと終わりをくらべてつかみます。'}]},
  {id:'k2',tag:'診断②',kind:'説明文',title:'一時間は、なぜ六十分なのか',p:[
   '一時間は六十分、一分は六十秒です。長さや重さは十や百や千で単位が変わるのに、時間だけは六十で変わります。なぜでしょうか。',
@@ -613,7 +614,7 @@ const PASS=[
   {t:'setsu',q:'（　Ａ　）に入る言葉をえらびましょう。',o:['しかし','だから','たとえば','つまり'],x:'「十は四つでしかわり切れない」と「六十は十二もの数でわり切れる」は、反対の内容。反対のことをつなぐのは「しかし」です。'},
   {t:'setsu',q:'（　Ｂ　）に入る言葉をえらびましょう。',o:['たとえば','しかし','なぜなら','ところで'],x:'前の「分けるときに便利」の具体例が後ろに続くので「たとえば」です。'},
   {t:'shiji',q:'②段落「これを六十進法といいます」の「これ」は、何を指していますか。',o:['六十を一つのまとまりとして数える方法','古代メソポタミア','四千年以上前のこと','一時間が六十分であること'],x:'直前の文「六十を一つのまとまりとして数える方法を使っていました」を指しています。'},
-  {t:'riyu',q:'筆者は、時間の単位に六十が選ばれた理由を、どのように説明していますか。「〜から。」で書きましょう。',kj:{m:'六十はわり切れる数が多く、時間を分けるときにきれいな数になって便利だから。',p:['わり切れる数が多いことが書けている','分けるときに便利（きれいな数になる）ことが書けている','文の終わりが「〜から。」になっている']},x:'③段落「理由の一つは、わり切れる数が多いこと」と④段落「分けるときにとても便利」をつなげてまとめます。'},
+  {t:'riyu',q:'筆者は、時間の単位に六十が選ばれた理由を、どのように説明していますか。理由が書かれているところを、本文からなぞって選びましょう。',m:'六十はわり切れる数が多く、時間を分けるときにきれいな数になって便利だから。',sel:{a:[['わり切れる数が多いこと'],['分けるときにとても便利']],max:32,end:'から。'},x:'③段落「理由の一つは、わり切れる数が多いこと」と④段落「分けるときにとても便利」をつなげてまとめます。'},
   {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['六十には時間を分けやすいよさがあり、昔の人の知恵が今の時計に生きている','古代メソポタミアは、とても古い国である','一時間は百分にしたほうがよい','十は、わり切れる数が少ない'],x:'説明文の言いたいことは、最後の段落の「このように」のあとにまとめられていることが多いです。'}]},
  {id:'k3',tag:'練習',kind:'説明文',title:'月の形が変わるわけ',p:[
   '月は、日によって形が変わって見えます。細い三日月の日もあれば、まんまるの満月の日もあります。でも、月そのものの形が変わっているわけではありません。',
@@ -625,7 +626,7 @@ const PASS=[
   {t:'setsu',q:'（　Ａ　）に入る言葉をえらびましょう。',o:['すると','しかし','たとえば','なぜなら'],x:'「一周する」ことの結果として「位置の関係が変わる」ので、前のことから自然に後ろが起こる「すると」です。'},
   {t:'riyu',q:'月の、太陽のほうを向いた半分がいつも明るいのはなぜですか。',o:['太陽の光をはね返しているから','月が自分で光っているから','地球の光が当たっているから','月の表面が白いから'],x:'②段落「太陽の光を受けて、はね返しているのです。そのため〜」。「そのため」の前に理由があります。'},
   {t:'shiji',q:'④段落「これを新月といいます」の「これ」は、何を指していますか。',o:['月がほとんど見えない状態','月が太陽と反対の方向にあること','月の明るい半分','地球の反対側'],x:'直前の「月はほとんど見えません」を指しています。'},
-  {t:'riyu',q:'満月になるのは、どんなときですか。本文の言葉を使って「〜とき。」で書きましょう。',kj:{m:'月が太陽と反対の方向にあって、明るい半分がまるごと地球を向いているとき。',p:['月が太陽と反対の方向にあることが書けている','明るい半分が地球を向いていることが書けている','文の終わりが「〜とき。」になっている']},x:'④段落の後半に、そのまま答えがあります。本文の言葉を使って書くのが、記述のコツです。'},
+  {t:'riyu',q:'満月になるのは、どんなときですか。それがわかるところを、本文からなぞって選びましょう。',m:'月が太陽と反対の方向にあって、明るい半分がまるごと地球を向いているとき。',sel:{a:[['月が太陽と反対の方向にあるとき']],max:45,end:'とき。'},x:'④段落の後半に、そのまま答えがあります。本文の言葉を使って書くのが、記述のコツです。'},
   {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['月の形が変わって見えるのは、明るい部分の見え方が変わるから','月は自分で光っている','新月の日は、月がなくなっている','月はおよそ一か月で地球のまわりを一周する'],x:'最後の段落の「つまり」のあとが、まとめ（言いたいこと）です。'}]},
  {id:'k4',tag:'練習',kind:'物語',title:'あずかった子犬',p:[
   '夏休みの一週間、となりの家の子犬「むぎ」をあずかることになった。おばさんが旅行に行くあいだ、世話をたのまれたのだ。',
@@ -640,7 +641,7 @@ const PASS=[
   {t:'shiji',q:'③段落「そう言われたとき」の「そう」は、何を指していますか。',o:['散歩は朝と夕方の二回すること','子犬をあずかること','夏休みが一週間あること','いいかげんにしろと言われたこと'],x:'すぐ前の、おばさんの言葉「散歩は朝と夕方の二回ね。」を指しています。'},
   {t:'kimochi',q:'⑥段落「ぼくはすぐに後悔した」のはなぜですか。',o:['むぎをこわがらせてしまい、むぎは不安だっただけだと気づいたから','声が小さすぎたから','おばさんにおこられると思ったから','散歩に行けなくなったから'],x:'後悔の直後に「わざと困らせていたわけじゃない」「きっと不安だったのだ」と、気づいたことが書かれています。'},
   {t:'imi',q:'⑧段落「鼻のおくがつんとした」は、どんなようすを表していますか。',o:['なみだが出そうなくらい、心が動いた','かぜをひいた','いやなにおいがした','いらいらした'],x:'むぎとの別れの場面。悲しさやうれしさで胸がいっぱいになり、泣きそうになるようすを表す言い方です。'},
-  {t:'riyu',q:'むぎが「ぼく」の横を歩くようになったのはなぜですか。「〜から。」で書きましょう。',kj:{m:'ぼくが散歩の前に頭をなでて声をかけるなど、やさしく接するようになり、むぎが安心したから。',p:['頭をなでる・声をかけるなど、ぼくの行動が変わったことが書けている','むぎが安心した（不安がなくなった）ことが書けている','文の終わりが「〜から。」になっている']},x:'⑦段落の「すると」の前に、きっかけ（ぼくの行動）があります。'},
+  {t:'riyu',q:'むぎが「ぼく」の横を歩くようになったのはなぜですか。理由がわかるところを、本文からなぞって選びましょう。',m:'ぼくが散歩の前に頭をなでて声をかけるなど、やさしく接するようになり、むぎが安心したから。',sel:{a:[['頭をなでて'],['声をかける']],max:40,end:'から。'},x:'⑦段落の「すると」の前に、きっかけ（ぼくの行動）があります。'},
   {t:'yoshi',q:'この話で、「ぼく」が気づいたことは何ですか。',o:['相手の気持ちを考えて接すると、心が通じ合う','子犬の世話はたいへんなので、かうべきではない','大きな声を出せば、言うことを聞く','散歩は一日一回でいい'],x:'どなったときと、やさしく声をかけたときで、むぎのようすがどう変わったかに注目しましょう。'}]},
  {id:'k5',tag:'練習',kind:'説明文',title:'バトンパスの工夫',p:[
   'リレーでは、走るのが速い人を集めれば勝てる、と思うかもしれません。でも、実際はそれだけでは勝てません。大切なのは、バトンパスです。',
@@ -652,7 +653,7 @@ const PASS=[
   {t:'shiji',q:'①段落「それだけでは勝てません」の「それ」は、何を指していますか。',o:['走るのが速い人を集めること','バトンパス','リレー','勝つこと'],x:'直前の文「走るのが速い人を集めれば勝てる」を指しています。'},
   {t:'setsu',q:'（　Ａ　）に入る言葉をえらびましょう。',o:['そこで','しかし','たとえば','それでも'],x:'「止まって待つとスピードが落ちる」という問題に対して、その解決として「先に走り出す」が続くので「そこで」です。'},
   {t:'riyu',q:'受け取る人が、先に走り出すのはなぜですか。',o:['止まったまま受け取ると、スピードが落ちてしまうから','前の走者がおそいから','ルールで決まっているから','ぶつからないようにするため'],x:'②段落「止まったまま待っていると、そこでスピードが落ちてしまいます」が理由です。'},
-  {t:'riyu',q:'多くのチームが地面に目印をつけて練習するのは、何のためですか。「〜ため。」で書きましょう。',kj:{m:'走り出すのが早すぎたりおそすぎたりしないように、いつ走り出すかを決めておくため。',p:['走り出すタイミング（早すぎ・おそすぎ）にふれている','目印を通ったら走り出すという約束を決めることが書けている','文の終わりが「〜ため。」になっている']},x:'③段落の「そこで」の前に、目印が必要になった問題（早すぎ・おそすぎ）が書かれています。'},
+  {t:'riyu',q:'多くのチームが地面に目印をつけて練習するのは、何のためですか。そのわけがわかるところを、本文からなぞって選びましょう。',m:'走り出すのが早すぎたりおそすぎたりしないように、いつ走り出すかを決めておくため。',sel:{a:[['走り出すのが早すぎると'],['前の走者がそこを通ったら走り出す']],max:45,end:'ため。'},x:'③段落の「そこで」の前に、目印が必要になった問題（早すぎ・おそすぎ）が書かれています。'},
   {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['バトンパスでは、二人の息を合わせる力が大切だ','速い人を集めれば、リレーは勝てる','声を出すと、まわりの人にめいわくだ','目印をつけなくても、バトンはわたせる'],x:'最後の段落「このように」のあとが、筆者のまとめです。'}]}
 ];
 function KK(){S.kk=S.kk||{done:{}};return S.kk}
@@ -679,25 +680,48 @@ function kShow(){
   const q=P.q[ss.qi];ss.lock=false;
   const opts=q.o?shuffle(q.o.map((t,j)=>[t,j])):null;
   $('view').innerHTML=`<details class="kbox"><summary>📖 本文を見る（${esc(P.title)}）</summary><div class="ktext">${kText(P)}</div></details>
-   <div class="card"><div class="qtag"><span>問${ss.qi+1} / ${P.q.length}</span><span>${esc(KTYPE[q.t])}${q.kj?'・記述':''}</span></div><div class="qtxt" style="font-size:19px">${esc(q.q)}</div></div>
+   <div class="card"><div class="qtag"><span>問${ss.qi+1} / ${P.q.length}</span><span>${esc(KTYPE[q.t])}${q.sel?'・本文から選ぶ':''}</span></div><div class="qtxt" style="font-size:19px">${esc(q.q)}</div></div>
    ${opts?`<div class="fopts" id="kopts">${opts.map(([t,j])=>`<button data-j="${j}" style="text-align:left;font-size:17px">${esc(t)}</button>`).join('')}</div>`
-   :`<div class="fstep"><p>✏️ ノートに答えを書こう。書けたらボタンをおしてね。</p></div><button class="big" id="kw">書けた！答え合わせ →</button>`}
+   :`<div class="fstep" id="kstep"><p>📍 ステップ1：答えの手がかりになるところを、本文からなぞって選ぼう。<br><span class="sub">はじめの部分をタップ → おわりの部分をタップ（1か所だけなら2回タップ）</span></p></div>
+     <div class="card ksel" id="ksel">${P.p.map((t,pi)=>`<p class="kp"><span class="kn">${'①②③④⑤⑥⑦⑧⑨⑩'[pi]}</span>${(t.match(/[^、。」]*[、。」]?/g)||[]).filter(x=>x).map((x,ti)=>`<span class="tk" data-p="${pi}" data-t="${ti}">${esc(x)}</span>`).join('')}</p>`).join('')}</div>
+     <div class="fstep"><p style="margin:0">えらんだところ：<span id="kpv" class="sub">（まだ選んでいません）</span></p></div>
+     <div class="tools"><button id="kclr">えらびなおす</button><button class="go" id="kdec" style="background:var(--sun);border-color:#e0b41f;color:#2a2200">これで決定</button></div>`}
    <div id="kfb"></div>`;
   if(opts)$('kopts').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||ss.lock)return;ss.lock=true;const ok=b.dataset.j==='0';
     [...$('kopts').children].forEach(x=>{if(x.dataset.j==='0')x.classList.add('okb');else if(x===b)x.classList.add('x');x.disabled=true});
     kRec(ok?1:0,q);$('kfb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?pk(['せいかい！','ナイス！','よく読めてる！']):'ざんねん…'}</b><br>💡 ${esc(q.x)}</div><button class="big" id="knx">つぎへ →</button>`;$('knx').onclick=kNext;$('knx').scrollIntoView({block:'nearest'})};
-  else $('kw').onclick=()=>{
-    $('kw').remove();
-    $('kfb').innerHTML=`<div class="card"><b>模範解答</b><p style="margin:6px 0 0">${esc(q.kj.m)}</p></div>
-     <div class="fstep"><p>自分の答えに、入っているものにチェックしよう（正直に！）</p>${q.kj.p.map((t,i)=>`<label class="kchk"><input type="checkbox" data-i="${i}"> ${esc(t)}</label>`).join('')}</div>
-     <button class="big" id="ksc">採点する</button>`;
-    $('ksc').onclick=()=>{if(ss.lock)return;ss.lock=true;const n=[...document.querySelectorAll('.kchk input')].filter(x=>x.checked).length,tot=q.kj.p.length,v=n===tot?1:n>=tot-1?0.5:0;
-      kRec(v,q);$('ksc').remove();
-      $('kfb').insertAdjacentHTML('beforeend',`<div class="fb ${v===1?'ok':'ng'}"><b>${v===1?'⭕ よく書けた！':v>0?'△ おしい！':'もう一歩！'}</b>（${n}/${tot}）<br>💡 ${esc(q.x)}</div><button class="big" id="knx">つぎへ →</button>`);
-      $('knx').onclick=kNext;$('knx').scrollIntoView({block:'nearest'})}};
+  else kSelect(P,q);
   window.scrollTo(0,0);
 }
-function kRec(v,q){const ss=S.kses;ss.res.push({t:q.t,v,kj:!!q.kj});save()}
+function kRec(v,q){const ss=S.kses;ss.res.push({t:q.t,v,kj:!!q.sel});save()}
+// 本文をなぞって選ぶ → 文末を選ぶ（どちらもアプリが採点）
+function kSelect(P,q){
+  const ss=S.kses,sel={p:null,a:null,b:null};let ok1=null,tries=0;
+  const toks=()=>[...document.querySelectorAll('#ksel .tk')];
+  const picked=()=>{if(sel.p===null)return '';const b=sel.b===null?sel.a:sel.b;return toks().filter(t=>+t.dataset.p===sel.p&&+t.dataset.t>=sel.a&&+t.dataset.t<=b).map(t=>t.textContent).join('')};
+  const draw=()=>{const b=sel.b===null?sel.a:sel.b;toks().forEach(t=>t.classList.toggle('on',sel.p!==null&&+t.dataset.p===sel.p&&+t.dataset.t>=sel.a&&+t.dataset.t<=b));
+    const tx=picked();$('kpv').textContent=tx?`「${tx}」（${tx.length}字）`:'（まだ選んでいません）'};
+  $('ksel').onclick=e=>{const t=e.target.closest('.tk');if(!t||ok1!==null)return;const pi=+t.dataset.p,ti=+t.dataset.t;
+    if(sel.p===null||sel.b!==null||pi!==sel.p){sel.p=pi;sel.a=ti;sel.b=null}else{sel.b=ti;if(sel.b<sel.a)[sel.a,sel.b]=[sel.b,sel.a]}draw()};
+  $('kclr').onclick=()=>{if(ok1!==null)return;sel.p=sel.a=sel.b=null;draw()};
+  $('kdec').onclick=()=>{if(ok1!==null)return;const tx=picked();if(!tx){toast('本文をタップして選んでね');return}
+    const hit=q.sel.a.some(ks=>ks.every(k=>tx.includes(k)));
+    if(hit&&tx.length>q.sel.max&&tries<2){tries++;$('kfb').innerHTML=`<div class="fb ng"><b>長すぎるのだ！</b> だいじなところだけに、しぼってみよう（${q.sel.max}字まで）</div>`;return}
+    ok1=hit&&tx.length<=q.sel.max;
+    // 正しい場所をみどりで見せる
+    const key=q.sel.a[0][0],pi=P.p.findIndex(t=>t.includes(key)),st=P.p[pi].indexOf(key),en=st+key.length;let pos=0;
+    toks().filter(t=>+t.dataset.p===pi).forEach(t=>{const a=pos,b=pos+t.textContent.length;pos=b;if(a<en&&b>st)t.classList.add('ans')});
+    $('kclr').disabled=$('kdec').disabled=true;
+    $('kfb').innerHTML=`<div class="fb ${ok1?'ok':'ng'}"><b>ステップ1：${ok1?'⭕ よく見つけた！':'❌ おしい！'}</b>${ok1?'':'　みどりのところが手がかりだよ。'}</div>
+     <div class="fstep"><p>✏️ ステップ2：この問題の答えは、どんな終わり方の文にする？</p><div class="fopts" id="kend" style="grid-template-columns:1fr 1fr">${shuffle(['から。','ため。','とき。','こと。']).map(x=>`<button data-e="${x}">〜${x}</button>`).join('')}</div></div>`;
+    $('kend').onclick=ev=>{const b=ev.target.closest('[data-e]');if(!b||ss.lock)return;ss.lock=true;const ok2=b.dataset.e===q.sel.end,v=(ok1?.5:0)+(ok2?.5:0);
+      [...$('kend').children].forEach(x=>{if(x.dataset.e===q.sel.end)x.classList.add('okb');else if(x===b)x.classList.add('x');x.disabled=true});
+      kRec(v,q);
+      $('kfb').insertAdjacentHTML('beforeend',`<div class="fb ${v===1?'ok':'ng'}"><b>${v===1?'⭕ カンペキ！':v>0?'△ おしい！':'もう一歩！'}</b>${ok2?'':`　「${q.q.includes('なぜ')?'なぜ？':q.q.includes('ため')?'何のため？':'どんなとき？'}」と聞かれたら「〜${q.sel.end}」で答えるよ。`}</div>
+       <div class="card"><b>答えの文のお手本</b><p style="margin:6px 0 0">${esc(q.m)}</p><p class="sub" style="margin:6px 0 0">ノートに書きうつしておこう ✏️</p></div><div class="fb ok">💡 ${esc(q.x)}</div><button class="big" id="knx">つぎへ →</button>`);
+      $('knx').onclick=kNext;$('knx').scrollIntoView({block:'nearest'})};
+    $('kend').scrollIntoView({block:'nearest'})};
+}
 function kNext(){const ss=S.kses,P=PASS.find(x=>x.id===ss.id);ss.lock=false;ss.qi++;if(ss.qi>=P.q.length)ss.stage='end';save();kShow()}
 function kEnd(){
   const ss=S.kses,P=PASS.find(x=>x.id===ss.id),sc=ss.res.reduce((a,r)=>a+r.v,0),n=ss.res.length,L=dlog();
@@ -708,7 +732,7 @@ function kEnd(){
   const cpm=ss.readSec?Math.round(kLen(P)/ss.readSec*60):0;
   $('view').innerHTML=hero(sc/n>=.8?'shock':'doya',sc/n>=.8?'よく読めてるのだ…ワシより国語ができるのだ':'文章は、だいじなところに線を引きながら読むといいのだ')+
    `<h1>${esc(P.title)}</h1><div class="card"><table><tr><th>点数</th><td class="n"><b>${f(sc)}</b> / ${n}</td></tr><tr><th>読む速さ</th><td class="n">1分で約${cpm}字</td></tr>
-   ${ss.res.map((r,i)=>`<tr><td>問${i+1} ${esc(KTYPE[r.t])}${r.kj?'（記述）':''}</td><td class="n">${r.v===1?'⭕':r.v>0?'△':'❌'}</td></tr>`).join('')}</table></div>
+   ${ss.res.map((r,i)=>`<tr><td>問${i+1} ${esc(KTYPE[r.t])}${r.kj?'（本文から選ぶ）':''}</td><td class="n">${r.v===1?'⭕':r.v>0?'△':'❌'}</td></tr>`).join('')}</table></div>
    <p class="sub">新しい文章は、ガバ博士が毎週ふやしていくよ。</p><button class="big" id="khm">ホームへ</button>`;
   $('khm').onclick=home;window.scrollTo(0,0);
 }
