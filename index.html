@@ -130,6 +130,16 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chip{display:inline-block;padding:0 8px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
 .c1{background:#d9f3e1;color:#0f4a27}.c2{background:#fff3c4;color:#5c4700}.c0{background:#fde2df;color:#7a1b14}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:99px;font-weight:800;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.mrow{display:grid;grid-template-columns:40px minmax(0,1fr) 30px;gap:8px;align-items:center;margin-top:10px}
+.mic{font-size:26px;text-align:center}.mnm b{font-size:17px;margin-right:8px}.mnm .gbar{display:block;margin-top:4px;height:10px}
+.mbtn{margin-top:8px;min-height:50px;font-size:18px}
+.fopts button.okb{background:#d9f3e1;border-color:var(--ok);color:#0f4a27}
+.spell{display:flex;justify-content:center;gap:6px;margin:10px 0 4px;flex-wrap:wrap}.spell span{min-width:28px;border-bottom:3px solid var(--ink);font-size:28px;font-weight:800;line-height:1.3}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}.tiles button{font-size:24px;min-height:54px}
+.ktext .kp{font-size:17px;line-height:1.9;margin:0 0 10px;text-indent:0}.kn{display:inline-block;color:var(--sub);font-size:13px;margin-right:6px}
+.kbox{background:var(--paper);border:2px solid var(--rule);border-radius:14px;padding:8px 12px;margin-bottom:12px}.kbox summary{font-weight:800;min-height:40px;display:flex;align-items:center;cursor:pointer}
+.kbox .ktext{max-height:45vh;overflow:auto;padding-top:6px}
+.kchk{display:flex;gap:10px;align-items:flex-start;font-size:16px;margin:8px 0;line-height:1.5}.kchk input{width:22px;height:22px;flex:none;margin-top:2px}
 .hide{display:none!important}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes wob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
@@ -312,15 +322,25 @@ const IDLE=300;let lastAct=Date.now();
 const hm=()=>{const d=new Date(now());return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 function dlog(){S.log=S.log||{};const k=today();return S.log[k]=S.log[k]||{sec:0,n:0,first:null,last:null,floors:[]}}
 const mmss=sec=>`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
-function tick(){const L=dlog(),t=$('timer');t.textContent=mmss(L.sec);t.classList.toggle('over',L.sec>=1800);document.querySelectorAll('.gnow').forEach(e=>e.textContent=Math.floor(L.sec/60));document.querySelectorAll('.gfill').forEach(e=>e.style.width=Math.min(100,L.sec/18)+'%')}
+// 12/8から：算数20分＋国語（今日の文章1つ）＋英単語10分。それより前は30分ルール
+const MS='2026-12-08',NEWM=k=>(k||today())>=MS,GM=1200,GE=600;
+let MODE=null; // 'math' | 'koku' | 'eng' | null（いま時間を数えている教科）
+const mSec=L=>NEWM()?(L.secM||0):(L.sec||0),MGOAL=()=>NEWM()?GM:1800;
+const allDone=(L,k)=>NEWM(k)?((L.secM||0)>=GM&&!!L.kDone&&(L.secE||0)>=GE):(L.sec||0)>=1800;
+function tick(){const L=dlog(),t=$('timer'),sec=MODE==='koku'?(L.secK||0):MODE==='eng'?(L.secE||0):mSec(L),goal=MODE==='koku'?0:MODE==='eng'?GE:MGOAL();
+  t.textContent=mmss(sec);t.classList.toggle('over',goal>0&&sec>=goal);document.querySelectorAll('.gnow').forEach(e=>e.textContent=Math.floor(sec/60));document.querySelectorAll('.gfill').forEach(e=>e.style.width=(goal?Math.min(100,sec/goal*100):0)+'%')}
 setInterval(()=>{
-  const s=S.sess||S.test;if(!s||document.hidden)return;
+  if(!MODE||document.hidden)return;const s=S.sess||S.test;if(MODE==='math'&&!s)return;
   const idle=(Date.now()-lastAct)/1000>IDLE;$('timer').classList.toggle('idle',idle);
-  if(idle){$('timer').textContent='⏸ '+mmss(dlog().sec);return}
-  if(s.day>0&&!s.res){const d=S.days[s.day]=S.days[s.day]||{};d.sec=(d.sec||0)+1}
-  const L=dlog();L.sec++;L.first=L.first||hm();L.last=hm();
+  if(idle){$('timer').textContent='⏸ '+$('timer').textContent.replace('⏸ ','');return}
+  if(MODE==='math'&&s.day>0&&!s.res){const d=S.days[s.day]=S.days[s.day]||{};d.sec=(d.sec||0)+1}
+  const L=dlog(),was=allDone(L);L.sec++;L.first=L.first||hm();L.last=hm();
+  if(MODE==='math')L.secM=(L.secM||0)+1;else if(MODE==='koku')L.secK=(L.secK||0)+1;else L.secE=(L.secE||0)+1;
   tick();
-  if(L.sec===1800)party('🎉 今日の30分たっせい！');
+  if(!NEWM()&&L.sec===1800)party('🎉 今日の30分たっせい！');
+  if(NEWM()&&MODE==='math'&&L.secM===GM)party('🎉 算数20分たっせい！');
+  if(NEWM()&&MODE==='eng'&&L.secE===GE)party('🎉 英単語10分たっせい！');
+  if(NEWM()&&!was&&allDone(L))setTimeout(()=>party('🏆 今日の特訓、ぜんぶたっせい！'),3300);
   if(L.sec%10===0)save();
 },1000);
 
@@ -336,17 +356,18 @@ const curFloor=()=>{for(let n=1;n<=DAYS.length;n++){const s=state(n);if(s!=='don
 
 /* ========== 連続記録とバッジ ========== */
 const keyOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const okDay=k=>((S.log||{})[k]||{}).sec>=1800;
+const okDay=k=>allDone((S.log||{})[k]||{},k);
 function streak(){const d=new Date(now());if(!okDay(keyOf(d)))d.setDate(d.getDate()-1);let n=0;while(okDay(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
 function bestStreak(){const ks=Object.keys(S.log||{}).filter(okDay).sort();let best=0,run=0,prev=null;for(const k of ks){const d=new Date(k+'T12:00');if(prev&&(d-prev)/864e5<1.5)run++;else run=1;best=Math.max(best,run);prev=d}return best}
 const cnt=f=>Object.values(S.days).filter(f).length;
 const BADGES=[
  ['s3','🔥','3日連続',()=>bestStreak()>=3],['s7','🔥','7日連続',()=>bestStreak()>=7],['s10','☄️','10日連続',()=>bestStreak()>=10],
- ['t5','⏱','30分×5日',()=>Object.keys(S.log||{}).filter(okDay).length>=5],
+ ['t5','⏱','たっせい×5日',()=>Object.keys(S.log||{}).filter(okDay).length>=5],
  ['b3','👊','ボス3体',()=>cnt(d=>d.boss==='pass')>=3],['b10','👑','ボス全滅',()=>cnt(d=>d.boss==='pass')>=10],
  ['nh','💯','ノーヒント',()=>Object.values(S.days).some(d=>d.log&&d.log.filter(x=>x.ph==='prac').every(x=>x.st==='first'))],
  ['ex','🍚','おかわり30問',()=>Object.values(S.log||{}).reduce((a,v)=>a+(v.ex||0),0)>=30],
  ['all','🏆','ダンジョン制覇',()=>!!(S.days[10]&&S.days[10].done)],
+ ['e50','🔤','英単語50語',()=>learnedN()>=50],['k5','📖','国語5題',()=>Object.keys(KK().done).length>=5],
  ['tp','💮','テスト満点',()=>(S.tests||[]).some(t=>t.sc===t.n)],['tu','📈','テストで点アップ',()=>{const t=S.tests||[];return t.some((x,i)=>i>0&&x.sc/x.n>t[i-1].sc/t[i-1].n)}]
 ];
 function checkBadges(){S.badges=S.badges||[];const nw=BADGES.filter(b=>b[3]()&&!S.badges.includes(b[0]));nw.forEach(b=>S.badges.push(b[0]));if(nw.length){save();nw.forEach(b=>party(`${b[1]} バッジ「${b[2]}」ゲット！`))}}
@@ -397,7 +418,7 @@ function buildTest(){
 }
 function testStart(){S.test={date:today(),i:0,list:buildTest(),res:[],sec0:dlog().sec};save();testItem()}
 function testItem(){
-  const T=S.test,p=T.list[T.i];$('view').onclick=null;
+  MODE='math';const T=S.test,p=T.list[T.i];$('view').onclick=null;
   $('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='博士の挑戦状';lastAct=Date.now();tick();
   I={buf:'',t0:Date.now(),test:true};
   $('view').innerHTML=(T.i===0?hero('king','週に1度の挑戦状なのだ！ヒントなし、1回勝負。紙に式を書いて、じっくり解くのだ！'):'')+
@@ -433,6 +454,7 @@ function testEnd(){
   testResult(rec,true);
 }
 function testResult(r,fresh){
+  MODE=null;
   $('view').onclick=null;$('timer').classList.add('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='挑戦状の結果';
   const pct=Math.round(r.sc/r.n*100),stars=pct>=90?3:pct>=70?2:1,prev=(S.tests||[]).filter(x=>x!==r).slice(-1)[0];
   if(fresh&&pct===100)party('💮 テスト満点！');
@@ -449,9 +471,265 @@ function testText(r){
   return `【博士の挑戦状（週1テスト）】${+r.date.slice(5,7)}/${+r.date.slice(8)}\n点数：${r.sc}/${r.n}（${Math.round(r.sc/r.n*100)}%）\n時間：${Math.floor((r.sec||0)/60)}分\n■ 技ごと\n${ORDER.filter(g=>by[g]).map(g=>`・${SKN[g][2]}：${by[g][0]}/${by[g][1]}`).join('\n')}\n■ まちがえた問題\n${r.items.filter(x=>!x.ok).map(x=>`・${x.q} → ${x.typed}（正解 ${x.ex}）${x.mis?` まちがい方「${x.mis}」`:''} ${x.s}秒`).join('\n')||'なし'}\n■ 自動調整\n${r.adj.join('\n')||'なし'}`;
 }
 
+/* ========== 英単語（中1レベル） ========== */
+// 単語：英語|意味（ユニットごと）
+const EUNITS=[
+ ['人・あいさつ','I|わたし,you|あなた,he|彼,she|彼女,we|わたしたち,they|彼ら,my|わたしの,your|あなたの,name|名前,friend|友だち,teacher|先生,student|生徒,boy|男の子,girl|女の子,man|男の人,woman|女の人,family|家族,father|父,mother|母,brother|兄・弟,sister|姉・妹,people|人々'],
+ ['数','one|1,two|2,three|3,four|4,five|5,six|6,seven|7,eight|8,nine|9,ten|10,eleven|11,twelve|12,thirteen|13,fifteen|15,twenty|20,thirty|30,forty|40,fifty|50,hundred|100,thousand|1000,first|1番目の,second|2番目の'],
+ ['曜日・時','Sunday|日曜日,Monday|月曜日,Tuesday|火曜日,Wednesday|水曜日,Thursday|木曜日,Friday|金曜日,Saturday|土曜日,week|週,month|（暦の）月,year|年,today|今日,tomorrow|明日,yesterday|昨日,morning|朝,afternoon|午後,evening|夕方,night|夜,time|時間,hour|1時間,minute|分'],
+ ['月・季節','January|1月,February|2月,March|3月,April|4月,May|5月,June|6月,July|7月,August|8月,September|9月,October|10月,November|11月,December|12月,spring|春,summer|夏,fall|秋,winter|冬'],
+ ['学校','school|学校,class|授業・クラス,classroom|教室,desk|机,chair|いす,book|本,notebook|ノート,pencil|えんぴつ,eraser|消しゴム,bag|かばん,English|英語,math|数学,science|理科,music|音楽,homework|宿題,test|テスト,library|図書館,lunch|昼食,club|部活,word|単語,question|質問,answer|答え'],
+ ['ようすを表す言葉','big|大きい,small|小さい,long|長い,short|短い,new|新しい,old|古い・年をとった,good|よい,bad|悪い,happy|うれしい,sad|悲しい,hot|暑い・熱い,cold|寒い・冷たい,fast|速い,slow|おそい,tall|背が高い,beautiful|美しい,easy|かんたんな,difficult|むずかしい,busy|いそがしい,hungry|おなかがすいた,tired|つかれた,kind|親切な,cute|かわいい,great|すばらしい'],
+ ['色・食べ物','red|赤,blue|青,green|緑,yellow|黄色,white|白,black|黒,apple|りんご,banana|バナナ,egg|たまご,milk|牛乳,water|水,bread|パン,rice|ごはん・米,cake|ケーキ,juice|ジュース,breakfast|朝食,dinner|夕食,fish|魚,meat|肉,tea|お茶,food|食べ物'],
+ ['動きを表す言葉①','play|（スポーツを）する・遊ぶ,like|好きだ,have|持っている,go|行く,come|来る,see|見える・会う,look|見る,watch|（じっと）見る,eat|食べる,drink|飲む,read|読む,write|書く,speak|話す,study|勉強する,run|走る,swim|泳ぐ,sing|歌う,make|作る,know|知っている,want|ほしい'],
+ ['動きを表す言葉②','get|手に入れる,take|取る・持っていく,help|手伝う,use|使う,live|住む,walk|歩く,open|開ける,close|閉める,start|始める,finish|終える,buy|買う,call|電話する・呼ぶ,cook|料理する,clean|そうじする,wash|洗う,sleep|ねむる,sit|すわる,stand|立つ,think|思う・考える,say|言う,listen|聞く,teach|教える,learn|学ぶ,practice|練習する'],
+ ['場所・自然','home|家・家庭,house|家（建物）,room|部屋,kitchen|台所,park|公園,station|駅,hospital|病院,store|店,city|都市,town|町,country|国,Japan|日本,sun|太陽,moon|月,star|星,sky|空,sea|海,river|川,mountain|山,tree|木,flower|花,rain|雨,snow|雪'],
+ ['スポーツ・趣味・動物','soccer|サッカー,baseball|野球,tennis|テニス,basketball|バスケットボール,team|チーム,game|試合・ゲーム,movie|映画,song|歌,piano|ピアノ,guitar|ギター,picture|写真・絵,camera|カメラ,computer|コンピューター,bike|自転車,ball|ボール,dog|犬,cat|ねこ,bird|鳥,animal|動物'],
+ ['よく使う言葉','very|とても,too|〜もまた,well|じょうずに,here|ここに,there|そこに,now|今,always|いつも,often|よく・しばしば,sometimes|ときどき,every|毎〜,all|すべての,many|たくさんの（数）,much|たくさんの（量）,some|いくつかの,what|何,who|だれ,where|どこ,when|いつ,why|なぜ,how|どのように']
+];
+const WORDS=[];EUNITS.forEach(([u,str],ui)=>str.split(',').forEach(x=>{const [en,ja]=x.split('|');WORDS.push({en,ja,u:ui})}));
+const WMAP=Object.fromEntries(WORDS.map(w=>[w.en,w]));
+const EINT={2:1,3:2,4:4,5:7,6:14}; // 新しい★の数 → 次に出すまでの日数（翌日→2日後→4日後→1週間後→2週間後）
+const ENEW=5; // 1日に新しく覚える単語の数（ボタンでもう5こ追加できる）
+function E(){S.en=S.en||{w:{},nd:{}};return S.en}
+const ew=en=>E().w[en];
+const learnedN=()=>Object.values(E().w).filter(x=>x.b>=5).length;
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function dueWords(){const t=today();return Object.entries(E().w).filter(([en,x])=>x.b>=1&&x.due<=t).sort((a,b)=>a[1].b-b[1].b).map(([en])=>en)}
+function nextNew(k){const out=[];for(const w of WORDS){if(!E().w[w.en])out.push(w.en);if(out.length>=k)break}return out}
+function eStart(){
+  MODE='eng';const ses=S.eses&&S.eses.date===today()?S.eses:{date:today(),q:dueWords().slice(0,40),intro:[],log:[]};
+  if(!S.eses||S.eses.date!==today()){const nd=E().nd[today()]||0;if(nd<ENEW)ses.intro=nextNew(ENEW-nd)}
+  S.eses=ses;save();eNext();
+}
+function eHead(){const L=dlog(),sec=L.secE||0;return `<div class="goal"><div class="gl"><span>今日の英単語</span><span><span class="gnow">${Math.floor(sec/60)}</span> / 10分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,sec/GE*100)}%"></i></div></div>`}
+function eShell(){$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='英単語';lastAct=Date.now();tick();$('view').onclick=null}
+function eNext(){
+  const ses=S.eses;eShell();
+  if(ses.intro.length)return eIntro(ses.intro[0]);
+  if(ses.q.length)return eAsk(ses.q[0]);
+  // その日の分はおわり
+  const L=dlog(),more=nextNew(5).length&&(E().nd[today()]||0)<ENEW*3;
+  $('view').innerHTML=eHead()+hero('doya',(L.secE||0)>=GE?'英単語、今日の分はカンペキなのだ！':'復習はおわりなのだ。10分まで、新しい単語か、おさらいをやるのだ')+
+   `<div class="card"><table><tr><th>覚えた単語（5回以上クリア）</th><td class="n"><b>${learnedN()}</b> / ${WORDS.length}語</td></tr><tr><th>今日といた問題</th><td class="n">${(L.en||{}).n||0}問</td></tr></table></div>
+   ${more?'<button class="big" id="emore">🆕 新しい単語をもう5こ</button>':''}
+   <button class="wide" id="erev" style="margin-top:8px">🔁 おさらい（覚えた単語からランダム）</button>
+   <button class="wide" id="ehome" style="margin-top:8px">ホームへ</button>`;
+  if($('emore'))$('emore').onclick=()=>{ses.intro=nextNew(5);save();eNext()};
+  $('erev').onclick=()=>{const pool=Object.keys(E().w);ses.q=shuffle(pool).slice(0,10);ses.rev=true;save();eNext()};
+  $('ehome').onclick=home;
+}
+function eIntro(en){
+  const w=WMAP[en];
+  $('view').innerHTML=eHead()+`<div class="card" style="text-align:center"><div class="qtag"><span>🆕 新しい単語</span><span>${esc(EUNITS[w.u][0])}</span></div>
+   <div style="font-size:48px;font-weight:800;margin:12px 0 0;letter-spacing:1px">${esc(en)}</div>
+   <button id="esay" style="margin:10px 0;min-width:140px">🔊 きく</button>
+   <div style="font-size:24px;font-weight:800">${esc(w.ja)}</div>
+   <p class="sub" style="margin:10px 0 0">声に出して3回言ってみよう。紙に1回書いてみよう ✏️</p></div>
+   <button class="big" id="enx">おぼえた！つぎへ →</button>`;
+  speak(en);$('esay').onclick=()=>speak(en);
+  $('enx').onclick=()=>{const ses=S.eses;ses.intro.shift();E().w[en]={b:1,due:today(),ok:0,ng:0};E().nd[today()]=(E().nd[today()]||0)+1;{const L=dlog();L.enNew=(L.enNew||0)+1}if(!ses.q.includes(en))ses.q.push(en);save();eNext()};
+}
+const EKIND=b=>b<=1?'ej':b===2?'je':b===3?'listen':'spell';
+function eAsk(en){
+  const w=WMAP[en],x=ew(en)||{b:1},kind=S.eses.rev?pk(['ej','je','listen','spell']):EKIND(x.b);
+  I={en,kind,t0:Date.now(),buf:[],miss:0};
+  const others=shuffle(WORDS.filter(o=>o.en!==en&&o.ja!==w.ja)).slice(0,3);
+  let body='';
+  if(kind==='ej'||kind==='listen'){
+    const opts=shuffle([w,...others]);
+    body=`<div class="card" style="text-align:center"><div class="qtag"><span>${kind==='ej'?'英語 → 日本語':'🎧 聞きとり'}</span><span>${'★'.repeat(Math.min(x.b,6))}</span></div>
+     ${kind==='ej'?`<div style="font-size:44px;font-weight:800;margin:10px 0 0">${esc(en)}</div>`:'<div style="font-size:20px;font-weight:800;margin:14px 0 4px">音を聞いて、意味をえらぼう</div>'}
+     <button id="esay" style="margin:10px 0;min-width:140px">🔊 ${kind==='listen'?'もう一回':'きく'}</button></div>
+     <div class="fopts" id="eopts">${opts.map(o=>`<button data-en="${esc(o.en)}">${esc(o.ja)}</button>`).join('')}</div>`;
+  }else if(kind==='je'){
+    const opts=shuffle([w,...others]);
+    body=`<div class="card" style="text-align:center"><div class="qtag"><span>日本語 → 英語</span><span>${'★'.repeat(Math.min(x.b,6))}</span></div><div style="font-size:30px;font-weight:800;margin:12px 0">${esc(w.ja)}</div></div>
+     <div class="fopts" id="eopts">${opts.map(o=>`<button data-en="${esc(o.en)}" style="font-size:22px">${esc(o.en)}</button>`).join('')}</div>`;
+  }else{
+    const letters=shuffle([...en.split(''),...shuffle('aeiorstnl'.split('').filter(c=>!en.includes(c))).slice(0,2)]);
+    I.tiles=letters;
+    body=`<div class="card" style="text-align:center"><div class="qtag"><span>✏️ つづり</span><span>${'★'.repeat(Math.min(x.b,6))}</span></div><div style="font-size:28px;font-weight:800;margin:10px 0 4px">${esc(w.ja)}</div>
+     <button id="esay" style="margin:6px 0;min-width:140px">🔊 ヒントの音</button>
+     <div class="spell" id="espell">${en.split('').map(()=>'<span>&nbsp;</span>').join('')}</div></div>
+     <div class="tiles" id="etiles">${letters.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}</div>
+     <div class="tools"><button id="ebs">⌫ ひとつ消す</button><button id="eclr">ぜんぶ消す</button></div>`;
+  }
+  $('view').innerHTML=eHead()+body+'<div id="efb"></div>';
+  if(kind!=='je'&&kind!=='spell')speak(en);
+  if($('esay'))$('esay').onclick=()=>speak(en);
+  if($('eopts'))$('eopts').onclick=e=>{const b=e.target.closest('[data-en]');if(!b||I.done)return;eAnswer(b.dataset.en===en,b)};
+  if($('etiles')){
+    const draw=()=>{const sp=$('espell').children;for(let i=0;i<sp.length;i++)sp[i].textContent=I.buf[i]!==undefined?I.tiles[I.buf[i]]:'\u00a0';
+      [...$('etiles').children].forEach((b,i)=>b.disabled=I.buf.includes(i))};
+    $('etiles').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||I.done||b.disabled)return;I.buf.push(+b.dataset.i);draw();
+      if(I.buf.length===en.length){const word=I.buf.map(i=>I.tiles[i]).join('');
+        if(word===en)eAnswer(true);else{I.miss++;$('efb').innerHTML=`<div class="fb ng">ちがうみたい。${I.miss>=2?`ヒント：はじめの文字は「${esc(en[0])}」`:'もう一回！'}</div>`;if(I.miss>=3)eAnswer(false);else{I.buf=[];setTimeout(draw,500)}}}};
+    $('ebs').onclick=()=>{I.buf.pop();draw()};$('eclr').onclick=()=>{I.buf=[];draw()};
+  }
+  window.scrollTo(0,0);
+}
+function eAnswer(ok,btn){
+  const ses=S.eses,en=I.en,w=WMAP[en],x=ew(en)||(E().w[en]={b:1,due:today(),ok:0,ng:0});I.done=true;
+  const L=dlog();L.en=L.en||{n:0,ok:0,miss:{}};L.en.n++;
+  if($('eopts'))[...$('eopts').children].forEach(b=>{if(b.dataset.en===en)b.classList.add('okb');else if(b===btn)b.classList.add('x')});
+  ses.q.shift();
+  if(!ses.rev){
+    if(ok&&!I.miss){x.ok++;x.b=Math.min(6,x.b+1);x.due=addDays(today(),EINT[x.b]||21);L.en.ok++}
+    else{x.ng++;x.b=1;x.due=today();if((ses.again=ses.again||{})[en]!==1){ses.q.push(en);ses.again[en]=1};L.en.miss[en]=(L.en.miss[en]||0)+1}
+  }else if(ok)L.en.ok++;
+  save();
+  const up=ok&&!I.miss&&!ses.rev&&x.b===5;
+  $('efb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?(I.miss?'やりなおして正解！':pk(['せいかい！','ナイス！','Good!','Great!'])):'答えはこちら'}</b>　${esc(en)} ＝ ${esc(w.ja)}${up?'<br>🎉 この単語は「覚えた」に入ったよ！':''}${!ok?'<br>もう一回出てくるよ。声に出して覚えよう':''}</div><button class="big" id="enx">つぎへ →</button>`;
+  speak(en);$('enx').onclick=eNext;$('enx').scrollIntoView({block:'nearest'});
+}
+
+/* ========== 国語（長文読解）：文章はすべてオリジナル ========== */
+const KTYPE={shiji:'指示語',setsu:'接続語',imi:'言葉の意味',riyu:'理由',kimochi:'気持ち',yoshi:'要旨・主題'};
+// q: {t:種類, q:問い, o:選択肢(正解が先頭), x:解説} / 記述は {t, q, kj:{m:模範解答, p:[採点ポイント]}, x}
+const PASS=[
+ {id:'k1',tag:'診断①',kind:'物語',title:'バトン',p:[
+  '運動会のリレーで、ぼくはアンカーだった。前の走者の健太からバトンを受け取る、ほんの一瞬だった。手がすべって、バトンが地面に転がった。拾ってふり返ったときには、もう二人にぬかれていた。結果は三位。ゴールしたあと、ぼくは顔を上げることができなかった。',
+  '次の日、教室に入るのがこわかった。みんなに何を言われるか、そればかり考えていた。ろうかで足が止まりかけたとき、後ろから肩をたたかれた。健太だった。',
+  '「きのうはごめんな。」',
+  'ぼくはおどろいた。あやまるのはぼくのほうだ。そう言おうとしたけれど、言葉が出てこなかった。',
+  '「おれ、バトンを出すのが早すぎたんだ。おまえがまだ手を出してないのに、おしつけた。」',
+  '健太はそう言って、少し笑った。その笑い顔を見たとき、胸の中でかたまっていたものが、すうっととけていくような気がした。',
+  '「来年は、バトンパスの練習、いっしょにやろうぜ。」',
+  'ぼくは大きくうなずいた。教室のドアは、さっきよりずっと軽く感じられた。'],
+  q:[
+  {t:'kimochi',q:'①段落で「ぼく」が「顔を上げることができなかった」のは、どんな気持ちだったからですか。',o:['自分の失敗でチームが負けたと思い、はずかしく申しわけない気持ち','三位になれて、ほっとした気持ち','バトンをわたした健太に、腹を立てている気持ち','走りつかれて、ねむたい気持ち'],x:'バトンを落として二人にぬかれた直後。「自分のせいだ」という気持ちが、顔を上げられないようすに表れています。'},
+  {t:'shiji',q:'②段落「そればかり考えていた」の「それ」は、何を指していますか。',o:['みんなに何を言われるか','教室に入ること','バトンを落としたこと','健太のこと'],x:'指示語は、すぐ前を見るのが基本。「みんなに何を言われるか、そればかり」と、直前に答えがあります。'},
+  {t:'imi',q:'⑥段落「胸の中でかたまっていたもの」は、何をたとえていますか。',o:['失敗を気にする、重くて苦しい気持ち','朝ごはんで食べたもの','健太へのいかり','リレーへのやる気'],x:'健太の言葉で「とけていく」ものなので、ずっと心にのしかかっていた不安やつらさのたとえです。'},
+  {t:'riyu',q:'⑧段落「教室のドアは、さっきよりずっと軽く感じられた」のはなぜですか。「〜から。」で書きましょう。',kj:{m:'健太が自分にもまちがいがあったと言ってくれて、せめられると思っていた不安がなくなったから。',p:['健太の言葉（あやまってくれた・いっしょに練習しようと言った）にふれている','こわさや不安がなくなった（気持ちが楽になった）ことが書けている','文の終わりが「〜から。」になっている']},x:'ドアが本当に軽くなったのではなく、「ぼく」の気持ちが軽くなったことを表しています。'},
+  {t:'yoshi',q:'この文章で、「ぼく」の気持ちはどう変わりましたか。',o:['不安でこわい気持ち → 安心して前向きな気持ち','楽しい気持ち → 悲しい気持ち','腹が立つ気持ち → さびしい気持ち','前向きな気持ち → 不安な気持ち'],x:'はじめは「教室に入るのがこわかった」。最後は「大きくうなずいた」「ドアが軽い」。気持ちの変化は、はじめと終わりをくらべてつかみます。'}]},
+ {id:'k2',tag:'診断②',kind:'説明文',title:'一時間は、なぜ六十分なのか',p:[
+  '一時間は六十分、一分は六十秒です。長さや重さは十や百や千で単位が変わるのに、時間だけは六十で変わります。なぜでしょうか。',
+  'その始まりは、四千年以上前の古代メソポタミアにさかのぼると言われています。この地域の人々は、六十を一つのまとまりとして数える方法を使っていました。これを六十進法といいます。',
+  '六十が選ばれた理由の一つは、わり切れる数が多いことです。十は、一、二、五、十の四つの数でしかわり切れません。（　Ａ　）、六十は、一、二、三、四、五、六、十、十二、十五、二十、三十、六十の十二もの数でわり切れます。',
+  'わり切れる数が多いと、分けるときにとても便利です。（　Ｂ　）、一時間を半分にすると三十分、三つに分けると二十分、四つに分けると十五分になり、どれもきれいな数になります。もし一時間が百分だったら、三つに分けると三十三・三…分となり、半端な数になってしまいます。',
+  'このように、六十という数には、生活の中で時間を分けやすいというよさがあります。昔の人の知恵が、今の私たちの時計の中に生きているのです。'],
+  q:[
+  {t:'setsu',q:'（　Ａ　）に入る言葉をえらびましょう。',o:['しかし','だから','たとえば','つまり'],x:'「十は四つでしかわり切れない」と「六十は十二もの数でわり切れる」は、反対の内容。反対のことをつなぐのは「しかし」です。'},
+  {t:'setsu',q:'（　Ｂ　）に入る言葉をえらびましょう。',o:['たとえば','しかし','なぜなら','ところで'],x:'前の「分けるときに便利」の具体例が後ろに続くので「たとえば」です。'},
+  {t:'shiji',q:'②段落「これを六十進法といいます」の「これ」は、何を指していますか。',o:['六十を一つのまとまりとして数える方法','古代メソポタミア','四千年以上前のこと','一時間が六十分であること'],x:'直前の文「六十を一つのまとまりとして数える方法を使っていました」を指しています。'},
+  {t:'riyu',q:'筆者は、時間の単位に六十が選ばれた理由を、どのように説明していますか。「〜から。」で書きましょう。',kj:{m:'六十はわり切れる数が多く、時間を分けるときにきれいな数になって便利だから。',p:['わり切れる数が多いことが書けている','分けるときに便利（きれいな数になる）ことが書けている','文の終わりが「〜から。」になっている']},x:'③段落「理由の一つは、わり切れる数が多いこと」と④段落「分けるときにとても便利」をつなげてまとめます。'},
+  {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['六十には時間を分けやすいよさがあり、昔の人の知恵が今の時計に生きている','古代メソポタミアは、とても古い国である','一時間は百分にしたほうがよい','十は、わり切れる数が少ない'],x:'説明文の言いたいことは、最後の段落の「このように」のあとにまとめられていることが多いです。'}]},
+ {id:'k3',tag:'練習',kind:'説明文',title:'月の形が変わるわけ',p:[
+  '月は、日によって形が変わって見えます。細い三日月の日もあれば、まんまるの満月の日もあります。でも、月そのものの形が変わっているわけではありません。',
+  '月は、自分で光っているのではありません。太陽の光を受けて、はね返しているのです。そのため、月の、太陽のほうを向いた半分はいつも明るく、反対側の半分は暗くなっています。',
+  '月は、およそ一か月かけて地球のまわりを一周します。（　Ａ　）、月と太陽と地球の位置の関係が、少しずつ変わっていきます。地球から見ると、月の明るい部分が見える割合が、日ごとに変わるのです。',
+  '月が太陽と同じ方向にあるときは、明るい半分が地球の反対側を向くので、月はほとんど見えません。これを新月といいます。反対に、月が太陽と反対の方向にあるときは、明るい半分がまるごと地球を向くので、満月になります。',
+  'つまり、月の形が変わって見えるのは、月の形そのものが変わるからではなく、明るい部分の「見え方」が変わるからなのです。今夜、月を見上げたら、太陽がどちらにあるのか考えてみてください。'],
+  q:[
+  {t:'setsu',q:'（　Ａ　）に入る言葉をえらびましょう。',o:['すると','しかし','たとえば','なぜなら'],x:'「一周する」ことの結果として「位置の関係が変わる」ので、前のことから自然に後ろが起こる「すると」です。'},
+  {t:'riyu',q:'月の、太陽のほうを向いた半分がいつも明るいのはなぜですか。',o:['太陽の光をはね返しているから','月が自分で光っているから','地球の光が当たっているから','月の表面が白いから'],x:'②段落「太陽の光を受けて、はね返しているのです。そのため〜」。「そのため」の前に理由があります。'},
+  {t:'shiji',q:'④段落「これを新月といいます」の「これ」は、何を指していますか。',o:['月がほとんど見えない状態','月が太陽と反対の方向にあること','月の明るい半分','地球の反対側'],x:'直前の「月はほとんど見えません」を指しています。'},
+  {t:'riyu',q:'満月になるのは、どんなときですか。本文の言葉を使って「〜とき。」で書きましょう。',kj:{m:'月が太陽と反対の方向にあって、明るい半分がまるごと地球を向いているとき。',p:['月が太陽と反対の方向にあることが書けている','明るい半分が地球を向いていることが書けている','文の終わりが「〜とき。」になっている']},x:'④段落の後半に、そのまま答えがあります。本文の言葉を使って書くのが、記述のコツです。'},
+  {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['月の形が変わって見えるのは、明るい部分の見え方が変わるから','月は自分で光っている','新月の日は、月がなくなっている','月はおよそ一か月で地球のまわりを一周する'],x:'最後の段落の「つまり」のあとが、まとめ（言いたいこと）です。'}]},
+ {id:'k4',tag:'練習',kind:'物語',title:'あずかった子犬',p:[
+  '夏休みの一週間、となりの家の子犬「むぎ」をあずかることになった。おばさんが旅行に行くあいだ、世話をたのまれたのだ。',
+  '「散歩は朝と夕方の二回ね。」',
+  'そう言われたとき、ぼくは正直、かんたんだと思っていた。',
+  'ところが、むぎは言うことを聞かなかった。リードを引っぱって道路に飛び出そうとするし、えさの時間になると、ぼくのくつをくわえて走り回る。三日目の夕方、ぼくはとうとう大きな声を出した。',
+  '「もう、いいかげんにしろよ！」',
+  'むぎは耳を後ろにたおして、部屋のすみで小さくなった。ぼくはすぐに後悔した。むぎはわざと困らせていたわけじゃない。まだ子どもで、知らない家にいて、きっと不安だったのだ。',
+  '次の日から、ぼくは散歩の前にむぎの頭をなでて、「行くよ」と声をかけるようにした。すると、むぎは少しずつ、ぼくの横を歩くようになった。',
+  '一週間後、おばさんがむかえに来た。むぎはおばさんに飛びついたあと、もう一度ぼくのところにもどってきて、手をぺろりとなめた。ぼくは、なんだか鼻のおくがつんとした。'],
+  q:[
+  {t:'shiji',q:'③段落「そう言われたとき」の「そう」は、何を指していますか。',o:['散歩は朝と夕方の二回すること','子犬をあずかること','夏休みが一週間あること','いいかげんにしろと言われたこと'],x:'すぐ前の、おばさんの言葉「散歩は朝と夕方の二回ね。」を指しています。'},
+  {t:'kimochi',q:'⑥段落「ぼくはすぐに後悔した」のはなぜですか。',o:['むぎをこわがらせてしまい、むぎは不安だっただけだと気づいたから','声が小さすぎたから','おばさんにおこられると思ったから','散歩に行けなくなったから'],x:'後悔の直後に「わざと困らせていたわけじゃない」「きっと不安だったのだ」と、気づいたことが書かれています。'},
+  {t:'imi',q:'⑧段落「鼻のおくがつんとした」は、どんなようすを表していますか。',o:['なみだが出そうなくらい、心が動いた','かぜをひいた','いやなにおいがした','いらいらした'],x:'むぎとの別れの場面。悲しさやうれしさで胸がいっぱいになり、泣きそうになるようすを表す言い方です。'},
+  {t:'riyu',q:'むぎが「ぼく」の横を歩くようになったのはなぜですか。「〜から。」で書きましょう。',kj:{m:'ぼくが散歩の前に頭をなでて声をかけるなど、やさしく接するようになり、むぎが安心したから。',p:['頭をなでる・声をかけるなど、ぼくの行動が変わったことが書けている','むぎが安心した（不安がなくなった）ことが書けている','文の終わりが「〜から。」になっている']},x:'⑦段落の「すると」の前に、きっかけ（ぼくの行動）があります。'},
+  {t:'yoshi',q:'この話で、「ぼく」が気づいたことは何ですか。',o:['相手の気持ちを考えて接すると、心が通じ合う','子犬の世話はたいへんなので、かうべきではない','大きな声を出せば、言うことを聞く','散歩は一日一回でいい'],x:'どなったときと、やさしく声をかけたときで、むぎのようすがどう変わったかに注目しましょう。'}]},
+ {id:'k5',tag:'練習',kind:'説明文',title:'バトンパスの工夫',p:[
+  'リレーでは、走るのが速い人を集めれば勝てる、と思うかもしれません。でも、実際はそれだけでは勝てません。大切なのは、バトンパスです。',
+  'バトンは、決められた区間の中でわたさなければなりません。受け取る人が止まったまま待っていると、そこでスピードが落ちてしまいます。（　Ａ　）、受け取る人は、前の走者が近づいてきたら先に走り出し、スピードに乗ったところでバトンを受け取ります。',
+  'ただし、走り出すのが早すぎると、前の走者が追いつけず、バトンがわたせません。おそすぎると、二人がぶつかりそうになります。そこで、多くのチームは、地面に目印をつけ、前の走者がそこを通ったら走り出す、という約束を決めて練習します。',
+  'また、声をかけ合うことも大切です。「ハイ！」という合図で手を出せば、受け取る人はふり返らずに、前を向いたまま走ることができます。',
+  'このように、バトンパスは、一人ひとりの速さだけでなく、二人の息を合わせる力が試される場面なのです。'],
+  q:[
+  {t:'shiji',q:'①段落「それだけでは勝てません」の「それ」は、何を指していますか。',o:['走るのが速い人を集めること','バトンパス','リレー','勝つこと'],x:'直前の文「走るのが速い人を集めれば勝てる」を指しています。'},
+  {t:'setsu',q:'（　Ａ　）に入る言葉をえらびましょう。',o:['そこで','しかし','たとえば','それでも'],x:'「止まって待つとスピードが落ちる」という問題に対して、その解決として「先に走り出す」が続くので「そこで」です。'},
+  {t:'riyu',q:'受け取る人が、先に走り出すのはなぜですか。',o:['止まったまま受け取ると、スピードが落ちてしまうから','前の走者がおそいから','ルールで決まっているから','ぶつからないようにするため'],x:'②段落「止まったまま待っていると、そこでスピードが落ちてしまいます」が理由です。'},
+  {t:'riyu',q:'多くのチームが地面に目印をつけて練習するのは、何のためですか。「〜ため。」で書きましょう。',kj:{m:'走り出すのが早すぎたりおそすぎたりしないように、いつ走り出すかを決めておくため。',p:['走り出すタイミング（早すぎ・おそすぎ）にふれている','目印を通ったら走り出すという約束を決めることが書けている','文の終わりが「〜ため。」になっている']},x:'③段落の「そこで」の前に、目印が必要になった問題（早すぎ・おそすぎ）が書かれています。'},
+  {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['バトンパスでは、二人の息を合わせる力が大切だ','速い人を集めれば、リレーは勝てる','声を出すと、まわりの人にめいわくだ','目印をつけなくても、バトンはわたせる'],x:'最後の段落「このように」のあとが、筆者のまとめです。'}]}
+];
+function KK(){S.kk=S.kk||{done:{}};return S.kk}
+const kTodayDone=()=>!!((S.log||{})[today()]||{}).kDone;
+function kPick(){const d=KK().done;const fresh=PASS.find(x=>!d[x.id]);if(fresh)return fresh;
+  // 全部読んだら、点数が低かった文章からやり直し
+  return PASS.slice().sort((a,b)=>(d[a.id].sc/d[a.id].n)-(d[b.id].sc/d[b.id].n))[0]}
+function kShell(){$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='国語（長文）';lastAct=Date.now();tick();$('view').onclick=null}
+const kText=P=>P.p.map((t,i)=>`<p class="kp"><span class="kn">${'①②③④⑤⑥⑦⑧⑨⑩'[i]}</span>${esc(t)}</p>`).join('');
+const kLen=P=>P.p.join('').length;
+function kStart(){
+  MODE='koku';
+  if(!S.kses||S.kses.date!==today()){const P=kPick();S.kses={date:today(),id:P.id,stage:'read',qi:0,res:[],t0:Date.now(),redo:!!KK().done[P.id]}}
+  save();kShow();
+}
+function kShow(){
+  const ss=S.kses,P=PASS.find(x=>x.id===ss.id);kShell();
+  if(ss.stage==='read'){
+    $('view').innerHTML=hero('doya',ss.redo?'前にまちがえた文章に、もう一回ちょうせんなのだ！':P.tag.startsWith('診断')?'国語の力をしらべる「診断」の文章なのだ。あせらず、ていねいに読むのだ':'今日の文章なのだ。だいじなところに線を引くつもりで読むのだ')+
+     `<div class="card"><div class="qtag"><span>${esc(P.tag)}・${esc(P.kind)}</span><span>${kLen(P)}字</span></div><h2 style="margin:6px 0 10px">${esc(P.title)}</h2><div class="ktext">${kText(P)}</div></div>
+     <p class="sub">読みおわったら、ボタンをおしてね。問題をとくときも、本文はいつでも見られるよ。</p><button class="big" id="kgo">読みおわった！問題へ →</button>`;
+    ss.t0=ss.t0||Date.now();$('kgo').onclick=()=>{ss.readSec=Math.round((Date.now()-ss.t0)/1000);ss.stage='q';save();kShow()};window.scrollTo(0,0);return}
+  if(ss.stage==='end')return kEnd();
+  const q=P.q[ss.qi];ss.lock=false;
+  const opts=q.o?shuffle(q.o.map((t,j)=>[t,j])):null;
+  $('view').innerHTML=`<details class="kbox"><summary>📖 本文を見る（${esc(P.title)}）</summary><div class="ktext">${kText(P)}</div></details>
+   <div class="card"><div class="qtag"><span>問${ss.qi+1} / ${P.q.length}</span><span>${esc(KTYPE[q.t])}${q.kj?'・記述':''}</span></div><div class="qtxt" style="font-size:19px">${esc(q.q)}</div></div>
+   ${opts?`<div class="fopts" id="kopts">${opts.map(([t,j])=>`<button data-j="${j}" style="text-align:left;font-size:17px">${esc(t)}</button>`).join('')}</div>`
+   :`<div class="fstep"><p>✏️ ノートに答えを書こう。書けたらボタンをおしてね。</p></div><button class="big" id="kw">書けた！答え合わせ →</button>`}
+   <div id="kfb"></div>`;
+  if(opts)$('kopts').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||ss.lock)return;ss.lock=true;const ok=b.dataset.j==='0';
+    [...$('kopts').children].forEach(x=>{if(x.dataset.j==='0')x.classList.add('okb');else if(x===b)x.classList.add('x');x.disabled=true});
+    kRec(ok?1:0,q);$('kfb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?pk(['せいかい！','ナイス！','よく読めてる！']):'ざんねん…'}</b><br>💡 ${esc(q.x)}</div><button class="big" id="knx">つぎへ →</button>`;$('knx').onclick=kNext;$('knx').scrollIntoView({block:'nearest'})};
+  else $('kw').onclick=()=>{
+    $('kw').remove();
+    $('kfb').innerHTML=`<div class="card"><b>模範解答</b><p style="margin:6px 0 0">${esc(q.kj.m)}</p></div>
+     <div class="fstep"><p>自分の答えに、入っているものにチェックしよう（正直に！）</p>${q.kj.p.map((t,i)=>`<label class="kchk"><input type="checkbox" data-i="${i}"> ${esc(t)}</label>`).join('')}</div>
+     <button class="big" id="ksc">採点する</button>`;
+    $('ksc').onclick=()=>{if(ss.lock)return;ss.lock=true;const n=[...document.querySelectorAll('.kchk input')].filter(x=>x.checked).length,tot=q.kj.p.length,v=n===tot?1:n>=tot-1?0.5:0;
+      kRec(v,q);$('ksc').remove();
+      $('kfb').insertAdjacentHTML('beforeend',`<div class="fb ${v===1?'ok':'ng'}"><b>${v===1?'⭕ よく書けた！':v>0?'△ おしい！':'もう一歩！'}</b>（${n}/${tot}）<br>💡 ${esc(q.x)}</div><button class="big" id="knx">つぎへ →</button>`);
+      $('knx').onclick=kNext;$('knx').scrollIntoView({block:'nearest'})}};
+  window.scrollTo(0,0);
+}
+function kRec(v,q){const ss=S.kses;ss.res.push({t:q.t,v,kj:!!q.kj});save()}
+function kNext(){const ss=S.kses,P=PASS.find(x=>x.id===ss.id);ss.lock=false;ss.qi++;if(ss.qi>=P.q.length)ss.stage='end';save();kShow()}
+function kEnd(){
+  const ss=S.kses,P=PASS.find(x=>x.id===ss.id),sc=ss.res.reduce((a,r)=>a+r.v,0),n=ss.res.length,L=dlog();
+  if(!ss.saved){ss.saved=1;const d=KK().done;if(!d[P.id])d[P.id]={date:today(),sc,n,res:ss.res,readSec:ss.readSec};else{d[P.id].redo=(d[P.id].redo||0)+1;d[P.id].lastSc=sc}
+    const was=allDone(L);L.kDone=true;(L.kk=L.kk||[]).push({id:P.id,sc,n,readSec:ss.readSec,res:ss.res,redo:ss.redo});save();
+    if(NEWM()&&!was&&allDone(L))setTimeout(()=>party('🏆 今日の特訓、ぜんぶたっせい！'),3300);party('📖 国語、今日の1題クリア！')}
+  MODE=null;$('timer').classList.add('hide');
+  const cpm=ss.readSec?Math.round(kLen(P)/ss.readSec*60):0;
+  $('view').innerHTML=hero(sc/n>=.8?'shock':'doya',sc/n>=.8?'よく読めてるのだ…ワシより国語ができるのだ':'文章は、だいじなところに線を引きながら読むといいのだ')+
+   `<h1>${esc(P.title)}</h1><div class="card"><table><tr><th>点数</th><td class="n"><b>${f(sc)}</b> / ${n}</td></tr><tr><th>読む速さ</th><td class="n">1分で約${cpm}字</td></tr>
+   ${ss.res.map((r,i)=>`<tr><td>問${i+1} ${esc(KTYPE[r.t])}${r.kj?'（記述）':''}</td><td class="n">${r.v===1?'⭕':r.v>0?'△':'❌'}</td></tr>`).join('')}</table></div>
+   <p class="sub">新しい文章は、ガバ博士が毎週ふやしていくよ。</p><button class="big" id="khm">ホームへ</button>`;
+  $('khm').onclick=home;window.scrollTo(0,0);
+}
+function kStats(){const by={};Object.values(KK().done).forEach(d=>(d.res||[]).forEach(r=>{const b=by[r.t]=by[r.t]||[0,0];b[0]+=r.v;b[1]++}));return by}
+function kSpeed(){const arr=Object.entries(KK().done).filter(([id,d])=>d.readSec).map(([id,d])=>kLen(PASS.find(x=>x.id===id))/d.readSec*60);return arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length):0}
+
+/* ========== 今日のメニュー（12/8から） ========== */
+function menu(L,sk,mathBtn){
+  const m=Math.floor((L.secM||0)/60),e=Math.floor((L.secE||0)/60),kd=!!L.kDone,all=allDone(L);
+  const row=(ic,nm,val,pct,done,id,lab)=>`<div class="mrow"><span class="mic">${ic}</span><span class="mnm"><b>${nm}</b><span class="sub">${val}</span><span class="gbar"><i style="width:${pct}%"></i></span></span><span>${done?'✅':''}</span></div>${id?`<button class="big mbtn" id="${id}">${lab}</button>`:''}`;
+  const mb=mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'';
+  return `<div class="goal"><div class="gl"><span>今日のメニュー ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span>${all?'🏆 ぜんぶたっせい':''}</span></div>
+   ${row('🔢','算数',`${m} / 20分`,Math.min(100,(L.secM||0)/GM*100),m>=20,null)}${mb}
+   ${row('📖','国語',kd?'今日の1題 クリア':'今日の文章を1つ読もう',kd?100:0,kd,kd?null:'kgo0',S.kses&&S.kses.date===today()?'📖 国語のつづき ▶':'📖 国語をはじめる ▶')}
+   ${row('🔤','英単語',`${e} / 10分（覚えた単語 ${learnedN()}語）`,Math.min(100,(L.secE||0)/GE*100),e>=10,'ego0',(L.secE||0)>=GE?'🔤 英単語をつづける ▶':'🔤 英単語をはじめる ▶')}
+   ${all?'<button class="big mbtn" id="rpt">📤 今日の報告をおうちの人に送る</button>':''}</div>`;
+}
+
 /* ========== ホーム ========== */
 function home(){
-  $('view').onclick=null;
+  MODE=null;$('view').onclick=null;
   S.sess&&S.sess.phase==='done'&&(S.sess=null);
   if(S.sess&&S.sess.day===0&&curFloor()[1]==='today')S.sess=null;
   const [n,s]=curFloor(),sess=S.sess;
@@ -465,14 +743,16 @@ function home(){
   else if(s==='sync'){say='時計をたしかめているのだ…インターネットにつないでね';btn=''}
   else if(s==='today'){say=n===1?'ワシのダンジョンへようこそ！毎日1フロア、30分でこうりゃくするのだ。紙とえんぴつを用意するのだ！':`今日はB${n}F「${DAYS[n-1].t}」なのだ。かかってこい！`;btn=`<button class="big" id="go">今日の特訓をはじめる ▶ B${n}F</button>`}
   else{say='今日の分はおわりなのだ！また明日来るのだ。ワシはそれまで計算の練習を…いや、しないのだ';btn=''}
-  const L=(S.log||{})[today()]||{sec:0},mins=Math.floor(L.sec/60);
+  const L=(S.log||{})[today()]||{sec:0},mins=Math.floor(mSec(L)/60),G=MGOAL()/60;
   const tg=target(),ms=monsters(),exLab=tg?`⚔️ 苦手たいじ（${SKN[tg][1]}）`:'おかわり練習';
   if(due){}
   else if(sess&&sess.day===0){say='苦手たいじ・おかわりのとちゅうなのだ！';btn=`<button class="big" id="go">つづきから ▶</button>`}
-  else if(!sess&&s!=='today'&&L.sec<1800&&Object.values(S.days).some(x=>x.done)){say=tg?`今日はまだ${mins}分なのだ。のこりの時間で、苦手モンスター「${SKN[tg][1]}」をたおすのだ！`:`フロアはクリアしたけど、今日はまだ${mins}分なのだ。あと${30-mins}分、おかわり練習で30分にするのだ！`;btn=`<button class="big" id="go">${exLab}（あと${30-mins}分）▶</button>`}
-  else if(!sess&&s!=='today'&&L.sec>=1800){say='今日の30分、たっせいなのだ！えらいのだ…ワシも見習うのだ';btn=`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button>`}
+  else if(!sess&&s!=='today'&&mSec(L)<MGOAL()&&Object.values(S.days).some(x=>x.done)){say=tg?`算数はまだ${mins}分なのだ。のこりの時間で、苦手モンスター「${SKN[tg][1]}」をたおすのだ！`:`フロアはクリアしたけど、算数はまだ${mins}分なのだ。あと${G-mins}分、おかわり練習をするのだ！`;btn=`<button class="big" id="go">${exLab}（あと${G-mins}分）▶</button>`}
+  else if(!sess&&s!=='today'){say=NEWM()?'算数はたっせいなのだ！国語と英単語もやるのだ':'今日の30分、たっせいなのだ！えらいのだ…ワシも見習うのだ';btn=''}
+  if(!NEWM()&&!sess&&s!=='today'&&L.sec>=1800)btn=`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button>`;
   const sk=streak();
-  const goal=`<div class="goal"><div class="gl"><span>今日の特訓 ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span><b>${mins}</b> / 30分 ${L.sec>=1800?'✅':''}</span></div><div class="gbar"><i style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`;
+  const goal=NEWM()?menu(L,sk,btn):`<div class="goal"><div class="gl"><span>今日の特訓 ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span><b>${mins}</b> / 30分 ${L.sec>=1800?'✅':''}</span></div><div class="gbar"><i style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`;
+  if(NEWM())btn='';
   $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+gang()+goal+btn+
    `<div class="floors">${DAYS.map((d,i)=>{const k=i+1,st=state(k),r=S.days[k];
      const lab=st==='done'?'⭐'.repeat(r.stars||1):st==='today'?'<span class="chip c1">今日はここ</span>':st==='wait'?'<span class="chip c2">明日ひらく</span>':st==='sync'?'<span class="chip c2">確認中</span>':'🔒';
@@ -483,6 +763,7 @@ function home(){
    <button class="wide" id="parent">おうちの人へ（結果を見る）</button>`;
   if($('go'))$('go').onclick=()=>sess?resume():s==='today'?startDay(n):startExtra();
   if($('tgo'))$('tgo').onclick=()=>S.test?testItem():testStart();
+  if($('kgo0'))$('kgo0').onclick=kStart;if($('ego0'))$('ego0').onclick=eStart;
   if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));
   $('view').querySelector('.floors').onclick=e=>{const b=e.target.closest('.fl');if(!b||b.disabled)return;const k=+b.dataset.k;if(due&&!(S.days[k]&&S.days[k].done)){toast('先に博士の挑戦状を受けよう！');return}if(S.sess&&S.sess.day===0){S.sess=null}if(S.sess&&S.sess.day!==k){toast(`B${S.sess.day}Fのとちゅうだよ。先にそっちを終わらせよう`);return}S.sess?resume():startDay(k)};
   $('parent').onclick=pinGate;
@@ -521,7 +802,7 @@ function startExtra(){
   S.sess={day:0,phase:'extra',i:0,pool:[...new Set(pool)],list:[{...x,...GEN[x.g]()}],log:[]};save();resume();
 }
 function resume(){
-  const s=S.sess;$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');lastAct=Date.now();
+  MODE='math';const s=S.sess;$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');lastAct=Date.now();
   $('ttl').textContent=s.day===0?'苦手たいじ・おかわり':`B${s.day}F ${DAYS[s.day-1].t}`;
   tick();
   if(s.phase==='point')return point();
@@ -530,7 +811,7 @@ function resume(){
   item();
 }
 const monCard=p=>{if(!p||!SKN[p.g])return '';const m=SKN[p.g],k=sk(p.g);if(p.rev)return `<div class="mon big top"><i>${m[0]}</i><span><b>抜き打ちチェック！ ${esc(m[1])}</b><small>前にたおした苦手。忘れてないかな？</small></span><span class="hp">❓</span></div>`;if(k.state!=='weak')return '';return `<div class="mon big top"><i>${m[0]}</i><span><b>${esc(m[1])}</b><small>${esc(m[2])}</small><small>💡 作戦：${esc(m[3])}</small></span><span class="hp">${hpBar(k)}</span></div>`};
-const stepsBar=()=>{if(S.sess.phase==='extra'){const L=dlog();return monCard(S.sess.list[S.sess.i])+`<div class="goal"><div class="gl"><span>今日の30分</span><span><span class="gnow">${Math.floor(L.sec/60)}</span> / 30分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`}const k=PH.indexOf(S.sess.phase);return `<div class="steps">${PHN.map((n,i)=>`<span class="${i<k?'dn':i===k?'on':''}">${n}</span>`).join('')}</div>`};
+const stepsBar=()=>{if(S.sess.phase==='extra'){const L=dlog();return monCard(S.sess.list[S.sess.i])+`<div class="goal"><div class="gl"><span>今日の算数</span><span><span class="gnow">${Math.floor(mSec(L)/60)}</span> / ${MGOAL()/60}分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,mSec(L)/MGOAL()*100)}%"></i></div></div>`}const k=PH.indexOf(S.sess.phase);return `<div class="steps">${PHN.map((n,i)=>`<span class="${i<k?'dn':i===k?'on':''}">${n}</span>`).join('')}</div>`};
 function nextPhase(){
   const s=S.sess;
   if(s.phase==='warm'){s.phase='point';s.i=0}
@@ -634,8 +915,8 @@ function done(st){
   const monMsg=mmsg?`<div class="fb ${/復活|現れた|回復|ダメージなし/.test(mmsg)?'ng':'ok'}"><b>${esc(mmsg)}</b></div>`:'';
   const twinMsg=twin?'<br><b>🔁 このあと、にた問題でリベンジだよ！</b>紙の式をよく見てからチャレンジしよう。':'';if(s.phase==='extra'){L.ex=(L.ex||0)+1;if(st!=='first')(L.exm=L.exm||[]).push({q:p.q,st})}
   if(s.phase==='extra'){
-    const reached=L.sec>=1800;
-    $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${twinMsg}</div>${monMsg}${reached?'<div class="fb ok"><b>🎉 今日の30分たっせい！</b> おわってもいいし、つづけてもいいよ。</div>':''}<div class="tools" style="margin-top:0"><button id="ex1">おわる</button><button class="big" id="nx" style="min-height:50px;font-size:17px">つぎの問題 →</button></div>`;
+    const reached=mSec(L)>=MGOAL();
+    $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${twinMsg}</div>${monMsg}${reached?'<div class="fb ok"><b>🎉 今日の算数、たっせい！</b> おわってもいいし、つづけてもいいよ。</div>':''}<div class="tools" style="margin-top:0"><button id="ex1">おわる</button><button class="big" id="nx" style="min-height:50px;font-size:17px">つぎの問題 →</button></div>`;
     $('pad').classList.add('hide');$('hintB').parentElement.classList.add('hide');
     $('nx').onclick=()=>{const x=twin?{g:p.g,twin:true,mon:p.mon}:nextExtra(s.pool,p.g);s.list.push({...x,...GEN[x.g]()});s.i++;save();item()};
     $('ex1').onclick=()=>{S.sess=null;save();home()};
@@ -704,14 +985,14 @@ function dayEnd(){
   else{d.again=(d.again||0)+1;d.stars=Math.max(d.stars||0,stars)}
   const last=s.day===DAYS.length;
   const L=dlog();if(!L.floors.includes(s.day))L.floors.push(s.day);
-  S.sess=null;save();
+  S.sess=null;save();MODE=null;
   $('timer').classList.add('hide');
   $('view').innerHTML=hero(stars===3?'shock':'doya',last?'ダンジョン制覇…！ワシのプライドはこなごなのだ。よくがんばったのだ！':stars===3?'カンペキすぎるのだ…ワシ、明日はもっと強くなって待ってるのだ':'今日もよくがんばったのだ。明日もこのフロアの先で待ってるのだ！')+
    `<h1>B${s.day}F クリア！</h1><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-   <div class="card"><table><tr><th>練習：1回で正解</th><td class="n">${first} / ${prac.length}</td></tr><tr><th>練習：正解（ヒント・やりなおし含む）</th><td class="n">${ok} / ${prac.length}</td></tr><tr><th>ボス（博士の答案）</th><td class="n">${s.boss==='pass'?'撃破！':'ざんねん'}</td></tr><tr><th>今日の時間</th><td class="n">${Math.floor(L.sec/60)}分 ${L.sec>=1800?'✅':''}</td></tr></table></div>
+   <div class="card"><table><tr><th>練習：1回で正解</th><td class="n">${first} / ${prac.length}</td></tr><tr><th>練習：正解（ヒント・やりなおし含む）</th><td class="n">${ok} / ${prac.length}</td></tr><tr><th>ボス（博士の答案）</th><td class="n">${s.boss==='pass'?'撃破！':'ざんねん'}</td></tr><tr><th>今日の算数</th><td class="n">${Math.floor(mSec(L)/60)}分 ${mSec(L)>=MGOAL()?'✅':''}</td></tr></table></div>
    ${last?'':`<p class="sub">つぎのフロア（B${s.day+1}F）は明日ひらくよ。</p>`}
-   ${L.sec<1800?`<div class="fb ng"><b>今日はまだ${Math.floor(L.sec/60)}分！</b> ${target()?'苦手モンスターをたおして30分にしよう。':'おかわり練習で30分にしよう。'}</div><button class="big" id="ext">${target()?'⚔️ 苦手たいじ':'おかわり練習'}（あと${30-Math.floor(L.sec/60)}分）▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
-   :`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`}`;
+   ${mSec(L)<MGOAL()?`<div class="fb ng"><b>算数はまだ${Math.floor(mSec(L)/60)}分！</b> ${target()?'苦手モンスターをたおして':'おかわり練習で'}${MGOAL()/60}分にしよう。</div><button class="big" id="ext">${target()?'⚔️ 苦手たいじ':'おかわり練習'}（あと${MGOAL()/60-Math.floor(mSec(L)/60)}分）▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
+   :NEWM()?`<div class="fb ok"><b>算数はたっせい！</b> ホームから国語と英単語もやろう。</div><button class="big" id="hm">ホームへ</button>`:`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`}`;
   $('hm').onclick=home;if($('ext'))$('ext').onclick=startExtra;if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));window.scrollTo(0,0);
 }
 
@@ -732,9 +1013,16 @@ function analyze(items){
   return {rows,notes};
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
+function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+    return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
+function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字`}).join('\n');
+  const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
+  return `\n■ 国語\n${kk||'・まだ'}\n■ 英単語\n・${Math.floor((L.secE||0)/60)}分 といた問題${en.n}問（1回で正解${en.ok}）・新しく習った${L.enNew||0}語・覚えた単語の合計${learnedN()}語${miss.length?`\n・まちがえた単語：${miss.join(', ')}`:''}`}
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
+  if(NEWM(k))return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n${allDone(L,k)?'🏆 ぜんぶたっせい':'たっせいまで、もう少し'}\n算数：${Math.floor((L.secM||0)/60)}/20分${(L.secM||0)>=GM?' ✅':''}　国語：${L.kDone?'1題クリア ✅':'まだ'}　英単語：${Math.floor((L.secE||0)/60)}/10分${(L.secE||0)>=GE?' ✅':''}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\n連続たっせい：${streak()}日`+mathText(L)+subjText(L);
   return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n時間：${m}分 ${L.sec>=1800?'✅ 30分たっせい':'（30分まであと'+(30-m)+'分）'}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問\n連続たっせい：${streak()}日${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n■ 技ごと（1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n■ 見えてきたこと\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`;
 }
@@ -752,6 +1040,7 @@ function summaryText(){
   return L.join('\n');
 }
 function pinGate(){
+  MODE=null;
   $('view').onclick=null;$('homeBtn').classList.remove('hide');$('timer').classList.add('hide');$('ttl').textContent='おうちの人へ';
   const setup=!S.pin;
   $('view').innerHTML=`<h1>${setup?'暗証番号を決めてください':'暗証番号'}</h1><p class="sub">${setup?'おうちの人だけが知っている4けたの数字。記録の消去やフロアの解放はこの番号がないとできません。忘れないようにメモしてください。':'おうちの人用の画面です。'}</p>
@@ -775,6 +1064,11 @@ function report(){
    <h2>毎日の30分チェック（直近2週間）</h2><div class="card"><div class="cal">${['日','月','火','水','木','金','土'].map(w=>`<div style="background:none">${w}</div>`).join('')}${(()=>{const rows=calRows();const pad=rows[0][2];const st=Object.keys(S.log||{}).sort()[0]||today();return '<div style="background:none"></div>'.repeat(pad)+rows.map(([k,v])=>{const m=v?Math.floor(v.sec/60):0,pre=k<st||k>today(),c=pre?'fut':m>=30?'ok':m>0?'mid':'no';return `<div class="${c}">${+k.slice(8)}<b>${pre?'&nbsp;':m>=30?'✅':m>0?m+'分':'✖'}</b></div>`}).join('')})()}</div>
    <table style="margin-top:10px"><tr><th>日付</th><th>時間帯</th><td class="n">時間</td><td class="n">問題</td></tr>${calRows().filter(([k,v])=>v&&v.sec).reverse().map(([k,v])=>`<tr><td>${+k.slice(5,7)}/${+k.slice(8)}</td><td>${esc(v.first||'')}〜${esc(v.last||'')}</td><td class="n">${Math.floor(v.sec/60)}分${v.sec>=1800?' ✅':''}</td><td class="n">${v.n}問</td></tr>`).join('')||'<tr><td colspan="4">まだ記録がありません</td></tr>'}</table>
    <p class="sub" style="margin:6px 0 0">✅＝30分以上、数字＝やった分数、✖＝やらなかった日。時間は「問題の画面を開いて操作している時間」です。5分以上なにも操作しないと止まります（開きっぱなし対策）。</p></div>
+   <h2>国語（長文）</h2><div class="card">${(()=>{const by=kStats(),ks=Object.keys(by);if(!ks.length)return '<p class="sub" style="margin:0">まだ読んでいません。</p>';
+     return `<table><tr><th>設問の種類</th><td class="n">正解率</td></tr>${Object.keys(KTYPE).filter(t=>by[t]).map(t=>{const r=by[t][0]/by[t][1];return `<tr><td>${esc(KTYPE[t])}</td><td class="n"><span class="chip ${r>=.8?'c1':r>=.5?'c2':'c0'}">${Math.round(r*100)}%</span> ${f(by[t][0])}/${by[t][1]}</td></tr>`}).join('')}</table>
+     <p class="sub" style="margin:8px 0 0">読んだ文章：${Object.keys(KK().done).length} / ${PASS.length}題　読む速さ：1分で約${kSpeed()}字（毎週くらべて、速くなっているかを見ます）</p>`})()}</div>
+   <h2>英単語</h2><div class="card"><table><tr><th>覚えた単語（5回以上クリア）</th><td class="n"><b>${learnedN()}</b> / ${WORDS.length}語</td></tr><tr><th>学習中の単語</th><td class="n">${Object.values(E().w).filter(x=>x.b<5).length}語</td></tr></table>
+     ${(()=>{const bad=Object.entries(E().w).filter(([en,x])=>x.ng>=2).sort((a,b)=>b[1].ng-a[1].ng).slice(0,10);return bad.length?`<p class="sub" style="margin:8px 0 0">よくまちがえる単語：${bad.map(([en,x])=>`${esc(en)}（${esc(WMAP[en].ja)}）`).join('、')}</p>`:''})()}</div>
    <h2>今日の分析</h2><div class="card">${(()=>{const a=analyze(((S.log||{})[today()]||{}).it);if(!a.rows.length)return '<p class="sub" style="margin:0">今日はまだ問題をといていません。</p>';
      return `<table><tr><th>技</th><td class="n">1回正解</td><td class="n">平均</td></tr>${a.rows.map(r=>`<tr><td>${esc(SKN[r.g][2])}${r.top?`<br><span class="sub">まちがい方「${esc(misLabel(r.top[0]))}」×${r.top[1]}</span>`:''}</td><td class="n"><span class="chip ${r.rate>=80?'c1':r.rate>=50?'c2':'c0'}">${r.rate}%</span> ${r.b.f}/${r.b.n}</td><td class="n">${Math.round(r.b.sec/r.b.n)}秒</td></tr>`).join('')}</table>${a.notes.length?`<ul style="margin:8px 0 0;padding-left:1.2em;font-size:14px">${a.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}`})()}</div>
    <h2>週1テスト（博士の挑戦状）</h2><div class="card">${(S.tests||[]).length?`<table><tr><th>日付</th><td class="n">点数</td><td class="n">正解率</td></tr>${S.tests.map((t,i)=>`<tr><td>${+t.date.slice(5,7)}/${+t.date.slice(8)}</td><td class="n">${t.sc}/${t.n}</td><td class="n"><button class="chip ${t.sc/t.n>=.8?'c1':t.sc/t.n>=.5?'c2':'c0'}" data-tr="${i}" style="min-height:32px;border:0">${Math.round(t.sc/t.n*100)}% ▶</button></td></tr>`).join('')}</table>`:'<p class="sub" style="margin:0">まだテストはありません。7日ごとに自動で出てきます（習った技が3つ以上になってから）。</p>'}</div>
