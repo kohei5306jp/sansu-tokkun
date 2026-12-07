@@ -163,6 +163,8 @@ const today=()=>{const d=new Date(now());return `${d.getFullYear()}-${String(d.g
 const LV=g=>(S&&S.lv&&S.lv[g])||1;
 const P=(q,v,unit,h1,h2,ex,t,F,E)=>({q,ans:{t:t||'num',v},unit,h1,h2,ex,F,E});
 const BASE=[[2,3],[3,4],[3,5],[4,5],[5,6],[2,5],[1,3],[5,7],[3,2],[4,3]];
+const BASE_L2=[[7,9],[5,8],[4,9],[7,12],[9,10],[5,12],[8,3],[11,4]];
+const BASE2_L2=[[5,7],[4,9],[7,3],[8,5],[3,7],[9,4]];
 const BASE2=[[3,2],[2,3],[4,3],[3,5],[5,3],[2,1],[4,1],[3,4],[5,2]];
 
 /* ========== 問題メーカー（毎回ちがう数字が出る） ========== */
@@ -183,12 +185,15 @@ const GEN={
  dec1:()=>{const a=pk([3,6,12,15,18,24,30,45]),d=pk([0.5,0.25,0.75]);return P(`${a} ÷ ${d} ＝ ？`,a/d,'','1より小さい数でわると、答えは大きくなるよ。',d===0.5?`0.5は1の半分。${a}の中に0.5が何こ入る？（${a}×2）`:d===0.25?`0.25は1の4分の1。${a}の中に0.25が何こ入る？（${a}×4）`:`両方を100倍して ${a*100} ÷ 75 にしてみよう。`,`${a} ÷ ${d} ＝ ${f(a/d)}`,0,null,{q:`答えは「${a}」より…`,o:['大きくなる ⬆','小さくなる ⬇'],a:0,w:`${d}は1より小さい。1より小さい数でわると、答えはもとの数より大きくなるのだ（${a} ÷ 1 ＝ ${a} より大きい）`})},
  spd6:()=>{if(Math.random()<.5){const s=pk([3,6,9,12,18,36,60,72]),v=s*1000/60;return {pre:{q:`${s}km ＝ □m`,v:s*1000,unit:'m',t:'まずkmをmになおそう',lab:'kmをmになおす',h:'1km＝1000m。×1000しよう（3km＝3000m）'},...P(`時速${s}kmは、分速何m？`,v,'m','まずkmをmに（×1000）。それから1時間＝60分だから÷60。',`${s}km＝${s*1000}m。${s*1000} ÷ 60 を計算。`,`${s*1000} ÷ 60 ＝ 分速${f(v)}m`,0,[`${s*1000} ÷ 60`,`${s} ÷ 60`,`${s*1000} × 60`],{q:`1時間で${s*1000}m進む。1分で進む道のりは、${s*1000}mより…`,o:['多い','少ない'],a:1,w:`1分は1時間より短いから、進む道のりは少なくなる。だから ${s*1000} ÷ 60 なのだ`})}}
   const m=pk([60,120,180,300,90,600]);return P(`分速${m}mは、秒速何m？`,m/60,'m','1分＝60秒。1秒あたりにするには？',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ 秒速${f(m/60)}m`,0,[`${m} ÷ 60`,`${m} × 60`,`${m} ÷ 100`],{q:`1分で${m}m進む。1秒で進む道のりは、${m}mより…`,o:['多い','少ない'],a:1,w:`1秒は1分より短いから、進む道のりは少なくなる。だから ${m} ÷ 60 なのだ`})},
- rat1:()=>{const [p,q]=pk(BASE),k=ri(2,8);return P(`${p*k}:${q*k} を、いちばんかんたんな比にしよう。`,[p,q],'','両方を同じ数でわろう。「:」ボタンも使ってね。',`${p*k}と${q*k}を、両方われるいちばん大きい数でわる。`,`両方を${k}でわって ${p}:${q}`,'ratio',[`両方を ${k} でわる`,`両方から ${k} をひく`,`${p*k} ÷ ${q*k} を計算する`])},
- rat2:()=>{const [p,q]=pk(BASE);return P(`${p}:${q} の比の値は？（分数で）`,p/q,'','比の値は「前 ÷ 後ろ」だよ。',`${p} ÷ ${q} を分数にすると？（「/」ボタン）`,`${p} ÷ ${q} ＝ ${fs(p,q)}`,0,[`${p} ÷ ${q}`,`${q} ÷ ${p}`,`${p} × ${q}`])},
- rat3:()=>{const [p,q]=pk(BASE),k=ri(2,9);return Math.random()<.5?P(`${p}:${q} ＝ x:${q*k}　xは？`,p*k,'',`${q}が${q*k}になるには、何倍した？`,`${q*k}÷${q}＝${k}倍。${p}も${k}倍しよう。`,`${p}×${k}＝${p*k}`,0,[`${p} × ${k}`,`${p} ＋ ${q*k-q}`,`${q*k} ÷ ${p}`]):P(`${p}:${q} ＝ ${p*k}:x　xは？`,q*k,'',`${p}が${p*k}になるには、何倍した？`,`${p*k}÷${p}＝${k}倍。${q}も${k}倍しよう。`,`${q}×${k}＝${q*k}`,0,[`${q} × ${k}`,`${q} ＋ ${p*k-p}`,`${p*k} ÷ ${q}`])},
- rat4:()=>{const [p,q]=pk(BASE2.filter(([a,b])=>a>1&&b>1)),k=ri(3,9),T=(p+q)*k,it=pk(['カード','あめ','シール','ちくわ']),me=Math.random()<.5,x=me?p:q;return P(`${it}${T}こを、きみと友だちで ${p}:${q} に分ける。${me?'きみ':'友だち'}は何こ？`,x*k,'こ',`全部で ${p}＋${q}＝${p+q} つ分に分けるよ。線分図をかいてみよう。`,`1つ分は ${T}÷${p+q}。そのあと「${x}つ分」にする（×${x}）のを忘れずに！`,`1つ分 ${T}÷${p+q}＝${k}、${k}×${x}＝${x*k}こ`,0,[`${T} ÷ ${p+q} × ${x}`,`${T} ÷ ${p+q}`,`${T} ÷ ${x}`])},
- rat5:()=>{const [p,q]=pk(BASE2),k=ri(2,9);return P(`きみと弟のカードの枚数の比は ${p}:${q}。きみが${p*k}枚なら、弟は何枚？`,q*k,'枚',`きみの${p*k}枚は「${p}つ分」。1つ分は何枚？`,`1つ分＝${p*k}÷${p}。弟は${q}つ分だから×${q}。`,`${p*k}÷${p}＝${k}、${k}×${q}＝${q*k}枚`,0,[`${p*k} ÷ ${p} × ${q}`,`${p*k} × ${q}`,`${p*k} ÷ ${q}`])},
- rat6:()=>{const [p,q]=pk(BASE2),k=ri(2,8),df=Math.abs(p-q),D=df*k;return P(`赤玉と白玉の数の比は ${p}:${q}。赤と白のちがいは${D}こ。全部で何こ？`,(p+q)*k,'こ',`ちがいの${D}こは「${df}つ分」だよ。`,`1つ分＝${D}÷${df}。全部は${p+q}つ分。`,`1つ分 ${D}÷${df}＝${k}こ、${k}×${p+q}＝${(p+q)*k}こ`,0,(df===1?[`${D} × ${p+q}`,`${D} ÷ ${p+q}`,`${D} × ${p}`]:[`${D} ÷ ${df} × ${p+q}`,`${D} × ${p+q}`,`${D} ÷ ${df}`]))},
+ rat1:()=>{const L2=LV('rat1')>=2;
+  if(L2&&Math.random()<.4){const [p,q]=pk(BASE),k=pk([2,3,4,6,7,8,9]),a=p*k/10,b=q*k/10;return P(`${f(a)}:${f(b)} を、いちばんかんたんな比にしよう。`,[p,q],'','小数の比は、まず両方を10倍して整数にしよう。',`10倍すると ${p*k}:${q*k}。そこから両方を同じ数でわる。`,`10倍して ${p*k}:${q*k}、両方を${k}でわって ${p}:${q}`,'ratio',[`10倍して ${p*k}:${q*k} にしてから、${k}でわる`,`両方から ${f(a)} をひく`,`${f(a)} ÷ ${f(b)} を計算する`])}
+  const [p,q]=pk(L2?BASE_L2:BASE),k=L2?ri(4,12):ri(2,8);return P(`${p*k}:${q*k} を、いちばんかんたんな比にしよう。`,[p,q],'','両方を同じ数でわろう。「:」ボタンも使ってね。',`${p*k}と${q*k}を、両方われるいちばん大きい数でわる。`,`両方を${k}でわって ${p}:${q}`,'ratio',[`両方を ${k} でわる`,`両方から ${k} をひく`,`${p*k} ÷ ${q*k} を計算する`])},
+ rat2:()=>{if(LV('rat2')>=2){const [p,q]=pk(BASE_L2),k=ri(2,4);return P(`${p*k}:${q*k} の比の値は？（分数で）`,p/q,'','比の値は「前 ÷ 後ろ」。最後に約分しよう。',`${p*k} ÷ ${q*k} を分数にして約分。（「/」ボタン）`,`${p*k} ÷ ${q*k} ＝ ${fs(p,q)}`,0,[`${p*k} ÷ ${q*k}`,`${q*k} ÷ ${p*k}`,`${p*k} × ${q*k}`])}
+  const [p,q]=pk(BASE);return P(`${p}:${q} の比の値は？（分数で）`,p/q,'','比の値は「前 ÷ 後ろ」だよ。',`${p} ÷ ${q} を分数にすると？（「/」ボタン）`,`${p} ÷ ${q} ＝ ${fs(p,q)}`,0,[`${p} ÷ ${q}`,`${q} ÷ ${p}`,`${p} × ${q}`])},
+ rat3:()=>{const L2=LV('rat3')>=2,[p,q]=pk(L2?BASE_L2:BASE),k=L2?ri(4,13):ri(2,9);return Math.random()<.5?P(`${p}:${q} ＝ x:${q*k}　xは？`,p*k,'',`${q}が${q*k}になるには、何倍した？`,`${q*k}÷${q}＝${k}倍。${p}も${k}倍しよう。`,`${p}×${k}＝${p*k}`,0,[`${p} × ${k}`,`${p} ＋ ${q*k-q}`,`${q*k} ÷ ${p}`]):P(`${p}:${q} ＝ ${p*k}:x　xは？`,q*k,'',`${p}が${p*k}になるには、何倍した？`,`${p*k}÷${p}＝${k}倍。${q}も${k}倍しよう。`,`${q}×${k}＝${q*k}`,0,[`${q} × ${k}`,`${q} ＋ ${p*k-p}`,`${p*k} ÷ ${q}`])},
+ rat4:()=>{const L2=LV('rat4')>=2,[p,q]=pk((L2?BASE2_L2:BASE2).filter(([a,b])=>a>1&&b>1)),k=L2?ri(8,25):ri(3,9),T=(p+q)*k,it=pk(['カード','あめ','シール','ちくわ']),me=Math.random()<.5,x=me?p:q;return P(`${it}${T}こを、きみと友だちで ${p}:${q} に分ける。${me?'きみ':'友だち'}は何こ？`,x*k,'こ',`全部で ${p}＋${q}＝${p+q} つ分に分けるよ。線分図をかいてみよう。`,`1つ分は ${T}÷${p+q}。そのあと「${x}つ分」にする（×${x}）のを忘れずに！`,`1つ分 ${T}÷${p+q}＝${k}、${k}×${x}＝${x*k}こ`,0,[`${T} ÷ ${p+q} × ${x}`,`${T} ÷ ${p+q}`,`${T} ÷ ${x}`])},
+ rat5:()=>{const L2=LV('rat5')>=2,[p,q]=pk(L2?BASE2_L2:BASE2),k=L2?ri(6,20):ri(2,9);return P(`きみと弟のカードの枚数の比は ${p}:${q}。きみが${p*k}枚なら、弟は何枚？`,q*k,'枚',`きみの${p*k}枚は「${p}つ分」。1つ分は何枚？`,`1つ分＝${p*k}÷${p}。弟は${q}つ分だから×${q}。`,`${p*k}÷${p}＝${k}、${k}×${q}＝${q*k}枚`,0,[`${p*k} ÷ ${p} × ${q}`,`${p*k} × ${q}`,`${p*k} ÷ ${q}`])},
+ rat6:()=>{const L2=LV('rat6')>=2,[p,q]=pk(L2?BASE2_L2:BASE2),k=L2?ri(5,15):ri(2,8),df=Math.abs(p-q),D=df*k;return P(`赤玉と白玉の数の比は ${p}:${q}。赤と白のちがいは${D}こ。全部で何こ？`,(p+q)*k,'こ',`ちがいの${D}こは「${df}つ分」だよ。`,`1つ分＝${D}÷${df}。全部は${p+q}つ分。`,`1つ分 ${D}÷${df}＝${k}こ、${k}×${p+q}＝${(p+q)*k}こ`,0,(df===1?[`${D} × ${p+q}`,`${D} ÷ ${p+q}`,`${D} × ${p}`]:[`${D} ÷ ${df} × ${p+q}`,`${D} × ${p+q}`,`${D} ÷ ${df}`]))},
  frd1:()=>{let d,n;do{d=pk([2,3,4,6,8]);n=ri(2,6)}while(n%d===0);const [a,b]=red(n,d);return P(`${a}/${b} Lのジュースを 1/${d} Lずつコップに入れる。何杯できる？`,n,'杯',`${a}/${b}を、分母が${d}の分数になおしてみよう。`,`${a}/${b}＝${n}/${d}。1/${d}が何こ分？`,`${a}/${b}÷1/${d}＝${a}/${b}×${d}/1＝${n}杯`,0,[`${a}/${b} ÷ 1/${d}`,`${a}/${b} × 1/${d}`,`1/${d} ÷ ${a}/${b}`])},
  frd2:()=>{let a,b,c,d;do{b=ri(2,6);a=ri(1,b-1);d=ri(2,6);c=ri(1,d-1)}while(gcd(a,b)!==1||gcd(c,d)!==1||a*d===b*c);return P(`${a}/${b} ÷ ${c}/${d} ＝ ？`,(a*d)/(b*c),'',`わる数（${c}/${d}）をひっくり返して、かけ算にしよう。`,`${a}/${b} × ${d}/${c} を計算して約分。分数は「/」で入れてね。`,`${a}/${b}×${d}/${c}＝${fs(a*d,b*c)}`,0,[`${a}/${b} × ${d}/${c}`,`${a}/${b} × ${c}/${d}`,`${b}/${a} × ${c}/${d}`])},
  frd3:()=>{let l1,l2,w1,w2;do{[l1,l2]=pk([[2,3],[3,4],[1,2],[3,5]]);[w1,w2]=pk([[4,5],[3,4],[2,3],[5,6]])}while(l1*w2===l2*w1);return P(`${l1}/${l2} mで ${w1}/${w2} kgのぼう。1mでは何kg？`,(w1/w2)/(l1/l2),'kg','「1mあたり」は 重さ ÷ 長さ だよ。',`${w1}/${w2} ÷ ${l1}/${l2} ＝ ${w1}/${w2} × ${l2}/${l1}。仮分数のまま入れてOK。`,`${w1}/${w2}×${l2}/${l1}＝${fs(w1*l2,w2*l1)}kg`,0,[`${w1}/${w2} ÷ ${l1}/${l2}`,`${l1}/${l2} ÷ ${w1}/${w2}`,`${w1}/${w2} × ${l1}/${l2}`])}
@@ -412,7 +417,7 @@ function testAnswer(skip){
   T.i++;save();
   if(T.i<T.list.length)testItem();else testEnd();
 }
-const LVOK=['jik1','jik2','jik3','spd2','spd3']; // レベル2の問題がある技
+const LVOK=['jik1','jik2','jik3','spd2','spd3','rat1','rat2','rat3','rat4','rat5','rat6']; // レベル2の問題がある技
 function testEnd(){
   const T=S.test,n=T.res.length,sc=T.res.filter(x=>x.ok).length,adj=[];
   const by={};T.res.forEach(r=>{(by[r.g]=by[r.g]||[]).push(r.ok)});
@@ -482,6 +487,7 @@ function home(){
   $('view').querySelector('.floors').onclick=e=>{const b=e.target.closest('.fl');if(!b||b.disabled)return;const k=+b.dataset.k;if(due&&!(S.days[k]&&S.days[k].done)){toast('先に博士の挑戦状を受けよう！');return}if(S.sess&&S.sess.day===0){S.sess=null}if(S.sess&&S.sess.day!==k){toast(`B${S.sess.day}Fのとちゅうだよ。先にそっちを終わらせよう`);return}S.sess?resume():startDay(k)};
   $('parent').onclick=pinGate;
   window.scrollTo(0,0);
+  if(S.lvMsg){party(`📈 レベルアップ！ ${S.lvMsg.join('・')}の問題が少しむずかしくなったのだ`);delete S.lvMsg;save()}
   if(S.migN){party(`🙇 ワシのまちがいで復活してたモンスター${S.migN}体を、元にもどしたのだ…`);delete S.migN;save()}
   checkBadges();if(checkTomo()){home();return}
   $('view').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tomoTalk(b.dataset.t)};
@@ -801,6 +807,7 @@ async function copyT(t){try{await navigator.clipboard.writeText(t);toast('コピ
 $('homeBtn').onclick=()=>{$('view').onclick=null;home()};
 if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.items.forEach(x=>{(by[x.g]=by[x.g]||[]).push(x.ok)});S.lv=S.lv||{};
   Object.entries(by).forEach(([g,oks])=>{const k=S.sk&&S.sk[g];if(['jik1','jik2','jik3','spd2','spd3'].includes(g)&&oks.every(x=>x)&&(!k||k.state!=='weak'))S.lv[g]=2});S.mig2=1;save()}
+if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
 window.__tk=()=>S;
 home();
