@@ -321,13 +321,17 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');
 const IDLE=300;let lastAct=Date.now();
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
 const hm=()=>{const d=new Date(now());return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
-function dlog(){S.log=S.log||{};const k=today();return S.log[k]=S.log[k]||{sec:0,n:0,first:null,last:null,floors:[]}}
+function dlog(){S.log=S.log||{};const k=today();return S.log[k]=S.log[k]||{sec:0,n:0,first:null,last:null,floors:[],goal:{m:GM,k:GK,e:GE}}}
 const mmss=sec=>`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
 // 12/8から：算数20分＋国語（今日の文章1つ）＋英単語10分。それより前は30分ルール
-const MS='2026-12-08',NEWM=k=>(k||today())>=MS,GM=1200,GE=600;
+const MS='2026-12-08',NEWM=k=>(k||today())>=MS;
+const PLANS={normal:{m:1200,k:1,e:600,nw:5,lab:'ふつう',d:'算数20分・国語1題・英単語10分'},plus:{m:1800,k:2,e:900,nw:10,lab:'しっかり',d:'算数30分・国語2題・英単語15分（新しい単語は1日10語）'}};
+let GM=1200,GE=600,GK=1;
+const isRest=k=>!!(S.rest&&S.rest[k||today()]);
+function applyPlan(){const pl=PLANS[S.plan]||PLANS.normal;GM=pl.m;GE=pl.e;GK=pl.k;ENEW=pl.nw;const L=(S.log||{})[today()];if(L)L.goal={m:GM,k:GK,e:GE}}
 let MODE=null; // 'math' | 'koku' | 'eng' | null（いま時間を数えている教科）
 const mSec=L=>NEWM()?(L.secM||0):(L.sec||0),MGOAL=()=>NEWM()?GM:1800;
-const allDone=(L,k)=>NEWM(k)?((L.secM||0)>=GM&&!!L.kDone&&(L.secE||0)>=GE):(L.sec||0)>=1800;
+const allDone=(L,k)=>{if(!NEWM(k))return (L.sec||0)>=1800;const g=L.goal||{m:1200,k:1,e:600};return (L.secM||0)>=g.m&&(L.kN||(L.kDone?1:0))>=g.k&&(L.secE||0)>=g.e};
 function tick(){const L=dlog(),t=$('timer'),sec=MODE==='koku'?(L.secK||0):MODE==='eng'?(L.secE||0):mSec(L),goal=MODE==='koku'?0:MODE==='eng'?GE:MGOAL();
   t.textContent=mmss(sec);t.classList.toggle('over',goal>0&&sec>=goal);document.querySelectorAll('.gnow').forEach(e=>e.textContent=Math.floor(sec/60));document.querySelectorAll('.gfill').forEach(e=>e.style.width=(goal?Math.min(100,sec/goal*100):0)+'%')}
 setInterval(()=>{
@@ -339,8 +343,8 @@ setInterval(()=>{
   if(MODE==='math')L.secM=(L.secM||0)+1;else if(MODE==='koku')L.secK=(L.secK||0)+1;else L.secE=(L.secE||0)+1;
   tick();
   if(!NEWM()&&L.sec===1800)party('🎉 今日の30分たっせい！');
-  if(NEWM()&&MODE==='math'&&L.secM===GM)party('🎉 算数20分たっせい！');
-  if(NEWM()&&MODE==='eng'&&L.secE===GE)party('🎉 英単語10分たっせい！');
+  if(NEWM()&&MODE==='math'&&L.secM===GM)party(`🎉 算数${GM/60}分たっせい！`);
+  if(NEWM()&&MODE==='eng'&&L.secE===GE)party(`🎉 英単語${GE/60}分たっせい！`);
   if(NEWM()&&!was&&allDone(L))setTimeout(()=>party('🏆 今日の特訓、ぜんぶたっせい！'),3300);
   if(L.sec%10===0)save();
 },1000);
@@ -358,8 +362,11 @@ const curFloor=()=>{for(let n=1;n<=DAYS.length;n++){const s=state(n);if(s!=='don
 /* ========== 連続記録とバッジ ========== */
 const keyOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const okDay=k=>allDone((S.log||{})[k]||{},k);
-function streak(){const d=new Date(now());if(!okDay(keyOf(d)))d.setDate(d.getDate()-1);let n=0;while(okDay(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
-function bestStreak(){const ks=Object.keys(S.log||{}).filter(okDay).sort();let best=0,run=0,prev=null;for(const k of ks){const d=new Date(k+'T12:00');if(prev&&(d-prev)/864e5<1.5)run++;else run=1;best=Math.max(best,run);prev=d}return best}
+function streak(){const d=new Date(now());if(!okDay(keyOf(d)))d.setDate(d.getDate()-1);let n=0;for(let i=0;i<500;i++){const k=keyOf(d);if(okDay(k))n++;else if(!isRest(k))break;d.setDate(d.getDate()-1)}return n;while(okDay(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
+function bestStreak(){const ks=Object.keys(S.log||{}).filter(okDay).sort();let best=0,run=0,prev=null;
+  const gapRest=(a,b)=>{const d=new Date(a+'T12:00');d.setDate(d.getDate()+1);while(keyOf(d)<b){if(!isRest(keyOf(d)))return false;d.setDate(d.getDate()+1)}return true};
+  for(const k of ks){run=prev&&gapRest(prev,k)?run+1:1;best=Math.max(best,run);prev=k}return best;
+  for(const k of ks){const d=new Date(k+'T12:00');if(prev&&(d-prev)/864e5<1.5)run++;else run=1;best=Math.max(best,run);prev=d}return best}
 const cnt=f=>Object.values(S.days).filter(f).length;
 const BADGES=[
  ['s3','🔥','3日連続',()=>bestStreak()>=3],['s7','🔥','7日連続',()=>bestStreak()>=7],['s10','☄️','10日連続',()=>bestStreak()>=10],
@@ -491,7 +498,7 @@ const EUNITS=[
 const WORDS=[];EUNITS.forEach(([u,str],ui)=>str.split(',').forEach(x=>{const [en,ja]=x.split('|');WORDS.push({en,ja,u:ui})}));
 const WMAP=Object.fromEntries(WORDS.map(w=>[w.en,w]));
 const EINT={2:1,3:2,4:4,5:7,6:14}; // 新しい★の数 → 次に出すまでの日数（翌日→2日後→4日後→1週間後→2週間後）
-const ENEW=5; // 1日に新しく覚える単語の数（ボタンでもう5こ追加できる）
+let ENEW=5; // 1日に新しく覚える単語の数（プランで5か10。ボタンでもう5こ追加できる）
 function E(){S.en=S.en||{w:{},nd:{}};return S.en}
 const ew=en=>E().w[en];
 const learnedN=()=>Object.values(E().w).filter(x=>x.b>=5).length;
@@ -503,7 +510,7 @@ function eStart(){
   if(!S.eses||S.eses.date!==today()){const nd=E().nd[today()]||0;if(nd<ENEW)ses.intro=nextNew(ENEW-nd)}
   S.eses=ses;save();eNext();
 }
-function eHead(){const L=dlog(),sec=L.secE||0;return `<div class="goal"><div class="gl"><span>今日の英単語</span><span><span class="gnow">${Math.floor(sec/60)}</span> / 10分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,sec/GE*100)}%"></i></div></div>`}
+function eHead(){const L=dlog(),sec=L.secE||0;return `<div class="goal"><div class="gl"><span>今日の英単語</span><span><span class="gnow">${Math.floor(sec/60)}</span> / ${GE/60}分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,sec/GE*100)}%"></i></div></div>`}
 function eShell(){$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='英単語';lastAct=Date.now();tick();$('view').onclick=null}
 function eNext(){
   const ses=S.eses;eShell();
@@ -654,7 +661,63 @@ const PASS=[
   {t:'setsu',q:'（　Ａ　）に入る言葉をえらびましょう。',o:['そこで','しかし','たとえば','それでも'],x:'「止まって待つとスピードが落ちる」という問題に対して、その解決として「先に走り出す」が続くので「そこで」です。'},
   {t:'riyu',q:'受け取る人が、先に走り出すのはなぜですか。',o:['止まったまま受け取ると、スピードが落ちてしまうから','前の走者がおそいから','ルールで決まっているから','ぶつからないようにするため'],x:'②段落「止まったまま待っていると、そこでスピードが落ちてしまいます」が理由です。'},
   {t:'riyu',q:'多くのチームが地面に目印をつけて練習するのは、何のためですか。そのわけがわかるところを、本文からなぞって選びましょう。',m:'走り出すのが早すぎたりおそすぎたりしないように、いつ走り出すかを決めておくため。',sel:{a:[['走り出すのが早すぎると'],['前の走者がそこを通ったら走り出す']],max:45,end:'ため。'},x:'③段落の「そこで」の前に、目印が必要になった問題（早すぎ・おそすぎ）が書かれています。'},
-  {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['バトンパスでは、二人の息を合わせる力が大切だ','速い人を集めれば、リレーは勝てる','声を出すと、まわりの人にめいわくだ','目印をつけなくても、バトンはわたせる'],x:'最後の段落「このように」のあとが、筆者のまとめです。'}]}
+  {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['バトンパスでは、二人の息を合わせる力が大切だ','速い人を集めれば、リレーは勝てる','声を出すと、まわりの人にめいわくだ','目印をつけなくても、バトンはわたせる'],x:'最後の段落「このように」のあとが、筆者のまとめです。'}]},
+ {id:'k6',tag:'練習',kind:'物語',title:'最後の一枚',p:[
+  'クラスでカード集めがはやっていた。ぼくのファイルには、あと一枚で全部そろうところまでカードが入っている。足りないのは、金色にかがやく「流れ星のドラゴン」だけだった。',
+  'ある日の放課後、友だちの翔太が、そのカードをランドセルから取り出した。',
+  '「二枚持ってるんだ。一枚、あげるよ。」',
+  'ぼくは、すぐに手をのばしかけた。でも、そのとき、翔太のファイルが目に入った。ページのあちこちが空いている。翔太はまだ、集めはじめたばかりなのだ。',
+  '「……いいよ。それ、翔太がとっておきなよ。」',
+  '自分でも、どうしてそう言ったのかわからなかった。翔太はきょとんとしてから、少し考えて言った。',
+  '「じゃあさ、ぼくのダブってるカードと、きみのダブってるカード、こうかんしようよ。そしたら、二人ともふえるじゃん。」',
+  'ぼくたちは、教室のすみで、おたがいのファイルを広げた。一枚、また一枚とカードが行き来するたびに、空いていたページがうまっていく。その日、ぼくのファイルは最後の一枚がそろわないままだった。けれど、帰り道の足取りは、なぜかとても軽かった。'],
+  q:[
+  {t:'shiji',q:'②段落「そのカード」は、何のカードですか。',o:['流れ星のドラゴン','ダブっているカード','翔太のファイル','金色のファイル'],x:'すぐ前の①段落の最後に「足りないのは、金色にかがやく『流れ星のドラゴン』だけだった」とあります。'},
+  {t:'kimochi',q:'「ぼく」がカードをもらうのをことわったのは、どんな気持ちからですか。',o:['集めはじめたばかりの翔太にこそ、そのカードが大事だと思ったから','ドラゴンのカードがきらいだったから','翔太にいじわるをしたかったから','同じカードをもう持っていたから'],x:'ことわる直前に「翔太のファイルが目に入った。ページのあちこちが空いている」。相手のようすを見て、気持ちが変わったのです。'},
+  {t:'imi',q:'⑥段落「きょとんとして」は、どんなようすですか。',o:['思いがけないことに、わけがわからずぼんやりするようす','おこって顔を赤くするようす','うれしくて飛びはねるようす','ねむくてあくびをするようす'],x:'カードをあげると言ったのにことわられて、翔太はおどろいて、ぽかんとしたのです。'},
+  {t:'riyu',q:'⑧段落「帰り道の足取りは、なぜかとても軽かった」のはなぜですか。理由がわかるところを、本文からなぞって選びましょう。',m:'カードはそろわなかったけれど、翔太とこうかんして、二人のファイルのページがうまっていき、うれしかったから。',sel:{a:[['空いていたページがうまっていく'],['二人ともふえる']],max:40,end:'から。'},x:'「けれど」の前後をくらべよう。カードはそろわなかった。けれど、二人のファイルがうまっていく楽しさがあったのです。'},
+  {t:'yoshi',q:'この話でいちばん伝えたいことは何ですか。',o:['自分だけが得をするより、友だちといっしょに喜べるほうがうれしい','カードは全部そろえないと意味がない','友だちのカードは、もらえるならもらうべきだ','カード集めはすぐにやめたほうがいい'],x:'「ぼく」は最後の一枚を手に入れなかったのに、足取りが軽かった。そこに話の中心があります。'}]},
+ {id:'k7',tag:'練習',kind:'説明文',title:'冬にインフルエンザがはやるわけ',p:[
+  '冬になると、かぜやインフルエンザにかかる人がふえます。寒いから体が弱るのだろう、と思う人も多いでしょう。でも、理由はそれだけではありません。',
+  'インフルエンザは、ウイルスという、とても小さなものが体に入ることでかかります。ウイルスは、せきやくしゃみといっしょに、細かいしぶきになって空気中に飛び出します。',
+  '冬の空気は、かんそうしています。空気がかわいていると、しぶきの水分がすぐに蒸発し、ウイルスがより小さく軽くなって、長いあいだ空気中をただよいやすくなると考えられています。（　Ａ　）、のどや鼻のねんまくもかわいて、ウイルスを外に追い出す働きが弱くなります。',
+  'また、冬は窓を閉めきって、人が部屋の中に集まることが多くなります。そのため、ウイルスが人から人へうつりやすくなるのです。',
+  'つまり、冬にインフルエンザがはやるのは、寒さだけでなく、かんそうした空気や、人が集まるくらし方が関係しているのです。手洗いに加えて、部屋の空気を入れかえたり、加湿器で湿度を保ったりすることが、予防に役立ちます。'],
+  q:[
+  {t:'shiji',q:'①段落「理由はそれだけではありません」の「それ」は、何を指していますか。',o:['寒いから体が弱ること','冬になること','インフルエンザにかかること','かぜをひく人がふえること'],x:'すぐ前の「寒いから体が弱るのだろう」を指しています。'},
+  {t:'setsu',q:'（　Ａ　）に入る言葉をえらびましょう。',o:['さらに','しかし','たとえば','なぜなら'],x:'「ウイルスがただよいやすい」に、もう一つ別の理由（ねんまくがかわく）を付け加えているので「さらに」です。'},
+  {t:'riyu',q:'④段落で、冬にウイルスが人から人へうつりやすくなるのはなぜだと書かれていますか。',o:['窓を閉めきって、人が部屋の中に集まることが多いから','外で遊ぶ人がふえるから','手洗いをしなくなるから','冬休みがあるから'],x:'「そのため」の前に理由があります。'},
+  {t:'riyu',q:'かわいた空気が、インフルエンザがはやる原因になるのはなぜですか。理由がわかるところを、本文からなぞって選びましょう。',m:'空気がかわいていると、ウイルスが空気中をただよいやすくなり、のどや鼻がウイルスを追い出す働きも弱くなるから。',sel:{a:[['長いあいだ空気中をただよいやすくなる'],['ウイルスを外に追い出す働きが弱くなります'],['ウイルスがより小さく軽くなって']],max:50,end:'から。'},x:'③段落に理由が二つ書かれています。「さらに」は、理由を付け加える合図です。'},
+  {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['冬にはやるのは、寒さだけでなく、かんそうした空気や人が集まるくらし方が関係している','寒さで体が弱るのが、いちばんの原因だ','加湿器さえあれば、インフルエンザにはかからない','ウイルスは夏には消えてなくなる'],x:'最後の段落の「つまり」のあとが、筆者のまとめです。'}]},
+ {id:'k8',tag:'練習',kind:'物語',title:'星を見る夜',p:[
+  '十二月の夜、ぼくは父さんとベランダに出た。父さんが、古い天体望遠鏡を物置から出してきてくれたのだ。',
+  '「土星のわっかが見えるかもしれないぞ。」',
+  '父さんはそう言って、レンズをのぞきこみ、つまみを少しずつ回しはじめた。ぼくは、すぐに見られると思っていた。ところが、いつまでたっても「よし」という声が聞こえない。',
+  '「まだ？」',
+  '「星は動いているからな。合わせるのに時間がかかるんだ。」',
+  'ぼくは、だんだん寒くなってきて、足ぶみをした。部屋にもどってゲームでもしようかと思いかけたとき、父さんが顔を上げた。',
+  '「見てごらん。」',
+  'おそるおそるのぞいた丸い光の中に、小さな土星がうかんでいた。本当にわっかがある。図かんで見た写真よりずっと小さいのに、ずっと本物だった。ぼくは息をするのも忘れて、ずっとのぞいていた。',
+  '「待ったかいがあったろう。」',
+  '父さんの声に、ぼくは顔も上げずにうなずいた。'],
+  q:[
+  {t:'shiji',q:'③段落「父さんはそう言って」の「そう」は、何を指していますか。',o:['土星のわっかが見えるかもしれない','望遠鏡を物置から出してきた','まだ？','星は動いている'],x:'すぐ前の、父さんの言葉を指しています。'},
+  {t:'kimochi',q:'⑥段落で、「ぼく」が足ぶみをしたときの気持ちに近いものはどれですか。',o:['寒くて待ちくたびれ、あきはじめている','うれしくて、おどりたい','父さんに、本気でおこっている','こわくて、にげ出したい'],x:'「寒くなってきて」「ゲームでもしようかと思いかけた」から、待ちくたびれているようすがわかります。'},
+  {t:'imi',q:'⑧段落「息をするのも忘れて」は、どんなようすですか。',o:['夢中になって見入っている','息が苦しくなった','寒さでこごえている','ねむってしまった'],x:'それほど夢中になっている、という意味の言い方です。'},
+  {t:'riyu',q:'父さんが、なかなか「よし」と言わなかったのはなぜですか。理由がわかるところを、本文からなぞって選びましょう。',m:'星が動いているので、望遠鏡を合わせるのに時間がかかったから。',sel:{a:[['星は動いているからな'],['合わせるのに時間がかかる']],max:30,end:'から。'},x:'「まだ？」と聞いたあとの、父さんの答えに理由があります。'},
+  {t:'yoshi',q:'この話でいちばん伝えたいことは何ですか。',o:['時間をかけて待ったからこそ、本物を見たときの感動が大きかった','古い望遠鏡は使えない','ゲームのほうがおもしろい','土星は図かんで見るのがいちばんだ'],x:'待ちくたびれていた「ぼく」と、最後の「待ったかいがあったろう」をくらべよう。'}]},
+ {id:'k9',tag:'練習',kind:'説明文',title:'ハチの巣は、なぜ六角形？',p:[
+  'ミツバチの巣を見たことがありますか。小さな部屋がすきまなくならんでいて、その一つひとつが、きれいな六角形をしています。なぜ、ハチは六角形の部屋を作るのでしょうか。',
+  '同じ形をすきまなくしきつめられる正多角形は、正三角形、正方形、正六角形の三つしかありません。円をならべると、円と円のあいだにすきまができてしまいます。すきまがあると、そこは使えないむだな場所になります。',
+  'では、三つのうち、なぜ六角形なのでしょうか。それは、同じ広さの部屋を作るとき、まわりのかべの長さがいちばん短くてすむからです。巣のかべは、ハチが自分の体から出すろうで作ります。ろうを作るには、たくさんのみつを食べなければなりません。（　Ａ　）、かべが短くてすめば、それだけ材料を節約できるのです。',
+  'さらに、六角形の部屋は、となりどうしでかべを分け合うので、がんじょうで、くずれにくいという利点もあります。',
+  'このように、ハチの巣の六角形には、すきまなく、少ない材料で、じょうぶな巣を作るためのくふうがつまっているのです。'],
+  q:[
+  {t:'setsu',q:'（　Ａ　）に入る言葉をえらびましょう。',o:['だから','しかし','たとえば','ところで'],x:'「ろうを作るのはたいへん」→ その結果「かべが短いと節約できる」。前が理由で後ろが結果なので「だから」です。'},
+  {t:'shiji',q:'③段落「それは、〜からです」の「それ」は、何を指していますか。',o:['三つのうち、六角形が選ばれるわけ','円をならべること','円と円のすきま','ハチが出すろう'],x:'すぐ前の問い「なぜ六角形なのでしょうか」の答えを説明しています。'},
+  {t:'riyu',q:'ハチが円の形の部屋を作らないのはなぜですか。',o:['円と円のあいだにすきまができて、むだな場所になるから','円は作るのがかんたんすぎるから','円の部屋はせまいから','ハチは円がきらいだから'],x:'②段落に「すきまがあると、そこは使えないむだな場所になります」とあります。'},
+  {t:'riyu',q:'六角形の部屋だと、巣の材料を節約できるのはなぜですか。理由がわかるところを、本文からなぞって選びましょう。',m:'同じ広さの部屋を作るとき、まわりのかべの長さがいちばん短くてすむから。',sel:{a:[['まわりのかべの長さがいちばん短くてすむ']],max:45,end:'から。'},x:'「それは、〜からです」は、理由を説明するときの形です。'},
+  {t:'yoshi',q:'この文章で筆者がいちばん伝えたいことは何ですか。',o:['ハチの巣の六角形には、すきまなく、少ない材料で、じょうぶな巣を作るくふうがある','ハチはみつを食べるのが好きだ','正方形の巣がいちばんじょうぶだ','ハチの巣は円でできている'],x:'最後の段落「このように」のあとが、まとめです。'}]}
 ];
 function KK(){S.kk=S.kk||{done:{}};return S.kk}
 const kTodayDone=()=>!!((S.log||{})[today()]||{}).kDone;
@@ -666,7 +729,7 @@ const kText=P=>P.p.map((t,i)=>`<p class="kp"><span class="kn">${'①②③④⑤
 const kLen=P=>P.p.join('').length;
 function kStart(){
   MODE='koku';
-  if(!S.kses||S.kses.date!==today()){const P=kPick();S.kses={date:today(),id:P.id,stage:'read',qi:0,res:[],t0:Date.now(),redo:!!KK().done[P.id]}}
+  const L0=dlog();if(!S.kses||S.kses.date!==today()||(S.kses.saved&&(L0.kN||0)<GK)){const P=kPick();S.kses={date:today(),id:P.id,stage:'read',qi:0,res:[],t0:Date.now(),redo:!!KK().done[P.id]}}
   save();kShow();
 }
 function kShow(){
@@ -726,7 +789,7 @@ function kNext(){const ss=S.kses,P=PASS.find(x=>x.id===ss.id);ss.lock=false;ss.q
 function kEnd(){
   const ss=S.kses,P=PASS.find(x=>x.id===ss.id),sc=ss.res.reduce((a,r)=>a+r.v,0),n=ss.res.length,L=dlog();
   if(!ss.saved){ss.saved=1;const d=KK().done;if(!d[P.id])d[P.id]={date:today(),sc,n,res:ss.res,readSec:ss.readSec};else{d[P.id].redo=(d[P.id].redo||0)+1;d[P.id].lastSc=sc}
-    const was=allDone(L);L.kDone=true;(L.kk=L.kk||[]).push({id:P.id,sc,n,readSec:ss.readSec,res:ss.res,redo:ss.redo});save();
+    const was=allDone(L);L.kN=(L.kN||0)+1;L.kDone=L.kN>=GK;(L.kk=L.kk||[]).push({id:P.id,sc,n,readSec:ss.readSec,res:ss.res,redo:ss.redo});save();
     if(NEWM()&&!was&&allDone(L))setTimeout(()=>party('🏆 今日の特訓、ぜんぶたっせい！'),3300);party('📖 国語、今日の1題クリア！')}
   MODE=null;$('timer').classList.add('hide');
   const cpm=ss.readSec?Math.round(kLen(P)/ss.readSec*60):0;
@@ -741,13 +804,15 @@ function kSpeed(){const arr=Object.entries(KK().done).filter(([id,d])=>d.readSec
 
 /* ========== 今日のメニュー（12/8から） ========== */
 function menu(L,sk,mathBtn){
-  const m=Math.floor((L.secM||0)/60),e=Math.floor((L.secE||0)/60),kd=!!L.kDone,all=allDone(L);
+  const m=Math.floor((L.secM||0)/60),e=Math.floor((L.secE||0)/60),kd=!!L.kDone,kn=L.kN||(L.kDone?1:0),all=allDone(L);
   const row=(ic,nm,val,pct,done,id,lab)=>`<div class="mrow"><span class="mic">${ic}</span><span class="mnm"><b>${nm}</b><span class="sub">${val}</span><span class="gbar"><i style="width:${pct}%"></i></span></span><span>${done?'✅':''}</span></div>${id?`<button class="big mbtn" id="${id}">${lab}</button>`:''}`;
   const mb=mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'';
   return `<div class="goal"><div class="gl"><span>今日のメニュー ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span>${all?'🏆 ぜんぶたっせい':''}</span></div>
-   ${row('🔢','算数',`${m} / 20分`,Math.min(100,(L.secM||0)/GM*100),m>=20,null)}${mb}
-   ${row('📖','国語',kd?'今日の1題 クリア':'今日の文章を1つ読もう',kd?100:0,kd,kd?null:'kgo0',S.kses&&S.kses.date===today()?'📖 国語のつづき ▶':'📖 国語をはじめる ▶')}
-   ${row('🔤','英単語',`${e} / 10分（覚えた単語 ${learnedN()}語）`,Math.min(100,(L.secE||0)/GE*100),e>=10,'ego0',(L.secE||0)>=GE?'🔤 英単語をつづける ▶':'🔤 英単語をはじめる ▶')}
+   ${isRest()?'<p class="sub" style="margin:6px 0 0">😷 今日は「おやすみの日」。むりしないでね。やらなくても連続記録はとぎれないよ。</p>':''}
+   ${S.plan==='plus'?'<p class="sub" style="margin:6px 0 0">💪 しっかりモード中</p>':''}
+   ${row('🔢','算数',`${m} / ${GM/60}分`,Math.min(100,(L.secM||0)/GM*100),(L.secM||0)>=GM,null)}${mb}
+   ${row('📖','国語',kd?`今日の${GK}題 クリア`:`今日の文章 ${kn} / ${GK}題`,Math.min(100,kn/GK*100),kd,kd?null:'kgo0',S.kses&&S.kses.date===today()&&!S.kses.saved?'📖 国語のつづき ▶':'📖 国語をはじめる ▶')}
+   ${row('🔤','英単語',`${e} / ${GE/60}分（覚えた単語 ${learnedN()}語）`,Math.min(100,(L.secE||0)/GE*100),(L.secE||0)>=GE,'ego0',(L.secE||0)>=GE?'🔤 英単語をつづける ▶':'🔤 英単語をはじめる ▶')}
    ${all?'<button class="big mbtn" id="rpt">📤 今日の報告をおうちの人に送る</button>':''}</div>`;
 }
 
@@ -765,6 +830,7 @@ function home(){
   else if(sess){say=`B${sess.day}Fのとちゅうなのだ。つづきからやるのだ！`;btn=`<button class="big" id="go">つづきから ▶ B${sess.day}F</button>`}
   else if(s==='all'){say='ダンジョン制覇…ワシの負けなのだ。きみは速さと比のマスターなのだ！';btn=''}
   else if(s==='sync'){say='時計をたしかめているのだ…インターネットにつないでね';btn=''}
+  else if(isRest()&&!sess){say='今日はおやすみの日なのだ。ゆっくり寝て、元気になったらまた来るのだ。ワシは待ってるのだ';btn=n>0&&s==='today'?`<button class="big" id="go">（元気なら）B${n}F ▶</button>`:''}
   else if(s==='today'){say=n===1?'ワシのダンジョンへようこそ！毎日1フロア、30分でこうりゃくするのだ。紙とえんぴつを用意するのだ！':`今日はB${n}F「${DAYS[n-1].t}」なのだ。かかってこい！`;btn=`<button class="big" id="go">今日の特訓をはじめる ▶ B${n}F</button>`}
   else{say='今日の分はおわりなのだ！また明日来るのだ。ワシはそれまで計算の練習を…いや、しないのだ';btn=''}
   const L=(S.log||{})[today()]||{sec:0},mins=Math.floor(mSec(L)/60),G=MGOAL()/60;
@@ -1046,7 +1112,7 @@ function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.i
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  if(NEWM(k))return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n${allDone(L,k)?'🏆 ぜんぶたっせい':'たっせいまで、もう少し'}\n算数：${Math.floor((L.secM||0)/60)}/20分${(L.secM||0)>=GM?' ✅':''}　国語：${L.kDone?'1題クリア ✅':'まだ'}　英単語：${Math.floor((L.secE||0)/60)}/10分${(L.secE||0)>=GE?' ✅':''}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\n連続たっせい：${streak()}日`+mathText(L)+subjText(L);
+  if(NEWM(k))return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n${allDone(L,k)?'🏆 ぜんぶたっせい':'たっせいまで、もう少し'}\n${isRest(k)?'😷 おやすみの日\n':''}算数：${Math.floor((L.secM||0)/60)}/${((L.goal||{}).m||1200)/60}分${(L.secM||0)>=((L.goal||{}).m||1200)?' ✅':''}　国語：${L.kN||(L.kDone?1:0)}/${(L.goal||{}).k||1}題${L.kDone?' ✅':''}　英単語：${Math.floor((L.secE||0)/60)}/${((L.goal||{}).e||600)/60}分${(L.secE||0)>=((L.goal||{}).e||600)?' ✅':''}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\n連続たっせい：${streak()}日`+mathText(L)+subjText(L);
   return `【今日の特訓】${+k.slice(5,7)}/${+k.slice(8)}\n時間：${m}分 ${L.sec>=1800?'✅ 30分たっせい':'（30分まであと'+(30-m)+'分）'}\nやった時間帯：${L.first||'-'}〜${L.last||'-'}\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問\n連続たっせい：${streak()}日${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n■ 技ごと（1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n■ 見えてきたこと\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`;
 }
@@ -1085,7 +1151,7 @@ function report(){
   const weak=all.filter(x=>x.st==='giveup'||x.st==='hint');
   const [n,s]=curFloor();
   $('view').innerHTML=`<h1>特訓の記録</h1><p class="sub">紙とペンで解いた答えを入力しています。1日30分・1フロアずつ。次のフロアは翌日にひらきます。</p>
-   <h2>毎日の30分チェック（直近2週間）</h2><div class="card"><div class="cal">${['日','月','火','水','木','金','土'].map(w=>`<div style="background:none">${w}</div>`).join('')}${(()=>{const rows=calRows();const pad=rows[0][2];const st=Object.keys(S.log||{}).sort()[0]||today();return '<div style="background:none"></div>'.repeat(pad)+rows.map(([k,v])=>{const m=v?Math.floor(v.sec/60):0,pre=k<st||k>today(),c=pre?'fut':m>=30?'ok':m>0?'mid':'no';return `<div class="${c}">${+k.slice(8)}<b>${pre?'&nbsp;':m>=30?'✅':m>0?m+'分':'✖'}</b></div>`}).join('')})()}</div>
+   <h2>毎日のたっせいチェック（直近2週間）</h2><div class="card"><div class="cal">${['日','月','火','水','木','金','土'].map(w=>`<div style="background:none">${w}</div>`).join('')}${(()=>{const rows=calRows();const pad=rows[0][2];const st=Object.keys(S.log||{}).sort()[0]||today();return '<div style="background:none"></div>'.repeat(pad)+rows.map(([k,v])=>{const m=v?Math.floor(v.sec/60):0,pre=k<st||k>today(),ok=!!v&&allDone(v,k),rs=isRest(k),c=pre?'fut':ok?'ok':rs?'mid':m>0?'mid':'no';return `<div class="${c}">${+k.slice(8)}<b>${pre?'&nbsp;':ok?'✅':rs?'😷':m>0?m+'分':'✖'}</b></div>`}).join('')})()}</div>
    <table style="margin-top:10px"><tr><th>日付</th><th>時間帯</th><td class="n">時間</td><td class="n">問題</td></tr>${calRows().filter(([k,v])=>v&&v.sec).reverse().map(([k,v])=>`<tr><td>${+k.slice(5,7)}/${+k.slice(8)}</td><td>${esc(v.first||'')}〜${esc(v.last||'')}</td><td class="n">${Math.floor(v.sec/60)}分${v.sec>=1800?' ✅':''}</td><td class="n">${v.n}問</td></tr>`).join('')||'<tr><td colspan="4">まだ記録がありません</td></tr>'}</table>
    <p class="sub" style="margin:6px 0 0">✅＝30分以上、数字＝やった分数、✖＝やらなかった日。時間は「問題の画面を開いて操作している時間」です。5分以上なにも操作しないと止まります（開きっぱなし対策）。</p></div>
    <h2>国語（長文）</h2><div class="card">${(()=>{const by=kStats(),ks=Object.keys(by);if(!ks.length)return '<p class="sub" style="margin:0">まだ読んでいません。</p>';
@@ -1106,6 +1172,11 @@ function report(){
    <h2>報告が本物かチェック</h2><p class="sub">LINEで届いた報告をまるごと貼りつけると、書きかえられていないか確認できます（おうちの人のスマホでこのページを開いても使えます）。</p>
    <textarea id="vt" placeholder="ここに報告を貼りつけ"></textarea><button class="wide" id="vf" style="margin-top:8px">チェックする</button><div id="vr"></div>
    ${S.pinNg?`<p class="sub">⚠ 暗証番号のまちがい：これまでに${S.pinNg}回</p>`:''}
+   <h2>1日のメニュー</h2><div class="card">
+     <p style="margin:0 0 8px">いま：<b>${(PLANS[S.plan]||PLANS.normal).lab}</b>（${(PLANS[S.plan]||PLANS.normal).d}）</p>
+     <div class="tools" style="margin:0"><button id="pnorm" ${S.plan!=='plus'?'disabled':''}>ふつうにする</button><button id="pplus" ${S.plan==='plus'?'disabled':''}>しっかりにする</button></div>
+     <button class="wide" id="prest" style="margin-top:8px">${isRest()?'😷 今日の「おやすみの日」を取り消す':'😷 今日を「おやすみの日」にする（体調不良など）'}</button>
+     <p class="sub" style="margin:8px 0 0">おやすみの日は、やらなくても連続記録🔥がとぎれません。しっかりモードは、今日から次に切りかえるまで続きます。</p></div>
    <h2>おうちの人用の操作</h2>
    <button class="wide" id="topen" ${testDue()||S.test?'disabled':''}>${S.test||testDue()?'テストは受けられる状態です':'今日、挑戦状（テスト）をひらく（2回タップ）'}</button><div style="height:8px"></div>
    <button class="wide" id="unl" ${s==='wait'?'':'disabled'}>${s==='wait'?`B${n}Fを今日ひらく（2回タップ）`:'今日ひらけるフロアはありません'}</button>
@@ -1115,6 +1186,9 @@ function report(){
   $('vf').onclick=()=>{const r=verify($('vt').value);$('vr').innerHTML=r===null?'<div class="fb ng">確認コードが見つかりません。報告をまるごと貼りつけてください。</div>':r?'<div class="fb ok"><b>✅ 本物です</b>（アプリが作った報告のままです）</div>':'<div class="fb ng"><b>❌ 書きかえられています</b>（数字や文字が変わっています）</div>'};
   const two=(id,fn)=>{$(id).onclick=()=>{const b=$(id);if(b.dataset.c){fn()}else{b.dataset.c='1';b.textContent='もう一度タップで実行'}}};
   two('unl',()=>{S.unlock[n]=true;save();toast(`B${n}Fをひらきました`);home()});
+  $('pnorm').onclick=()=>{S.plan='normal';applyPlan();save();toast('ふつうモードにしました');report()};
+  $('pplus').onclick=()=>{S.plan='plus';applyPlan();save();toast('しっかりモードにしました');report()};
+  $('prest').onclick=()=>{S.rest=S.rest||{};if(isRest())delete S.rest[today()];else S.rest[today()]=true;save();toast(isRest()?'今日はおやすみの日にしました':'おやすみの日を取り消しました');report()};
   two('topen',()=>{S.testOpen=today();save();toast('今日のテストをひらきました');home()});
   $('view').onclick=e=>{const b=e.target.closest('[data-tr]');if(b)testResult(S.tests[+b.dataset.tr])};
   two('rst',()=>{S={days:{},sess:null,unlock:{},log:{},pin:S.pin};save();home()});
@@ -1128,6 +1202,7 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
 window.__tk=()=>S;
+applyPlan();
 home();
 (async()=>{if(TS.ok)return;
   try{const r=await fetch(location.href.split('#')[0].split('?')[0]+'?t='+Date.now(),{method:'HEAD',cache:'no-store'});const h=r.headers.get('Date');
