@@ -835,17 +835,13 @@ function backDay(){const t=today();if(isRest(t)||(S.okShown||'')===t)return fals
   const ks=Object.keys(S.log||{}).filter(k=>k<t&&act(k)).sort();let last=ks.pop();if(!last)return false;if(S.okShown&&S.okShown>last)last=S.okShown;
   const d=new Date(last+'T12:00');let rest=false,gap=0;d.setDate(d.getDate()+1);while(keyOf(d)<t){gap++;if(isRest(keyOf(d)))rest=true;d.setDate(d.getDate()+1)}
   return rest?'rest':gap>=2?'gap':false}
-let OKSKIP=false;
 function okaeri(why){const first=!S.okaeri,sick=why==='rest';
   const e=document.createElement('div');e.className='okr';
   e.innerHTML=`<div class="spot"></div><h1>おかえりなのだ！！</h1><div class="gd">${face('king')}</div><div class="call" id="gcall">　</div>
    <p id="gmsg">${sick?'しばらく会えなくて、ワシは心配してたのだ…。<br>熱は下がったのだ？もう大丈夫なのだ？':'しばらくぶりなのだ！<br>元気にしてたのだ？'}</p>
-   <div id="gbtn" style="display:grid;gap:10px;width:100%;max-width:320px"><button class="big" id="gok">😄 もう元気！</button><button class="big" id="gng" style="background:#fff">🤒 まだちょっとしんどい</button></div>`;
+   <div id="gbtn" style="display:grid;gap:10px;width:100%;max-width:320px"><button class="big" id="gok">${sick?'😄 うん、もう大丈夫！':'😄 元気だったよ！'}</button></div>`;
   document.body.appendChild(e);
   const msg=h=>$('gmsg').innerHTML=h,btn=h=>$('gbtn').innerHTML=h;
-  $('gng').onclick=()=>{S.okShown=null;save();OKSKIP=true;e.querySelector('.gd').innerHTML=face('shock');
-    msg('それはいけないのだ！むりは禁物なのだ。<br>おうちの人に言って、今日はゆっくり休むのだ。<br>あったかくして、水もしっかり飲むのだ。<br>ワシはいつまでも待ってるのだ。<br>元気になったら、また来るのだ！');
-    btn('<button class="big" id="gbye">🛌 わかった、休む</button>');$('gbye').onclick=()=>{e.remove();home()}};
   $('gok').onclick=()=>{if(first){S.okaeri=today();save()}
     msg((sick?'よかったのだ〜〜！ワシ、ほんとうに心配してたのだ。<br>':'')+(first?'よくもどってきたのだ。ワシはずーっと待ってたのだ。<br>記念に、ワシの必殺「ガバダンス」を見せてやるのだ！':'またもどってきたのだ！えらいのだ。<br>ガバダンスでおいわいなのだ！'));
     btn('<button class="big" id="gstart">💃 ガバダンス スタート！</button>');
@@ -863,7 +859,7 @@ function okaeri(why){const first=!S.okaeri,sick=why==='rest';
   };
 }
 function home(){
-  {const bd=!OKSKIP&&backDay();if(bd){S.okShown=today();save();setTimeout(()=>okaeri(bd),300)}}
+  {const bd=backDay();if(bd){S.okShown=today();save();setTimeout(()=>okaeri(bd),300)}}
   MODE=null;$('view').onclick=null;
   S.sess&&S.sess.phase==='done'&&(S.sess=null);
   if(S.sess&&S.sess.day===0&&curFloor()[1]==='today')S.sess=null;
