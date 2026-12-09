@@ -1176,6 +1176,7 @@ function report(){
      <p style="margin:0 0 8px">いま：<b>${(PLANS[S.plan]||PLANS.normal).lab}</b>（${(PLANS[S.plan]||PLANS.normal).d}）</p>
      <div class="tools" style="margin:0"><button id="pnorm" ${S.plan!=='plus'?'disabled':''}>ふつうにする</button><button id="pplus" ${S.plan==='plus'?'disabled':''}>しっかりにする</button></div>
      <button class="wide" id="prest" style="margin-top:8px">${isRest()?'😷 今日の「おやすみの日」を取り消す':'😷 今日を「おやすみの日」にする（体調不良など）'}</button>
+     ${(()=>{const ds=[];const d=new Date(now());for(let i=1;i<=7;i++){d.setDate(d.getDate()-1);const k=keyOf(d);if(k<(Object.keys(S.log||{}).sort()[0]||k))break;if(!okDay(k))ds.push(k)}return ds.length?`<p class="sub" style="margin:10px 0 4px">さかのぼって「おやすみの日」にする（体調不良だった日だけ）：</p><div class="tools" style="margin:0">${ds.map(k=>`<button class="prs" data-k="${k}">${isRest(k)?'😷 ':''}${+k.slice(5,7)}/${+k.slice(8)}${isRest(k)?' 取消':''}</button>`).join('')}</div>`:''})()}
      <p class="sub" style="margin:8px 0 0">おやすみの日は、やらなくても連続記録🔥がとぎれません。しっかりモードは、今日から次に切りかえるまで続きます。</p></div>
    <h2>おうちの人用の操作</h2>
    <button class="wide" id="topen" ${testDue()||S.test?'disabled':''}>${S.test||testDue()?'テストは受けられる状態です':'今日、挑戦状（テスト）をひらく（2回タップ）'}</button><div style="height:8px"></div>
@@ -1188,6 +1189,7 @@ function report(){
   two('unl',()=>{S.unlock[n]=true;save();toast(`B${n}Fをひらきました`);home()});
   $('pnorm').onclick=()=>{S.plan='normal';applyPlan();save();toast('ふつうモードにしました');report()};
   $('pplus').onclick=()=>{S.plan='plus';applyPlan();save();toast('しっかりモードにしました');report()};
+  document.querySelectorAll('.prs').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.rest=S.rest||{};if(isRest(k))delete S.rest[k];else S.rest[k]=true;save();toast(isRest(k)?`${+k.slice(5,7)}/${+k.slice(8)}をおやすみの日にしました`:'取り消しました');report()});
   $('prest').onclick=()=>{S.rest=S.rest||{};if(isRest())delete S.rest[today()];else S.rest[today()]=true;save();toast(isRest()?'今日はおやすみの日にしました':'おやすみの日を取り消しました');report()};
   two('topen',()=>{S.testOpen=today();save();toast('今日のテストをひらきました');home()});
   $('view').onclick=e=>{const b=e.target.closest('[data-tr]');if(b)testResult(S.tests[+b.dataset.tr])};
