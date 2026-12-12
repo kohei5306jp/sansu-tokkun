@@ -968,12 +968,13 @@ function home(){MINI=null;
    <h2 style="margin-top:4px">苦手モンスター ${ms.length?`<span class="sub">のこり${ms.length}体</span>`:''}</h2>${monList()}
    ${zukan()}
    <h2 style="margin-top:4px">バッジ</h2><div class="badges">${BADGES.map(b=>`<div class="bd ${(S.badges||[]).includes(b[0])?'':'off'}"><i>${b[1]}</i>${esc(b[2])}</div>`).join('')}</div>
-   <button class="wide" id="parent">おうちの人へ（結果を見る）</button>`;
+   <button class="wide" id="parent">おうちの人へ（結果を見る）</button><button class="wide" id="getc" style="margin-top:8px;background:#fff">📮 おうちの人からのリンクを受け取る</button>`;
   if($('go'))$('go').onclick=()=>sess?resume():s==='today'?startDay(n):startExtra();
   if($('tgo'))$('tgo').onclick=()=>S.test?testItem():testStart();
   if($('kgo0'))$('kgo0').onclick=kStart;if($('ego0'))$('ego0').onclick=eStart;
   if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));
   $('view').querySelector('.floors').onclick=e=>{const b=e.target.closest('.fl');if(!b||b.disabled)return;const k=+b.dataset.k;if(due&&!(S.days[k]&&S.days[k].done)){toast('先に博士の挑戦状を受けよう！');return}if(S.sess&&S.sess.day===0){S.sess=null}if(S.sess&&S.sess.day!==k){toast(`B${S.sess.day}Fのとちゅうだよ。先にそっちを終わらせよう`);return}S.sess?resume():startDay(k)};
+  $('getc').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(_){}if(!/c=|\./.test(t||''))t=prompt('LINEで届いたリンクを長押ししてコピーし、ここに貼りつけてね')||'';if(!t.trim())return;const r=useCode(t);home();setTimeout(()=>codeResult(r),300)};
   $('parent').onclick=pinGate;
   window.scrollTo(0,0);
   if(S.lvMsg){party(`📈 レベルアップ！ ${S.lvMsg.join('・')}の問題が少しむずかしくなったのだ`);delete S.lvMsg;save()}
@@ -1330,8 +1331,71 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
 window.__tk=()=>S;window.__mini=()=>MINI;window.__dt=()=>dayText(today());
+/* ========== パパのスマホから送る（リンクで伝言・設定） ========== */
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+const mkCode=(o,ph)=>{const b=b64e(o);return b+'.'+sig(b+ph)};
+function useCode(c){c=String(c||'').trim().replace(/^.*[?&]c=/,'').replace(/&.*$/,'');const [b,g]=c.split('.');let o;try{o=b64d(b)}catch(_){return 'bad'}
+  if(o.t==='pair'){if(S.pin)return S.pin===o.ph?'same':'bad';S.pin=o.ph;save();return 'pair'}
+  if(!S.pin||sig(b+S.pin)!==g)return 'bad';
+  if(o.ts&&o.ts<=(S.cmdTs||0)&&o.t!=='msg')return 'old';
+  if(o.t==='msg'){if(S.msg&&S.msg.id===o.id)return 'old';S.msg={t:String(o.text).slice(0,80),date:today(),id:o.id};save();return 'msg'}
+  if(o.ts)S.cmdTs=o.ts;
+  if(o.t==='rest'){S.rest=S.rest||{};if(o.on)S.rest[o.d]=true;else delete S.rest[o.d];save();return 'rest:'+o.d+':'+(o.on?1:0)}
+  if(o.t==='plan'){S.plan=o.v==='plus'?'plus':'normal';applyPlan();save();return 'plan'}
+  return 'bad'}
+function codeResult(r){const md=k=>`${+k.slice(5,7)}/${+k.slice(8)}`;
+  if(r==='msg')return;if(r==='pair')toast('おうちの人のスマホとつながったのだ！');
+  else if(r==='same')toast('もうつながってるのだ！');
+  else if(r==='old')toast('このリンクは、もう受け取ってあるのだ');
+  else if(r==='plan')toast(S.plan==='plus'?'💪 おうちの人が「しっかりモード」にしたのだ！':'おうちの人が「ふつう」にもどしたのだ');
+  else if(r.startsWith('rest:')){const [,d,on]=r.split(':');toast(on==='1'?`😷 おうちの人が ${md(d)} を「おやすみの日」にしたのだ`:`${md(d)} の「おやすみの日」が取り消されたのだ`)}
+  else toast('このリンクは使えないのだ')}
+function papaPage(){const K='gaba-papa';let ph=null;try{ph=localStorage.getItem(K)}catch(_){}
+  document.title='ガバ博士の特訓（おうちの人用）';$('ttl').textContent='おうちの人用リモコン';$('timer').classList.add('hide');$('homeBtn').classList.add('hide');
+  const v=$('view');
+  if(!ph){v.innerHTML=`<div class="card"><p style="margin:0 0 8px"><b>はじめての設定</b></p><p class="sub" style="margin:0 0 10px">特訓アプリの「おうちの人へ」で決めた4けたの暗証番号を入れてください。このスマホにだけ保存されます（暗証番号そのものは保存しません）。</p>
+     <input class="pin" id="q1" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><p class="sub" style="margin:10px 0 4px">確認のため、もう一度</p><input class="pin" id="q2" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+     <button class="big" id="qok" style="margin-top:12px">決定</button><div id="qm"></div>
+     <p class="sub" style="margin-top:14px">※ 特訓アプリでまだ暗証番号を決めていない場合も、ここで新しく決めてOKです。そのあと出てくる「つなぐリンク」を子どものLINEに送ってください。</p></div>`;
+    $('qok').onclick=()=>{const a=$('q1').value;if(!/^\d{4}$/.test(a)){$('qm').innerHTML='<div class="fb ng">4けたの数字を入れてください</div>';return}if(a!==$('q2').value){$('qm').innerHTML='<div class="fb ng">2回の番号がちがいます</div>';return}
+      try{localStorage.setItem(K,sig('pin'+a))}catch(_){}papaPage()};return}
+  const md=k=>`${+k.slice(5,7)}/${+k.slice(8)}`,tk=today();
+  const url=c=>location.origin+location.pathname+'?c='+c+'&openExternalBrowser=1';
+  const send=(c,head)=>{const t=`${head}\n${url(c)}`;$('out').innerHTML=`<div class="card" style="margin-top:10px"><p style="margin:0 0 8px"><b>送る準備ができました</b></p>
+     <a class="big" style="display:block;text-align:center;text-decoration:none;background:#06c755;color:#fff;padding:16px;border-radius:14px;font-weight:800;box-sizing:border-box" href="https://line.me/R/share?text=${encodeURIComponent(t)}">LINEで子どもに送る</a>
+     <button class="wide" id="ocp" style="margin-top:8px">リンクをコピーする</button><p class="sub" style="margin:8px 0 0">子どもがリンクをタップすると、特訓アプリに届きます。</p></div>`;
+    $('ocp').onclick=()=>{try{navigator.clipboard.writeText(t);toast('コピーしました')}catch(_){toast('コピーできませんでした')}};$('out').scrollIntoView({behavior:'smooth'})};
+  v.innerHTML=`${hero('doya','おうちの人用のリモコンなのだ。ここで作ったリンクをLINEで送ると、子どものスマホをさわらずに伝言や設定ができるのだ。')}
+   <h2>✉️ ガバ博士に伝言をたのむ</h2><div class="card">
+     <div class="tools" style="margin:0 0 6px">${['今日もがんばってるね！見てるよ','病み上がりなのにえらい！むりするなよ','明日のテスト、いつもどおりでいいぞ！','今度の休み、何して遊ぶか考えといて！'].map(t=>`<button class="mpre">${t}</button>`).join('')}</div>
+     <textarea id="mtxt" maxlength="80" rows="3" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #ccc" placeholder="伝言（80字まで）"></textarea>
+     <button class="wide" id="msend" style="margin-top:6px">伝言のリンクを作る</button></div>
+   <h2>😷 おやすみの日</h2><div class="card"><p class="sub" style="margin:0 0 6px">体調不良の日に。やらなくても連続記録がとぎれません（7日前までさかのぼれます）。</p>
+     <input id="rd" type="date" value="${tk}" style="font-size:16px;padding:6px"> <div class="tools" style="margin:8px 0 0"><button id="ron">おやすみの日にする</button><button id="roff">取り消す</button></div></div>
+   <h2>📋 1日のメニュー</h2><div class="card"><div class="tools" style="margin:0"><button id="pn">ふつう（算数20分・国語1題・英単語10分）</button><button id="pp">しっかり（算数30分・国語2題・英単語15分）</button></div></div>
+   <div id="out"></div>
+   <h2>🔗 はじめて使うとき</h2><div class="card"><p class="sub" style="margin:0 0 6px">特訓アプリでまだ暗証番号を決めていなかった場合だけ、最初にこれを送ってください（すでに決めてある場合は不要です）。</p><button class="wide" id="pair">つなぐリンクを作る</button>
+     <button class="wide" id="preset" style="margin-top:8px;background:#fff">このスマホの暗証番号を入れなおす</button></div>`;
+  document.querySelectorAll('.mpre').forEach(b=>b.onclick=()=>{$('mtxt').value=b.textContent});
+  $('msend').onclick=()=>{const t=$('mtxt').value.trim().slice(0,80);if(!t){toast('伝言を入れてください');return}send(mkCode({t:'msg',text:t,id:Date.now().toString(36)},ph),'📮 ガバ博士より：おうちの人から伝言がとどいたのだ！タップして受け取るのだ')};
+  const rest=on=>{const d=$('rd').value;if(!d)return;if(dayDiff(d,tk)>7||dayDiff(d,tk)<0){toast('今日から7日前までの日をえらんでください');return}send(mkCode({t:'rest',d,on,ts:Date.now()},ph),on?`😷 ${md(d)}を「おやすみの日」にするリンクです。タップしてね`:`${md(d)}の「おやすみの日」を取り消すリンクです。タップしてね`)};
+  $('ron').onclick=()=>rest(true);$('roff').onclick=()=>rest(false);
+  $('pn').onclick=()=>send(mkCode({t:'plan',v:'normal',ts:Date.now()},ph),'📋 特訓のメニューを「ふつう」にするリンクです。タップしてね');
+  $('pp').onclick=()=>send(mkCode({t:'plan',v:'plus',ts:Date.now()},ph),'💪 特訓のメニューを「しっかり」にするリンクです。タップしてね');
+  $('pair').onclick=()=>send(b64e({t:'pair',ph})+'.0','🔗 特訓アプリとおうちの人のスマホをつなぐリンクです。タップしてね');
+  $('preset').onclick=()=>{try{localStorage.removeItem(K)}catch(_){}papaPage()};
+}
+const QP=new URLSearchParams(location.search);
+if(QP.has('papa')){papaPage()}
+else{
 applyPlan();
+let codeRes=null,codeAway=null;if(QP.get('c')){if(!Object.keys(S.days||{}).length&&!S.pin&&(()=>{try{return b64d(QP.get('c').split('.')[0]).t!=='pair'}catch(_){return true}})())codeAway=location.href;else codeRes=useCode(QP.get('c'));try{history.replaceState(null,'',location.pathname)}catch(_){}}
 home();
+if(codeRes)setTimeout(()=>codeResult(codeRes),600);
+if(codeAway){const e=document.createElement('div');e.className='okr';e.innerHTML=`<div class="gd">${face('shock')}</div><h1>ここじゃないのだ！</h1><p>このページは、いつもの特訓アプリとはべつの場所で開いているのだ。<br>①下のボタンでコピーする<br>②いつもの特訓アプリを開く<br>③「📮 おうちの人からのリンクを受け取る」を押す<br>…で受け取れるのだ！</p><button class="big" id="awc" style="max-width:320px">📋 コピーする</button><button class="wide" id="awx" style="max-width:320px;margin-top:8px;background:#fff">とじる</button>`;document.body.appendChild(e);
+  $('awc').onclick=()=>{try{navigator.clipboard.writeText(codeAway);toast('コピーしたのだ！')}catch(_){toast('コピーできなかったのだ')}};$('awx').onclick=()=>e.remove()}
+}
 (async()=>{if(TS.ok)return;
   try{const r=await fetch(location.href.split('#')[0].split('?')[0]+'?t='+Date.now(),{method:'HEAD',cache:'no-store'});const h=r.headers.get('Date');
     if(h){TS.off=new Date(h).getTime()-Date.now();TS.ok=true;
