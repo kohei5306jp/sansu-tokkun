@@ -347,7 +347,7 @@ const allDone=(L,k)=>{if(!NEWM(k))return (L.sec||0)>=1800;const g=L.goal||{m:120
 function tick(){const L=dlog(),t=$('timer'),sec=MODE==='koku'?(L.secK||0):MODE==='eng'?(L.secE||0):mSec(L),goal=MODE==='koku'?0:MODE==='eng'?GE:MGOAL();
   t.textContent=mmss(sec);t.classList.toggle('over',goal>0&&sec>=goal);document.querySelectorAll('.gnow').forEach(e=>e.textContent=Math.floor(sec/60));document.querySelectorAll('.gfill').forEach(e=>e.style.width=(goal?Math.min(100,sec/goal*100):0)+'%')}
 setInterval(()=>{
-  if(!MODE||document.hidden)return;const s=S.sess||S.test;if(MODE==='math'&&!s)return;
+  if(!MODE||document.hidden)return;const s=S.sess||S.test||MINI;if(MODE==='math'&&!s)return;
   const idle=(Date.now()-lastAct)/1000>IDLE;$('timer').classList.toggle('idle',idle);
   if(idle){$('timer').textContent='⏸ '+$('timer').textContent.replace('⏸ ','');return}
   if(MODE==='math'&&s.day>0&&!s.res){const d=S.days[s.day]=S.days[s.day]||{};d.sec=(d.sec||0)+1}
@@ -816,10 +816,56 @@ function kStats(){const by={};Object.values(KK().done).forEach(d=>(d.res||[]).fo
 function kSpeed(){const arr=Object.entries(KK().done).filter(([id,d])=>d.readSec).map(([id,d])=>kLen(PASS.find(x=>x.id===id))/d.readSec*60);return arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length):0}
 
 /* ========== 今日のメニュー（12/8から） ========== */
+/* ========== ミニ授業：1より小さい数でわる ========== */
+let MINI=null;
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+function miniNeed(){const mm=(S.mini||{}).dec1;if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<3)return false;
+  if(monsters().includes('spd5'))return true;let n=0;const d=new Date(now());
+  for(let i=0;i<4;i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if((x.g==='dec1'||x.g==='spd5')&&(x.mis||[]).some(m=>String(m).startsWith('e|')))n++});d.setDate(d.getDate()-1)}
+  return n>=2}
+function dots(n,half,grp){let h='',x=8;for(let i=0;i<n;i++){const c=grp&&Math.floor(i/grp)%2?'#ffb84d':'#ff7a59';
+  h+=half?`<circle cx="${x+14}" cy="22" r="14" fill="#ffd3c4" stroke="#ff7a59" stroke-width="2"/><path d="M${x+14} 8 v28" stroke="#1d1b16" stroke-width="2" stroke-dasharray="3 2"/>`
+   :`<circle cx="${x+14}" cy="22" r="14" fill="${c}"/>`;x+=34+(grp&&(i+1)%grp===0?10:0)}
+  return `<svg viewBox="0 0 ${x+8} 44" style="width:100%;max-width:360px;display:block;margin:8px auto">${h}</svg>`}
+function miniQs(){const q=[],A=[6,8,12,15,20,24,30,36];
+  const W=[
+   ['1mの重さが0.4kgのパイプがある。1kgだと何mになる？','1 ÷ 0.4','1mより',1,'1kgのほうが重いから、パイプは1mより長くなる。0.4でわると答えは大きくなるのだ'],
+   ['0.5時間で30km進んだ。1時間だと何km進む？','30 ÷ 0.5','30kmより',1,'0.5時間（30分）で30kmなら、1時間ではもっと進む。0.5でわると2倍なのだ'],
+   ['1Lで0.6m²ぬれるペンキがある。1m²ぬるには何Lいる？','1 ÷ 0.6','1Lより',1,'1Lでは0.6m²しかぬれないから、1m²には1Lより多くいるのだ'],
+   ['時速40kmで0.5時間走った。進んだ道のりは？','40 × 0.5','40kmより',0,'1時間で40kmだから、半分の時間ならそれより少ない。×0.5は小さくなるのだ'],
+   ['20分（1/3時間）で12km進んだ。時速は？','12 ÷ 1/3','12kmより',1,'20分で12kmなら、1時間（60分）ではもっと進む。1より小さい数でわると大きくなるのだ'],
+   ['1Lで12km走る車がある。0.5Lだと何km走る？','12 × 0.5','12kmより',0,'ガソリンが1Lより少ないから、走れる道のりも短くなるのだ']];
+  for(let i=0;i<3;i++){const a=pk(A),d=pk([0.5,0.25,0.2,0.8]);q.push({q:`${a} ÷ ${d}`,b:`${a}より`,a:1,w:`${d}は1より小さい。${a}の中に${d}は${a}こよりたくさん入るから、答えは大きくなるのだ（${a} ÷ ${d} ＝ ${+(a/d).toFixed(2)}）`})}
+  {const a=pk(A),d=pk([2,3,4,1.5]);q.push({q:`${a} ÷ ${d}`,b:`${a}より`,a:0,w:`${d}は1より大きい。わる数が1より大きいと、答えは小さくなるのだ（${a} ÷ ${d} ＝ ${+(a/d).toFixed(2)}）`})}
+  {const a=pk(A),d=pk([0.5,0.25]);q.push({q:`${a} × ${d}`,b:`${a}より`,a:0,w:`かけ算はわり算と逆！1より小さい数をかけると、答えは小さくなるのだ（${a} × ${d} ＝ ${+(a*d).toFixed(2)}）`})}
+  shuffle(W).slice(0,3).forEach(x=>q.push({q:x[0],f:x[1],b:x[2],a:x[3],w:x[4]}));
+  return shuffle(q)}
+function mini(){MODE='math';MINI={st:0,qs:miniQs(),i:0,ok:0,miss:false};$('view').onclick=null;
+  $('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='3分ミニ授業';lastAct=Date.now();tick();miniPage()}
+function miniPage(){const M=MINI,v=$('view');
+  const pages=[
+   ()=>hero('doya','今日は特別授業なのだ！テーマは「わり算なのに答えが大きくなる？」。計算はしなくていいのだ。')+`<div class="card"><p><b>① 6 ÷ 2</b>　6このあめを、<b>2こずつ</b>ふくろに入れると？</p>${dots(6,false,2)}<p>→ <b>3ふくろ</b>。答えは6より<b style="color:#2a7">小さく</b>なった。</p></div>`,
+   ()=>hero('shock','じゃあ、0.5でわるとどうなるのだ…？')+`<div class="card"><p><b>② 6 ÷ 0.5</b>　6このあめを、<b>半分（0.5こ）ずつ</b>配ると？</p>${dots(6,true)}<p>1こから2人に配れるから → <b>12人</b>！答えは6より<b style="color:#e0322b">大きく</b>なった。</p></div>`,
+   ()=>hero('king','これがワシの必殺ルールなのだ！')+`<div class="card" style="font-size:18px;line-height:1.9"><p style="margin:0">わる数が<b>1より大きい</b> → 答えは<b style="color:#2a7">小さくなる</b></p><p style="margin:0">わる数が<b>1より小さい</b> → 答えは<b style="color:#e0322b">大きくなる</b></p><p style="margin:8px 0 0;font-size:15px">⚠ かけ算は逆。×0.5は小さくなる！</p></div><p class="sub">つぎは、答えが「大きくなるか・小さくなるか」を当てるだけ。計算しないでOKなのだ！</p>`];
+  if(M.st<3){v.innerHTML=pages[M.st]()+`<button class="big" id="mnx">${M.st<2?'つぎへ ▶':'問題にちょうせん ▶'}</button>`;$('mnx').onclick=()=>{M.st++;miniPage()};return}
+  if(M.i<M.qs.length){const x=M.qs[M.i];
+    v.innerHTML=`<div class="goal"><div class="gl"><span>当てるだけ問題 ${M.i+1} / ${M.qs.length}</span><span>⭕ ${M.ok}</span></div></div>
+     <div class="card"><div class="qtxt" style="font-size:${x.f?18:30}px">${esc(x.q)}</div>${x.f?`<p class="sub">式は <b>${esc(x.f)}</b></p>`:''}<p style="margin:10px 0 0"><b>答えは、${esc(x.b)}…</b></p></div>
+     <div class="fopts" id="mop" style="grid-template-columns:1fr 1fr"><button data-a="1">⬆ 大きくなる</button><button data-a="0">⬇ 小さくなる</button></div><div id="mfb"></div>`;
+    $('mop').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+      if(+b.dataset.a===x.a){if(!M.miss)M.ok++;M.miss=false;$('mop').querySelectorAll('button').forEach(z=>z.disabled=true);b.classList.add('ok');
+        $('mfb').innerHTML=`<div class="fb ok"><b>せいかい！</b><br>${esc(x.w)}</div><button class="big" id="mnx">つぎへ ▶</button>`;$('mnx').onclick=()=>{M.i++;miniPage()}}
+      else{M.miss=true;b.classList.add('x');const bs=$('mop').querySelectorAll('button');bs.forEach(z=>z.disabled=true);
+        $('mfb').innerHTML=`<div class="fb ng"><b>逆なのだ！</b> わる数（かける数）は1より大きい？小さい？ もう一回考えてみて。</div>`;setTimeout(()=>bs.forEach(z=>{if(!z.classList.contains('x'))z.disabled=false}),2000)}};
+    return}
+  const n=M.qs.length,pass=M.ok>=n-1;S.mini=S.mini||{};S.mini.dec1={date:today(),sc:M.ok,n,pass};const L=dlog();L.mini={sc:M.ok,n};save();MINI=null;MODE=null;
+  v.innerHTML=hero(pass?'king':'doya',pass?`${M.ok} / ${n}問！ルールをつかんだのだ！これで速さの問題もこわくないのだ。`:`${M.ok} / ${n}問。おしい！ルールをもう一回見ておくのだ。また今度ちょうせんなのだ。`)+
+   `<div class="card" style="line-height:1.8"><p style="margin:0">わる数が1より小さい → 答えは<b style="color:#e0322b">大きくなる</b></p><p style="margin:0">（例）0.5でわる＝2倍、0.25でわる＝4倍</p></div><button class="big" id="mhm">ホームへ ▶</button>`;
+  if(pass)party('🎓 ミニ授業クリア！');$('mhm').onclick=home}
 function menu(L,sk,mathBtn){
   const m=Math.floor((L.secM||0)/60),e=Math.floor((L.secE||0)/60),kd=!!L.kDone,kn=L.kN||(L.kDone?1:0),all=allDone(L);
   const row=(ic,nm,val,pct,done,id,lab)=>`<div class="mrow"><span class="mic">${ic}</span><span class="mnm"><b>${nm}</b><span class="sub">${val}</span><span class="gbar"><i style="width:${pct}%"></i></span></span><span>${done?'✅':''}</span></div>${id?`<button class="big mbtn" id="${id}">${lab}</button>`:''}`;
-  const mb=mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'';
+  const mb=(miniNeed()?(setTimeout(()=>{const b=$('mini0');if(b)b.onclick=mini},0),'<button class="big mbtn" id="mini0" style="background:#ffe9a8">🎓 3分ミニ授業（今日のおすすめ）▶</button>'):'')+(mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'');
   return `<div class="goal"><div class="gl"><span>今日のメニュー ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span>${all?'🏆 ぜんぶたっせい':''}</span></div>
    ${isRest()?'<p class="sub" style="margin:6px 0 0">😷 今日は「おやすみの日」。むりしないでね。やらなくても連続記録はとぎれないよ。</p>':''}
    ${S.plan==='plus'?'<p class="sub" style="margin:6px 0 0">💪 しっかりモード中</p>':''}
@@ -858,7 +904,7 @@ function okaeri(why){const first=!S.okaeri,sick=why==='rest';
     };
   };
 }
-function home(){
+function home(){MINI=null;
   {const bd=backDay();if(bd){S.okShown=today();save();setTimeout(()=>okaeri(bd),300)}}
   MODE=null;$('view').onclick=null;
   S.sess&&S.sess.phase==='done'&&(S.sess=null);
@@ -1146,7 +1192,7 @@ function analyze(items){
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
@@ -1245,7 +1291,7 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
   Object.entries(by).forEach(([g,oks])=>{const k=S.sk&&S.sk[g];if(['jik1','jik2','jik3','spd2','spd3'].includes(g)&&oks.every(x=>x)&&(!k||k.state!=='weak'))S.lv[g]=2});S.mig2=1;save()}
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
-window.__tk=()=>S;
+window.__tk=()=>S;window.__mini=()=>MINI;window.__dt=()=>dayText(today());
 applyPlan();
 home();
 (async()=>{if(TS.ok)return;
