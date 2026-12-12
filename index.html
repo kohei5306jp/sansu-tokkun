@@ -58,6 +58,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounde
 .bd i{display:block;font-style:normal;font-size:26px}
 .bd.off{opacity:.38;filter:grayscale(1)}
 .okr{position:fixed;inset:0;z-index:30;background:#16142a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;overflow:hidden}
+.okr .env{font-size:84px;cursor:pointer;animation:envb 1s ease-in-out infinite;background:none;border:0;padding:0}
+@keyframes envb{50%{transform:translateY(-14px) rotate(-8deg)}}
+.okr .slide svg{animation:slidein .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slidein{from{transform:translateX(-120vw) rotate(-30deg)}}
+.okr .letter{background:#fffdf3;color:#1d1b16;border-radius:14px;padding:16px 18px;font-size:20px;font-weight:700;line-height:1.6;max-width:330px;width:100%;box-shadow:0 6px 0 #c9b98a;margin:6px 0 10px;white-space:pre-wrap;word-break:break-all}
+.okr .rep{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:330px}
+.okr .rep button{font-size:16px;padding:12px 6px;border-radius:12px;border:2px solid #fff;background:#2c2950;color:#fff;font-weight:700}
 .okr h1{font-size:30px;margin:0 0 6px;color:var(--sun)}
 .okr .gd svg{width:170px;height:170px}
 .okr .call{font-size:34px;font-weight:900;height:48px;margin:8px 0;color:#ffd23f;text-shadow:0 3px 0 #b8860b}
@@ -904,8 +911,31 @@ function okaeri(why){const first=!S.okaeri,sick=why==='rest';
     };
   };
 }
+/* ========== ガバ博士の伝言（おうちの人→子ども） ========== */
+const MSG_IN=['おうちの人から伝言をあずかってるのだ！……あれ、どこにしまったのだ……（ゴソゴソ）あった！おしりのポケットだったのだ。',
+ '郵便屋さんのかわりに、ワシが走って届けに来たのだ！（ぜーぜー）ワシ、算数より走るほうが苦手なのだ……。',
+ '伝言なのだ！とちゅうで、おやつと交換しようかちょっとだけ迷ったのだ。でもワシはえらいから、ちゃんと届けたのだ。',
+ '伝言を読む前に、のどの調子をととのえるのだ。あー、あー、ガバガバ〜。……よし！',
+ 'たいへんなのだ！おうちの人から、ひみつの手紙なのだ！ワシ、まだ中身は見てないのだ。（ほんとは3回読んだのだ）',
+ '伝言なのだ！なくさないように、ゆうべは、まくらの下に入れて寝たのだ。ちょっとしわしわなのだ。'];
+const MSG_OUT=['いい伝言なのだ……。ワシ、ちょっと泣いたのだ。（なみだはオイルなのだ）','ワシにも、だれか伝言くれないかなぁ……。（チラッ）',
+ 'この伝言、ワシの宝物ボックスに入れとくのだ。となりは、ワシの好きなネジなのだ。','よーし、ワシもやる気が出てきたのだ！きみより先に、算数やっちゃおうかな。（できないのだ）',
+ '伝言のおれいに、ワシのモノマネ。……「時速って何？」（←去年のワシ）'];
+const MSG_REP=['😄 うれしい！','💪 がんばる！','😂 ウケる','🥰 ありがとう！'];
+let MSGON=false;
+function msgShow(){const M=S.msg;if(!M||M.shown||MSGON||document.querySelector('.okr'))return;MSGON=true;
+  const e=document.createElement('div');e.className='okr';
+  e.innerHTML=`<div class="spot"></div><div class="gd slide">${face('doya')}</div><p id="mm1">${esc(pk(MSG_IN))}</p><button class="env" id="menv" aria-label="手紙をひらく">✉️</button><p class="sub" style="color:#ccc">タップしてひらく</p>`;
+  document.body.appendChild(e);
+  $('menv').onclick=()=>{const g=e.querySelector('.gd');g.classList.remove('slide');g.innerHTML=face('king');
+    e.innerHTML=e.innerHTML.replace(/<p id="mm1">[\s\S]*$/,'')+`<p>📮 おうちの人より</p><div class="letter">${esc(M.t)}</div><p>${esc(pk(MSG_OUT))}</p><p class="sub" style="color:#ccc">おうちの人に、返事をとどけるのだ！</p><div class="rep">${MSG_REP.map((r,i)=>`<button data-r="${i}">${r}</button>`).join('')}</div>`;
+    e.querySelector('.rep').onclick=ev=>{const b=ev.target.closest('[data-r]');if(!b)return;M.shown=today();M.reply=MSG_REP[+b.dataset.r];M.rdate=today();M.rtime=hm();
+      const L=dlog();(L.msgs=L.msgs||[]).push({t:M.t,r:M.reply});save();
+      e.querySelector('.rep').outerHTML=`<p style="font-size:20px"><b>「${esc(M.reply)}」</b>って、ちゃんと届けとくのだ！</p><button class="big" id="mok" style="max-width:320px">👍 OK！</button>`;
+      $('mok').onclick=()=>{e.remove();MSGON=false;home()}}};
+}
 function home(){MINI=null;
-  {const bd=backDay();if(bd){S.okShown=today();save();setTimeout(()=>okaeri(bd),300)}}
+  {const bd=backDay();if(bd){S.okShown=today();save();setTimeout(()=>okaeri(bd),300)}else if(S.msg&&!S.msg.shown)setTimeout(msgShow,400)}
   MODE=null;$('view').onclick=null;
   S.sess&&S.sess.phase==='done'&&(S.sess=null);
   if(S.sess&&S.sess.day===0&&curFloor()[1]==='today')S.sess=null;
@@ -1196,7 +1226,7 @@ function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
-  return `\n■ 国語\n${kk||'・まだ'}\n■ 英単語\n・${Math.floor((L.secE||0)/60)}分 といた問題${en.n}問（1回で正解${en.ok}）・新しく習った${L.enNew||0}語・覚えた単語の合計${learnedN()}語${miss.length?`\n・まちがえた単語：${miss.join(', ')}`:''}`}
+  return `\n■ 国語\n${kk||'・まだ'}\n■ 英単語\n・${Math.floor((L.secE||0)/60)}分 といた問題${en.n}問（1回で正解${en.ok}）・新しく習った${L.enNew||0}語・覚えた単語の合計${learnedN()}語${miss.length?`\n・まちがえた単語：${miss.join(', ')}`:''}${(L.msgs||[]).length?'\n■ 伝言への返事\n'+L.msgs.map(m=>`・「${m.t.slice(0,20)}${m.t.length>20?'…':''}」→ ${m.r}`).join('\n'):''}`}
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
@@ -1260,6 +1290,12 @@ function report(){
    <h2>報告が本物かチェック</h2><p class="sub">LINEで届いた報告をまるごと貼りつけると、書きかえられていないか確認できます（おうちの人のスマホでこのページを開いても使えます）。</p>
    <textarea id="vt" placeholder="ここに報告を貼りつけ"></textarea><button class="wide" id="vf" style="margin-top:8px">チェックする</button><div id="vr"></div>
    ${S.pinNg?`<p class="sub">⚠ 暗証番号のまちがい：これまでに${S.pinNg}回</p>`:''}
+   <h2>ガバ博士に伝言をたのむ</h2><div class="card">
+     <p class="sub" style="margin:0 0 6px">次にアプリを開いたとき、ガバ博士が届けてくれます（1回だけ）。子どもは返事をえらべます。</p>
+     ${S.msg?`<p style="margin:0 0 8px">前の伝言：「${esc(S.msg.t)}」<br>${S.msg.shown?`→ 返事：<b>${esc(S.msg.reply||'')}</b>（${+S.msg.rdate.slice(5,7)}/${+S.msg.rdate.slice(8)} ${esc(S.msg.rtime||'')}）`:'→ まだ届いていません'}</p>`:''}
+     <div class="tools" style="margin:0 0 6px">${['今日もがんばってるね！見てるよ','病み上がりなのにえらい！むりするなよ','今度の休み、何して遊ぶか考えといて！'].map(t=>`<button class="mpre">${t}</button>`).join('')}</div>
+     <textarea id="mtxt" maxlength="80" rows="3" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #ccc" placeholder="伝言（80字まで）"></textarea>
+     <button class="wide" id="msend" style="margin-top:6px">✉️ ガバ博士にたのむ</button></div>
    <h2>1日のメニュー</h2><div class="card">
      <p style="margin:0 0 8px">いま：<b>${(PLANS[S.plan]||PLANS.normal).lab}</b>（${(PLANS[S.plan]||PLANS.normal).d}）</p>
      <div class="tools" style="margin:0"><button id="pnorm" ${S.plan!=='plus'?'disabled':''}>ふつうにする</button><button id="pplus" ${S.plan==='plus'?'disabled':''}>しっかりにする</button></div>
@@ -1275,6 +1311,8 @@ function report(){
   $('vf').onclick=()=>{const r=verify($('vt').value);$('vr').innerHTML=r===null?'<div class="fb ng">確認コードが見つかりません。報告をまるごと貼りつけてください。</div>':r?'<div class="fb ok"><b>✅ 本物です</b>（アプリが作った報告のままです）</div>':'<div class="fb ng"><b>❌ 書きかえられています</b>（数字や文字が変わっています）</div>'};
   const two=(id,fn)=>{$(id).onclick=()=>{const b=$(id);if(b.dataset.c){fn()}else{b.dataset.c='1';b.textContent='もう一度タップで実行'}}};
   two('unl',()=>{S.unlock[n]=true;save();toast(`B${n}Fをひらきました`);home()});
+  document.querySelectorAll('.mpre').forEach(b=>b.onclick=()=>{$('mtxt').value=b.textContent});
+  $('msend').onclick=()=>{const t=$('mtxt').value.trim().slice(0,80);if(!t){toast('伝言を入れてください');return}S.msg={t,date:today()};save();toast('ガバ博士にたのみました！');report()};
   $('pnorm').onclick=()=>{S.plan='normal';applyPlan();save();toast('ふつうモードにしました');report()};
   $('pplus').onclick=()=>{S.plan='plus';applyPlan();save();toast('しっかりモードにしました');report()};
   document.querySelectorAll('.prs').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.rest=S.rest||{};if(isRest(k))delete S.rest[k];else S.rest[k]=true;save();toast(isRest(k)?`${+k.slice(5,7)}/${+k.slice(8)}をおやすみの日にしました`:'取り消しました');report()});
