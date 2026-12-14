@@ -477,7 +477,7 @@ function testEnd(){
   S.lv=S.lv||{};Object.entries(by).forEach(([g,oks])=>{if(!LVOK.includes(g))return;const k=S.sk&&S.sk[g];
     if(oks.every(x=>x)&&(!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;adj.push(`📈 ${SKN[g][0]} ${SKN[g][2]}はレベル2へ！数字が少しむずかしくなるよ`)}
     else if(oks.some(x=>!x)&&LV(g)>1){S.lv[g]=1;adj.push(`↩️ ${SKN[g][2]}はレベル1にもどす`)}});
-  const rec={date:T.date,sc,n,sec:dlog().sec-(T.sec0||0),items:T.res,adj};
+  const rec={date:T.date,sc,n,sec:tSec({items:T.res}),items:T.res,adj};
   S.tests=S.tests||[];S.tests.push(rec);if(S.testOpen===T.date)delete S.testOpen;S.test=null;save();
   testResult(rec,true);
 }
@@ -494,9 +494,11 @@ function testResult(r,fresh){
    <button class="big" id="tsend">📤 テスト結果をおうちの人に送る</button><button class="wide" id="thm" style="margin-top:8px">ホームへ</button>`;
   $('tsend').onclick=()=>shareT(signed(testText(r)));$('thm').onclick=home;window.scrollTo(0,0);
 }
+// テストの時間は1問ずつの時間（Date.now()の差）の合計。画面の自動ロック中はタイマーが止まり、少なく出ていたため（12/14）
+const tSec=r=>(r.items||[]).reduce((a,x)=>a+(x.s||0),0);
 function testText(r){
   const by={};r.items.forEach(x=>{const b=by[x.g]=by[x.g]||[0,0];b[1]++;if(x.ok)b[0]++});
-  return `【博士の挑戦状（週1テスト）】${+r.date.slice(5,7)}/${+r.date.slice(8)}\n点数：${r.sc}/${r.n}（${Math.round(r.sc/r.n*100)}%）\n時間：${Math.floor((r.sec||0)/60)}分\n■ 技ごと\n${ORDER.filter(g=>by[g]).map(g=>`・${SKN[g][2]}：${by[g][0]}/${by[g][1]}`).join('\n')}\n■ まちがえた問題\n${r.items.filter(x=>!x.ok).map(x=>`・${x.q} → ${x.typed}（正解 ${x.ex}）${x.mis?` まちがい方「${x.mis}」`:''} ${x.s}秒`).join('\n')||'なし'}\n■ 自動調整\n${r.adj.join('\n')||'なし'}`;
+  return `【博士の挑戦状（週1テスト）】${+r.date.slice(5,7)}/${+r.date.slice(8)}\n点数：${r.sc}/${r.n}（${Math.round(r.sc/r.n*100)}%）\n時間：${(t=>`${Math.floor(t/60)}分${t%60}秒（1問平均${Math.round(t/(r.n||1))}秒）`)(tSec(r))}\n■ 技ごと\n${ORDER.filter(g=>by[g]).map(g=>`・${SKN[g][2]}：${by[g][0]}/${by[g][1]}`).join('\n')}\n■ まちがえた問題\n${r.items.filter(x=>!x.ok).map(x=>`・${x.q} → ${x.typed}（正解 ${x.ex}）${x.mis?` まちがい方「${x.mis}」`:''} ${x.s}秒`).join('\n')||'なし'}\n■ 自動調整\n${r.adj.join('\n')||'なし'}`;
 }
 
 /* ========== 英単語（中1レベル） ========== */
@@ -1023,9 +1025,13 @@ function monList(){
 /* ========== 1日のながれ ========== */
 const PH=['warm','point','prac','boss'],PHN=['ウォームアップ','ポイント','練習','ボス'];
 function warmFor(n){if(n===1)return ['w60','w60','w60'];const pool=[];for(let d=Math.max(1,n-2);d<n;d++)pool.push(...DAYS[d-1].g);const w=shuffle(pool).slice(0,3);const c=dueCheck();if(c)w[0]=c;return w}
+// ヒックリカエサズ（分数のわり算の計算）が苦手の間は、その日の算数の最初に「ひっくり返してかける」を3問（12/14テストをもとに追加）
+const FLIPN=3,flipNeed=()=>{const k=S.sk&&S.sk.frd2;return !!(k&&k.state==='weak')&&!dlog().flip};
 function startDay(n){
   const replay=!!(S.days[n]&&S.days[n].done);
-  const c=dueCheck();S.sess={day:n,phase:'warm',i:0,replay,list:warmFor(n).map((g,i)=>({g,...GEN[g](),rev:i===0&&g===c})),log:[]};
+  const c=dueCheck();let wl=warmFor(n).map((g,i)=>({g,...GEN[g](),rev:i===0&&g===c}));
+  if(flipNeed()){dlog().flip=true;wl=[...Array(FLIPN)].map((_,i)=>({g:'frd2',...GEN.frd2(),mon:true,flip:i+1})).concat(wl)}
+  S.sess={day:n,phase:'warm',i:0,replay,list:wl,log:[]};
   S.days[n]=S.days[n]||{};save();resume();
 }
 // 苦手と、習ったほかの技を交互・まぜこぜに出す（×か÷かを毎回自分で決めさせるため）
@@ -1036,8 +1042,9 @@ function nextExtra(pool,last){const c=dueCheck();if(c)return {g:c,rev:true};
   return {g,mon:ms.includes(g)}}
 function startExtra(){
   const doneF=DAYS.map((d,i)=>i+1).filter(n=>S.days[n]&&S.days[n].done).slice(-2),pool=[];doneF.forEach(n=>pool.push(...DAYS[n-1].g));
-  const x=nextExtra(pool);
-  S.sess={day:0,phase:'extra',i:0,pool:[...new Set(pool)],list:[{...x,...GEN[x.g]()}],log:[]};save();resume();
+  let x=nextExtra(pool),flip=0;
+  if(flipNeed()&&!x.rev){dlog().flip=true;x={g:'frd2',mon:true,flip:1};flip=FLIPN-1}
+  S.sess={day:0,phase:'extra',i:0,pool:[...new Set(pool)],list:[{...x,...GEN[x.g]()}],log:[],flip};save();resume();
 }
 function resume(){
   MODE='math';const s=S.sess;$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');lastAct=Date.now();
@@ -1071,7 +1078,7 @@ function item(){
   const eneed=!!(p.E&&SKN[p.g]&&(p.rev||(S.sk&&S.sk[p.g]&&S.sk[p.g].state==='weak'))),pneed=!!(p.pre&&fneed);I.pre=pneed;
   const slips=(((S.log||{})[today()]||{}).it||[]).filter(x=>x.g===p.g&&x.st==='slip').length;
   const meet=slips>=3&&SKN[p.g]?`<div class="fb ng" style="margin-top:0"><b>🧠 作戦会議なのだ！</b> 「${esc(SKN[p.g][2])}」で、見当や式のまちがいが今日${slips}回。あせらず、問題文を1文ずつ読もう。<br>💡 ${esc(SKN[p.g][3])}</div>`:'';
-  $('view').innerHTML=stepsBar()+meet+`<div class="card"><div class="qtag"><span>${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
+  $('view').innerHTML=stepsBar()+meet+`<div class="card"><div class="qtag"><span>${p.flip&&!p.twin?`🔄 ひっくり返し特訓 ${p.flip}/${FLIPN}　`:''}${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
    ${pneed?`<div class="fstep" id="prebox"><p>🪜 ステップ1：${esc(p.pre.t||'まず時間になおそう')}</p><div class="qtxt" style="font-size:19px">${fr(p.pre.q)}</div></div>`:''}
    ${eneed?`<div class="fstep ${pneed?'hide':''}" id="estep"><p>🔍 見当チェック：${esc(p.E.q)}</p><div class="fopts" style="grid-template-columns:1fr 1fr">${shuffle(p.E.o.map((t,v)=>[v,t])).map(([v,t])=>`<button data-e="${v}">${esc(t)}</button>`).join('')}</div><div id="emsg"></div></div>`:''}
@@ -1158,7 +1165,7 @@ function done(st){
     const reached=mSec(L)>=MGOAL();
     $('fb').innerHTML=`<div class="fb ${st==='giveup'?'ng':'ok'}"><b>${st==='giveup'?'答えはこちら':pick2(st)}</b><br>${fr(p.ex)}${twinMsg}</div>${monMsg}${reached?'<div class="fb ok"><b>🎉 今日の算数、たっせい！</b> おわってもいいし、つづけてもいいよ。</div>':''}<div class="tools" style="margin-top:0"><button id="ex1">おわる</button><button class="big" id="nx" style="min-height:50px;font-size:17px">つぎの問題 →</button></div>`;
     $('pad').classList.add('hide');$('hintB').parentElement.classList.add('hide');
-    $('nx').onclick=()=>{const x=twin?{g:p.g,twin:true,mon:p.mon}:nextExtra(s.pool,p.g);s.list.push({...x,...GEN[x.g]()});s.i++;save();item()};
+    $('nx').onclick=()=>{const x=twin?{g:p.g,twin:true,mon:p.mon,flip:p.flip}:s.flip>0?{g:'frd2',mon:true,flip:FLIPN-(--s.flip)}:nextExtra(s.pool,p.g);s.list.push({...x,...GEN[x.g]()});s.i++;save();item()};
     $('ex1').onclick=()=>{S.sess=null;save();home()};
     $('nx').scrollIntoView({block:'nearest'});save();return;
   }
