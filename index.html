@@ -58,6 +58,40 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounde
 .bd i{display:block;font-style:normal;font-size:26px}
 .bd.off{opacity:.38;filter:grayscale(1)}
 .okr{position:fixed;inset:0;z-index:30;background:#16142a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;overflow:hidden}
+.gbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:8px 0 4px;padding:12px 16px;border-radius:16px;border:3px solid #1d1b16;background:linear-gradient(135deg,#ff7ab6,#ffd23f 50%,#5ce1ff);font-weight:900;font-size:17px;color:#1d1b16;box-shadow:0 4px 0 #1d1b16}
+.gbtn .tk{background:#1d1b16;color:#ffd23f;border-radius:999px;padding:3px 10px;font-size:14px}
+.gbtn.zero{background:#eee;box-shadow:0 4px 0 #999;border-color:#999;color:#777}
+.gm{position:relative;width:220px;height:260px;margin:6px auto 0}
+.gm .dome{position:absolute;left:20px;top:0;width:180px;height:150px;border-radius:90px 90px 20px 20px;background:radial-gradient(circle at 35% 30%,#fff,#d8f3ff 40%,#9ad7f0);border:5px solid #1d1b16;overflow:hidden}
+.gm .dome i{position:absolute;width:42px;height:42px;border-radius:50%;border:3px solid #1d1b16}
+.gm .base{position:absolute;left:30px;top:140px;width:160px;height:110px;background:#e0322b;border:5px solid #1d1b16;border-radius:12px}
+.gm .crank{position:absolute;left:84px;top:162px;width:52px;height:52px;border-radius:50%;background:#ffd23f;border:5px solid #1d1b16;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px}
+.gm .slot{position:absolute;left:150px;top:222px;width:40px;height:22px;background:#1d1b16;border-radius:6px}
+.gm.shake{animation:gshake .12s linear 8}
+.gm.shake .crank{animation:gspin 1s linear}
+@keyframes gshake{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
+@keyframes gspin{to{transform:rotate(720deg)}}
+.cap{width:110px;height:110px;margin:16px auto 6px;border-radius:50%;border:5px solid #1d1b16;position:relative;cursor:pointer;animation:capin .6s cubic-bezier(.3,1.6,.5,1)}
+.cap:after{content:'';position:absolute;left:0;right:0;top:50%;height:5px;background:#1d1b16}
+.cap.wob{animation:capw .5s ease-in-out infinite}
+@keyframes capin{from{transform:translateY(-140px) scale(.4)}}
+@keyframes capw{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.cap.r-N{background:linear-gradient(#fff 50%,#b9b9b9 50%)}.cap.r-R{background:linear-gradient(#fff 50%,#3d8bff 50%)}.cap.r-SR{background:linear-gradient(#fff 50%,#9b4dff 50%)}
+.cap.r-UR{background:linear-gradient(#fff 50%,#ffc400 50%);box-shadow:0 0 30px #ffc400}.cap.r-SEC{background:linear-gradient(90deg,#ff5c8a,#ffd23f,#5ce1ff,#a0ff5c,#b46bff);box-shadow:0 0 40px #fff}
+.gcard{width:230px;margin:10px auto;border-radius:16px;border:5px solid #1d1b16;padding:14px 12px;text-align:center;background:#fff;animation:gflip .7s ease-out;position:relative}
+@keyframes gflip{from{transform:rotateY(90deg) scale(.6)}}
+.gcard .ge{font-size:76px;line-height:1.1}.gcard .gn{font-weight:900;font-size:19px;margin:6px 0}.gcard .gs{font-size:14px;line-height:1.5;color:#444}
+.gcard .rb{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:900;color:#fff;font-size:14px}
+.rb.N{background:#888}.rb.R{background:#3d8bff}.rb.SR{background:#9b4dff}.rb.UR{background:#e0a800}.rb.SEC{background:linear-gradient(90deg,#ff5c8a,#ffb800,#30c0ff,#7a3dff)}
+.gcard.SR{background:#f4ecff}.gcard.UR{background:linear-gradient(160deg,#fff8d6,#ffe27a);box-shadow:0 0 40px #ffc400}.gcard.SEC{background:linear-gradient(160deg,#ffe0ee,#fff6c9,#d9f6ff,#ead9ff);box-shadow:0 0 50px #b46bff}
+.gnew{position:absolute;top:-12px;right:-12px;background:#e0322b;color:#fff;font-weight:900;border-radius:999px;padding:4px 10px;border:3px solid #1d1b16;transform:rotate(12deg)}
+.gflash{position:fixed;inset:0;z-index:40;pointer-events:none;animation:gfl .8s ease-out forwards}
+@keyframes gfl{from{opacity:1}to{opacity:0}}
+.zk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.zk button{aspect-ratio:1;border-radius:10px;border:3px solid #ccc;background:#f6f6f6;font-size:26px;position:relative;padding:0}
+.zk button.N{border-color:#999}.zk button.R{border-color:#3d8bff}.zk button.SR{border-color:#9b4dff;background:#f4ecff}.zk button.UR{border-color:#e0a800;background:#fff3c4}.zk button.SEC{border-color:#b46bff;background:linear-gradient(160deg,#ffe0ee,#fff6c9,#d9f6ff)}
+.zk button small{position:absolute;right:2px;bottom:0;font-size:10px;font-weight:800;color:#555}
+.zk button.no{color:#bbb;font-weight:900;font-size:20px}
 .okr .env{font-size:84px;cursor:pointer;animation:envb 1s ease-in-out infinite;background:none;border:0;padding:0}
 @keyframes envb{50%{transform:translateY(-14px) rotate(-8deg)}}
 .okr .slide svg{animation:slidein .9s cubic-bezier(.2,1.4,.4,1)}
@@ -430,7 +464,7 @@ function rec(g,st,rev,fast){ // 答えるたびに呼ぶ。戻り値：画面に
     return '';
   }
   if(st==='first'){const h=k.hits[t]||0;if(h>=2)return `🛡 ${nm}への今日のダメージは上限（2）。とどめは明日！`;
-    k.hits[t]=h+1;k.hp--;setTimeout(()=>gainXP(k.hp<=0?30:5,k.hp<=0?'モンスターをたおした':'モンスターに1ダメージ'),900);if(k.hp<=0){k.state='down';k.downAt=t;k.checked=false;setTimeout(()=>party(`⚔️ ${SKN[g][1]}をたおした！`),200);return `🏆 ${nm}をたおした！3日後に抜き打ちチェックがあるよ`}
+    k.hits[t]=h+1;k.hp--;setTimeout(()=>gainXP(k.hp<=0?30:5,k.hp<=0?'モンスターをたおした':'モンスターに1ダメージ'),900);if(k.hp<=0)addTk(1,'モンスターをたおした');if(k.hp<=0){k.state='down';k.downAt=t;k.checked=false;setTimeout(()=>party(`⚔️ ${SKN[g][1]}をたおした！`),200);return `🏆 ${nm}をたおした！3日後に抜き打ちチェックがあるよ`}
     return `⚔️ ${nm}に1ダメージ！のこりHP ${k.hp}`}
   if(st==='slip')return `🛡 見当か式でまちがえたから、${nm}にはダメージなし。問題文をよく読んでね`;
   if(bad){k.hp=Math.min(3,k.hp+1);return `🛡 ${nm}が回復した…（HP ${k.hp}）`}
@@ -536,11 +570,73 @@ function lvOf(x){let l=1;x=x||0;while(x>=XPN(l)){x-=XPN(l);l++}return [l,x,XPN(l
 const TITLES=[[1,'見習い冒険者','🗡'],[5,'けいさん戦士','⚔️'],[10,'わり算ナイト','🛡'],[15,'比の魔法使い','🪄'],[20,'分数の賢者','📜'],[25,'ダンジョンマスター','🏰'],[30,'伝説の勇者','👑'],[40,'博士をこえし者','🌟'],[50,'算数の神','☀️']];
 const ttlOf=l=>TITLES.filter(t=>l>=t[0]).pop();
 const XPST={first:10,retry:5,slip:5,hint:3,giveup:0};
+/* ========== ガバガチャ（勉強でたまるチケットで回すコレクション） ========== */
+const GC=[
+ ['n1','N','✏️','折れたえんぴつ','芯が2本になって、お得なのだ。…お得じゃないのだ'],['n2','N','🧽','消しゴムのカス','100こ集めると消しゴムにもどる…わけないのだ'],
+ ['n3','N','📄','ワシの0点テスト','名前を書きわすれたのだ。答えは全部合ってたのだ'],['n4','N','🔩','ネジ','ワシの好物なのだ。おやつに1本どうぞなのだ'],
+ ['n5','N','🪛','さびたネジ','ちょっと鉄の味がこいのだ'],['n6','N','📏','定規の1cmだけ','1cmしかはかれないのだ。でも1cmなら完ぺきなのだ'],
+ ['n7','N','🔸','迷子の小数点','「どこに入ればいいのだ…」とさまよっているのだ'],['n8','N','➗','ただの「÷」','わる数がいなくて、さみしそうなのだ'],
+ ['n9','N','🧦','ワシの靴下（片方）','もう片方は第2章のどこかにあるのだ'],['n10','N','🥧','3.14まで覚えた紙','その先は、ワシも知らないのだ'],
+ ['n11','N','🎒','からっぽのランドセル','教科書を学校に置いてきたのだ'],['n12','N','🍬','わり切れなかったあまり','ちょっとだけ、あまくておいしいのだ'],
+ ['n13','N','🗒️','計算用紙のはしっこ','すみっこに、ガバ博士の落書きがあるのだ'],['n14','N','🧋','ぬるくなった麦茶','勉強に夢中で、飲みわすれたしょうこなのだ'],
+ ['n15','N','🔋','電池（のこり1%）','ワシの予備電池なのだ。たよりないのだ'],['n16','N','🐜','計算をまちがえたアリ','行列の順番をまちがえたのだ'],
+ ['r1','R','🐌','時速0.1kmのカタツムリ','1時間で100m進むのだ。けっこう速いのだ！'],['r2','R','⏳','秒速の砂時計','1秒で、砂が全部落ちるのだ。いそがしいのだ'],
+ ['r3','R','🕰️','100分で1時間の時計','不良品なのだ。0.5時間を50分にしちゃうのだ'],['r4','R','⚖️','比の天びん','3:2にすると、ぴったりつり合うのだ'],
+ ['r5','R','🍕','1/2のピザ','1/8ずつに切ると、4切れになるのだ'],['r6','R','🌱','樹形図の苗木','水をやると、枝が何通りにも分かれるのだ'],
+ ['r7','R','🥫','円柱のかんづめ','体積は「半径×半径×3.14×高さ」なのだ'],['r8','R','🤖','ワシの予備の頭','たまに、こっちのほうがかしこいのだ'],
+ ['r9','R','🌡️','マイナスの温度計','−3℃から5℃上がると、2℃なのだ'],['r10','R','🧹','ダブりを消すほうき','AとBとBとAを、1つにまとめるのだ'],
+ ['r11','R','👓','4秒で解けるメガネ（ウソ）','かけても速くならないのだ。でもカッコいいのだ'],['r12','R','📐','ガバ印の三角定規','角が全部ちょっとだけ丸いのだ'],
+ ['s1','SR','🍳','分数ひっくり返しフライパン','うしろの分数だけを、ポンっとひっくり返すのだ'],['s2','SR','🎛️','単位へんかんマシン','時速を入れると、分速と秒速が出てくるのだ'],
+ ['s3','SR','✂️','なんでも半分ハサミ','ピザも、時間も、ワシのやる気も半分にするのだ'],['s4','SR','🧭','速さコンパス','「道のり・速さ・時間」のどれを出すか教えてくれるのだ'],
+ ['s5','SR','📡','底面積スキャナー','柱にあてると、底面積がピピッと出るのだ'],['s6','SR','🔀','正負スイッチ','カチッとおすと、＋と−が入れかわるのだ'],
+ ['s7','SR','🖊️','勇者の計算ペン','このペンで書いた式は、なぜか読みやすいのだ'],['s8','SR','📓','ガバ博士のひみつノート','最後のページに「ワシの弟子は、きみなのだ」と書いてあるのだ'],
+ ['u1','UR','🖼️','若いころのガバ博士','ネジが1本多くて、髪の毛（アンテナ）がフサフサなのだ'],['u2','UR','🏅','黄金のえんぴつ','書いた答えが、キラキラ光るのだ。正解とは限らないのだ'],
+ ['u3','UR','♾️','無限の定規','どこまでもはかれるのだ。しまう場所がないのだ'],
+ ['x1','SEC','🌈','にじいろのガバ博士','でたーー！！ワシのいちばんレアな姿なのだ。これを当てたきみは、伝説なのだ！！']];
+const GRATE=[['SEC',0.5],['UR',3.5],['SR',11],['R',30],['N',55]],GTKMAX=5,GRL={N:'ノーマル',R:'レア',SR:'スーパーレア',UR:'ウルトラレア',SEC:'シークレット'};
+const gcS=()=>S.gc=S.gc||{tk:0,own:{},frag:0,pity:0,n:0};
+function addTk(n,why){const g=gcS(),L=dlog();const room=GTKMAX-(L.tkGot||0);n=Math.min(n,room);if(n<=0)return;g.tk+=n;L.tkGot=(L.tkGot||0)+n;save();
+  setTimeout(()=>toast(`🎟 ガチャチケット +${n}（${why}）`),1800)}
+function gRoll(){const g=gcS();let pool=GRATE;if(g.pity>=9)pool=GRATE.filter(x=>['SEC','UR','SR'].includes(x[0]));
+  const tot=pool.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,rr='N';for(const [k,w] of pool){if(r<w){rr=k;break}r-=w}
+  const c=pk(GC.filter(x=>x[1]===rr));g.pity=['SR','UR','SEC'].includes(rr)?0:g.pity+1;return c}
+function gachaBtn(){const g=gcS(),own=Object.keys(g.own).length;return `<button class="gbtn ${g.tk?'':'zero'}" id="gcha"><span>🎰 ガバガチャ <small style="font-weight:700">（図鑑 ${own}/${GC.length}）</small></span><span class="tk">🎟 ${g.tk}</span></button>`}
+function gacha(msg){const g=gcS();MODE=null;$('ttl').textContent='ガバガチャ';$('timer').classList.add('hide');$('homeBtn').classList.remove('hide');
+  const own=Object.keys(g.own).length;
+  $('view').innerHTML=hero(g.tk?'king':'doya',msg||(g.tk?`チケットが ${g.tk}枚 あるのだ！レバーを回すのだ！何が出るかは、ワシにもわからないのだ`:'チケットがないのだ…。フロアクリア・ぜんぶたっせい・モンスターたいじ・挑戦状でもらえるのだ！'))+
+   `<div class="gm" id="gm"><div class="dome">${['#ff5c8a','#3d8bff','#ffd23f','#9b4dff','#5ce1ff','#a0ff5c','#ff9b3d'].map((c,i)=>`<i style="background:linear-gradient(#fff 50%,${c} 50%);left:${[10,60,110,30,85,130,55][i]}px;top:${[90,95,88,50,45,60,10][i]}px"></i>`).join('')}</div><div class="base"></div><div class="crank">G</div><div class="slot"></div></div>
+   <div id="gout"></div>
+   <button class="big" id="groll" ${g.tk?'':'disabled'}>🎟 チケット1枚で回す（のこり${g.tk}枚）</button>
+   <p class="sub" id="gpi" style="text-align:center;margin:6px 0">かけら ${g.frag}/10（かぶったら1こ。10こでチケット1枚）　${g.pity>=5?`<b>あと${10-g.pity}回以内にスーパーレア以上が確定！</b>`:''}</p>
+   <h2>図鑑 <span class="sub">${own} / ${GC.length}</span></h2><div class="zk">${GC.map(c=>{const n=g.own[c[0]];return n?`<button class="${c[1]}" data-z="${c[0]}">${c[2]}${n>1?`<small>×${n}</small>`:''}</button>`:`<button class="no ${c[1]}" disabled>？</button>`}).join('')}</div>
+   <details style="margin:12px 0"><summary class="sub">出る確率</summary><p class="sub" style="line-height:1.7">ノーマル 55%／レア 30%／スーパーレア 11%／ウルトラレア 3.5%／シークレット 0.5%<br>10回つづけてスーパーレア以上が出なかったら、10回目はスーパーレア以上が確定。<br>チケットは勉強でしかもらえません（1日5枚まで）。</p></details>
+   <button class="wide" id="gback">ホームへもどる</button>`;
+  $('gback').onclick=home;
+  document.querySelectorAll('.zk [data-z]').forEach(b=>b.onclick=()=>{const c=GC.find(x=>x[0]===b.dataset.z);$('gout').innerHTML=gCard(c,false);$('gout').scrollIntoView({behavior:'smooth',block:'center'})});
+  $('groll').onclick=()=>{if(!g.tk)return;
+    const c=gRoll(),isNew=!g.own[c[0]];g.tk--;g.n++;g.own[c[0]]=(g.own[c[0]]||0)+1;let fragTk=false;if(!isNew){g.frag++;if(g.frag>=10){g.frag-=10;g.tk++;fragTk=true}}
+    const L=dlog();(L.gacha=L.gacha||[]).push(c[0]);save(); // 結果は先に保存（やり直しできない）
+    $('groll').style.display='none';$('gpi').style.display='none';$('gback').disabled=true;$('gm').classList.add('shake');gSnd('roll');
+    const fake=(c[1]==='UR'||c[1]==='SEC')&&Math.random()<.7?'R':c[1]; // 昇格演出
+    setTimeout(()=>{$('gm').classList.remove('shake');$('gout').innerHTML=`<div class="cap wob r-${fake}" id="gcap"></div><p class="sub" style="text-align:center">カプセルをタップしてあけるのだ！</p>`;
+      $('gout').scrollIntoView({behavior:'smooth',block:'center'});
+      $('gcap').onclick=()=>{const cp=$('gcap');if(cp.dataset.o)return;cp.dataset.o=1;
+        const open=()=>{gSnd(c[1]);if(c[1]!=='N'&&c[1]!=='R'){const f=document.createElement('div');f.className='gflash';f.style.background=c[1]==='SR'?'#c9a2ff':c[1]==='UR'?'#ffe066':'linear-gradient(90deg,#ff5c8a,#ffd23f,#5ce1ff,#b46bff)';document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
+          $('gout').innerHTML=gCard(c,isNew)+(isNew?'':`<p class="sub" style="text-align:center">かぶったのだ！かけら +1${fragTk?'　→ <b>かけら10こでチケット1枚ゲット！</b>':''}</p>`);
+          const L2=dlog();L2.gnew=(L2.gnew||[]);if(isNew)L2.gnew.push(c[0]);save();
+          const say={N:'ふつうなのだ。でも、ふつうが一番なのだ',R:'おっ、レアなのだ！',SR:'スーパーレアなのだ！！やるのだ！',UR:'う、ウルトラレア！？ワシの宝物なのだ…！',SEC:'しししし、シークレットなのだーー！！！'}[c[1]];
+          {const h=document.querySelector('.hero');if(h)h.outerHTML=hero(['UR','SEC','SR'].includes(c[1])?'shock':'king',say)}
+          setTimeout(()=>{$('gout').insertAdjacentHTML('beforeend',`<button class="big" id="gnext">${g.tk?`もう1回まわす（のこり${g.tk}枚）`:'図鑑を見る'}</button>`);$('gnext').onclick=()=>gacha();$('gback').disabled=false},900)};
+        if(fake!==c[1]){cp.classList.remove('r-'+fake);cp.classList.add('r-'+c[1]);gSnd('up');document.querySelector('.bubble').textContent='ん！？カプセルの色が…変わったのだ！？';setTimeout(open,1300)}else open()}},1100)};
+}
+function gCard(c,isNew){return `<div class="gcard ${c[1]}">${isNew?'<span class="gnew">NEW!</span>':''}<span class="rb ${c[1]}">${GRL[c[1]]}</span><div class="ge">${c[2]}</div><div class="gn">${esc(c[3])}</div><div class="gs">${esc(c[4])}</div></div>`}
+function gSnd(k){try{const A=new (window.AudioContext||window.webkitAudioContext)();const seq={roll:[330,0,330,0,392,0,392],up:[523,659,784,1047],N:[523,659],R:[523,659,784],SR:[523,659,784,1047,784,1047],UR:[523,659,784,1047,1319,1568,1319,1568],SEC:[523,659,784,1047,1319,1568,2093,1568,2093,2637]}[k]||[];
+  seq.forEach((f,j)=>{if(!f)return;const o=A.createOscillator(),g=A.createGain();o.type=k==='roll'?'triangle':'square';o.frequency.value=f;const t=A.currentTime+j*.11;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+.11)})}catch(_){}}
 function gainXP(n,why){n=Math.round(n||0);if(n<=0)return;
   const a=lvOf(S.xp)[0];S.xp=(S.xp||0)+n;const L=dlog();L.xp=(L.xp||0)+n;save();
   xpFloat(n,why);const b=lvOf(S.xp)[0];if(b>a)PQ.push({lv:[a,b]})&&PQ.length===1&&runParty();
   if(why!=='day')setTimeout(dayBonus,50)}
-function dayBonus(){const L=dlog();if(!NEWM()||L.xpAll||!allDone(L))return;L.xpAll=1;save();gainXP(50+10*Math.min(streak(),10),'day')}
+function dayBonus(){const L=dlog();if(!NEWM()||L.xpAll||!allDone(L))return;L.xpAll=1;save();gainXP(50+10*Math.min(streak(),10),'day');addTk(1,'ぜんぶたっせい');const sk=streak();if(sk>0&&sk%5===0)addTk(1,`${sk}日連続`)}
 function xpFloat(n,why){const e=document.createElement('div');e.className='xpf';e.innerHTML=`+${n} EXP${why&&why!=='day'?`<small>${esc(why)}</small>`:why==='day'?'<small>ぜんぶたっせいボーナス</small>':''}`;
   document.querySelectorAll('.xpf').forEach((x,i)=>x.style.top=(70+(i+1)*44)+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
 function fanfare(){try{const C=fanfare.c=fanfare.c||new (window.AudioContext||window.webkitAudioContext)(),t=C.currentTime;
@@ -641,7 +737,7 @@ function testEnd(){
     else if(oks.some(x=>!x)&&LV(g)>1){S.lv[g]=1;adj.push(`↩️ ${SKN[g][2]}はランク1にもどす`)}});
   const rec={date:T.date,sc,n,sec:tSec({items:T.res}),items:T.res,adj};
   S.tests=S.tests||[];S.tests.push(rec);if(S.testOpen===T.date)delete S.testOpen;S.test=null;save();
-  setTimeout(()=>gainXP(sc*5+(sc===n?50:0),'挑戦状'),800);
+  setTimeout(()=>gainXP(sc*5+(sc===n?50:0),'挑戦状'),800);addTk(2,'挑戦状');
   testResult(rec,true);
 }
 function testResult(r,fresh){
@@ -1162,7 +1258,7 @@ function home(){MINI=null;
   xpInit();dayBonus();
   if(!S.ch3){S.ch3=1;save();setTimeout(()=>party('🥋 第3章「応用の道場」が出現した！体積と「何通り」の応用なのだ'),1500)}
   if(S.days[10]&&S.days[10].done&&!S.ch2){S.ch2=1;save();setTimeout(()=>party('🌀 第2章「さかさまの迷宮」が出現した！'),900)}
-  $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+lvCard()+gang()+goal+btn+
+  $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+lvCard()+gachaBtn()+gang()+goal+btn+
    `<div class="floors">${DAYS.map((d,i)=>{const k=i+1,st=state(k),r=S.days[k],ch=k===1?'<div class="chap">第1章 ガバ博士の地下ダンジョン</div>':k===11?'<div class="chap c2">第2章 さかさまの迷宮 🌀</div>':k===DOJO?'<div class="chap c3">第3章 応用の道場 🥋 <small style="font-weight:600">（第2章といっしょに進められる）</small></div>':'';
      const lab=st==='done'?'⭐'.repeat(r.stars||1):st==='today'?'<span class="chip c1">今日はここ</span>':st==='wait'?'<span class="chip c2">明日ひらく</span>':st==='sync'?'<span class="chip c2">確認中</span>':'🔒';
      return ch+`<button class="fl ${st==='today'?'today':''} ${st==='lock'||st==='wait'?'lock':''}" data-k="${k}" ${st==='done'||st==='today'?'':'disabled'}><span class="no">B${k}F</span><span class="nm">${esc(d.t)}<small>${esc(d.s)}</small></span><span class="st">${lab}</span></button>`}).join('')}</div>
@@ -1172,6 +1268,7 @@ function home(){MINI=null;
    <button class="wide" id="parent">おうちの人へ（結果を見る）</button><button class="wide" id="getc" style="margin-top:8px;background:#fff">📮 おうちの人からのリンクを受け取る</button>`;
   if($('go'))$('go').onclick=()=>sess?resume():s==='today'?startDay(n):startExtra();
   if($('dgo'))$('dgo').onclick=()=>startDay(dojoFloor());
+  if($('gcha'))$('gcha').onclick=()=>gacha();
   if($('tgo'))$('tgo').onclick=()=>S.test?testItem():testStart();
   if($('kgo0'))$('kgo0').onclick=kStart;if($('ego0'))$('ego0').onclick=eStart;
   if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));
@@ -1415,7 +1512,7 @@ function dayEnd(){
   $('view').onclick=null;
   const s=S.sess,d=S.days[s.day],prac=s.log.filter(x=>x.ph==='prac'),first=prac.filter(x=>x.st==='first').length,ok=prac.filter(x=>x.st!=='giveup').length;
   const stars=(first>=prac.length-1&&s.boss==='pass')?3:ok>=prac.length-1?2:1;
-  if(!s.replay||!d.done){Object.assign(d,{done:true,date:today(),stars,log:s.log,boss:s.boss});delete S.unlock[s.day];setTimeout(()=>gainXP(30+stars*10,'フロアクリア'),600);if(s.day>=DOJO)setTimeout(()=>gainXP(50,'🥋 道場ボーナス'),2200)}
+  if(!s.replay||!d.done){Object.assign(d,{done:true,date:today(),stars,log:s.log,boss:s.boss});delete S.unlock[s.day];setTimeout(()=>gainXP(30+stars*10,'フロアクリア'),600);addTk(1,s.day>=DOJO?'道場クリア':'フロアクリア');if(s.day>=DOJO)setTimeout(()=>gainXP(50,'🥋 道場ボーナス'),2200)}
   else{d.again=(d.again||0)+1;d.stars=Math.max(d.stars||0,stars)}
   const last=s.day===20,dlast=s.day===DAYS.length;
   const L=dlog();if(!L.floors.includes(s.day))L.floors.push(s.day);
@@ -1448,7 +1545,7 @@ function analyze(items){
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
@@ -1555,7 +1652,7 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
   Object.entries(by).forEach(([g,oks])=>{const k=S.sk&&S.sk[g];if(['jik1','jik2','jik3','spd2','spd3'].includes(g)&&oks.every(x=>x)&&(!k||k.state!=='weak'))S.lv[g]=2});S.mig2=1;save()}
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
-window.__tk=()=>S;window.__mini=()=>MINI;window.__dt=()=>dayText(today());
+window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__dt=()=>dayText(today());
 /* ========== パパのスマホから送る（リンクで伝言・設定） ========== */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
