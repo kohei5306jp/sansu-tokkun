@@ -1151,7 +1151,10 @@ function home(){MINI=null;
   else if(sess&&sess.day===0){say='苦手たいじ・おかわりのとちゅうなのだ！';btn=`<button class="big" id="go">つづきから ▶</button>`}
   else if(!sess&&s!=='today'&&mSec(L)<MGOAL()&&Object.values(S.days).some(x=>x.done)){say=tg?`算数はまだ${mins}分なのだ。のこりの時間で、苦手モンスター「${SKN[tg][1]}」をたおすのだ！`:`フロアはクリアしたけど、算数はまだ${mins}分なのだ。あと${G-mins}分、おかわり練習をするのだ！`;btn=`<button class="big" id="go">${exLab}（あと${G-mins}分）▶</button>`}
   else if(!sess&&s!=='today'){say=NEWM()?'算数はたっせいなのだ！国語と英単語もやるのだ':'今日の30分、たっせいなのだ！えらいのだ…ワシも見習うのだ';btn=''}
-  {const dj=dojoFloor();if(dj&&dj!==n&&!sess&&!due&&!S.test&&s!=='today')btn=`<button class="big" id="dgo">🥋 応用の道場 B${dj}F「${esc(DAYS[dj-1].t)}」▶</button>`+btn}
+  {const dj=dojoFloor();if(dj&&dj!==n&&!sess&&!due&&!S.test&&s!=='today'&&!isRest()){
+    const first=!S.days[DOJO]||!S.days[DOJO].done;
+    say=first?`今日のフロアはクリアなのだ！…ところで、ワシの「応用の道場」がひらいたのだ。学校のテストで点を落としやすい問題ばかりなのだ。ここを突破したら、ボーナス <b>+50 EXP</b> なのだ！`:pk([`フロアクリアなのだ！つぎは道場の番なのだ。今日は B${dj}F「${esc(DAYS[dj-1].t)}」。道場をクリアしたら <b>+50 EXP</b> ボーナスなのだ！`,`道場で弟子が待ってるのだ…いや、弟子はきみなのだ。B${dj}Fに行くのだ！クリアで <b>+50 EXP</b>！`,`おかわりの前に、道場なのだ！応用問題は、塾の子も苦戦するところなのだ。ここで差をつけるのだ！（+50 EXP）`]);
+    btn=`<button class="big" id="dgo">🥋 応用の道場 B${dj}F「${esc(DAYS[dj-1].t)}」▶</button><p class="sub" style="margin:6px 0 0;text-align:center">道場がおわると、おかわり練習ができるよ</p>`}}
   if(!NEWM()&&!sess&&s!=='today'&&L.sec>=1800)btn=`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button>`;
   const sk=streak();
   const goal=NEWM()?menu(L,sk,btn):`<div class="goal"><div class="gl"><span>今日の特訓 ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span><b>${mins}</b> / 30分 ${L.sec>=1800?'✅':''}</span></div><div class="gbar"><i style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`;
@@ -1412,7 +1415,7 @@ function dayEnd(){
   $('view').onclick=null;
   const s=S.sess,d=S.days[s.day],prac=s.log.filter(x=>x.ph==='prac'),first=prac.filter(x=>x.st==='first').length,ok=prac.filter(x=>x.st!=='giveup').length;
   const stars=(first>=prac.length-1&&s.boss==='pass')?3:ok>=prac.length-1?2:1;
-  if(!s.replay||!d.done){Object.assign(d,{done:true,date:today(),stars,log:s.log,boss:s.boss});delete S.unlock[s.day];setTimeout(()=>gainXP(30+stars*10,'フロアクリア'),600)}
+  if(!s.replay||!d.done){Object.assign(d,{done:true,date:today(),stars,log:s.log,boss:s.boss});delete S.unlock[s.day];setTimeout(()=>gainXP(30+stars*10,'フロアクリア'),600);if(s.day>=DOJO)setTimeout(()=>gainXP(50,'🥋 道場ボーナス'),2200)}
   else{d.again=(d.again||0)+1;d.stars=Math.max(d.stars||0,stars)}
   const last=s.day===20,dlast=s.day===DAYS.length;
   const L=dlog();if(!L.floors.includes(s.day))L.floors.push(s.day);
