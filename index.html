@@ -918,7 +918,7 @@ function kChkPlan(P){const c=P.p.map((t,i)=>i).filter(i=>P.p[i].length>=40&&kWor
   const want=Math.min(3,c.length);for(let k=0;k<want;k++)out.push(c[Math.floor((k+0.5)*c.length/want)]);return out}
 function kWordFor(P,i){const before=P.p.slice(0,i).join('');return KW(P.p[i]).filter(w=>!before.includes(w)&&!P.title.includes(w))}
 function kMakeChk(P,i,used){const all=P.p.join('');let ws=kWordFor(P,i).filter(w=>!(used||[]).includes(w));if(!ws.length)ws=kWordFor(P,i);
-  const w=pk(ws);const same=shuffle(KW(P.p.filter((t,j)=>j!==i).join(''))).filter(x=>!P.p[i].includes(x)&&!P.title.includes(x));
+  const w=pk(ws);const same=shuffle(KW(P.p.filter((t,j)=>j>i).join(''))).filter(x=>!P.p[i].includes(x)&&!P.title.includes(x));
   const others=[...new Set(shuffle(PASS.filter(x=>x.id!==P.id).flatMap(x=>KW(x.p.join('')))).filter(x=>!all.includes(x)&&x.length<=w.length+3))];
   const ds=(same.length?[same[0]]:[]).concat(others).slice(0,3);return {w,o:shuffle([w,...ds])}}
 function kRead(ss,P){
