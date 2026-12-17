@@ -1522,9 +1522,10 @@ function dayEnd(){
    `<h1>B${s.day}F クリア！</h1><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
    <div class="card"><table><tr><th>練習：1回で正解</th><td class="n">${first} / ${prac.length}</td></tr><tr><th>練習：正解（ヒント・やりなおし含む）</th><td class="n">${ok} / ${prac.length}</td></tr><tr><th>ボス（博士の答案）</th><td class="n">${s.boss==='pass'?'撃破！':'ざんねん'}</td></tr><tr><th>今日の算数</th><td class="n">${Math.floor(mSec(L)/60)}分 ${mSec(L)>=MGOAL()?'✅':''}</td></tr></table></div>
    ${last||dlast?'':`<p class="sub">つぎのフロア（B${s.day+1}F）は明日ひらくよ。</p>`}
-   ${mSec(L)<MGOAL()?`<div class="fb ng"><b>算数はまだ${Math.floor(mSec(L)/60)}分！</b> ${target()?'苦手モンスターをたおして':'おかわり練習で'}${MGOAL()/60}分にしよう。</div><button class="big" id="ext">${target()?'⚔️ 苦手たいじ':'おかわり練習'}（あと${MGOAL()/60-Math.floor(mSec(L)/60)}分）▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
+   ${dojoFloor()&&!isRest()?`<div class="fb ok"><b>🥋 つぎは応用の道場なのだ！</b> B${dojoFloor()}F「${esc(DAYS[dojoFloor()-1].t)}」。クリアで +50 EXP ボーナス！（道場がおわると、おかわり練習ができるよ）</div><button class="big" id="dgo2">🥋 応用の道場 B${dojoFloor()}F へ ▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
+   :mSec(L)<MGOAL()?`<div class="fb ng"><b>算数はまだ${Math.floor(mSec(L)/60)}分！</b> ${target()?'苦手モンスターをたおして':'おかわり練習で'}${MGOAL()/60}分にしよう。</div><button class="big" id="ext">${target()?'⚔️ 苦手たいじ':'おかわり練習'}（あと${MGOAL()/60-Math.floor(mSec(L)/60)}分）▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
    :NEWM()?`<div class="fb ok"><b>算数はたっせい！</b> ホームから国語と英単語もやろう。</div><button class="big" id="hm">ホームへ</button>`:`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`}`;
-  $('hm').onclick=home;if($('ext'))$('ext').onclick=startExtra;if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));window.scrollTo(0,0);
+  $('hm').onclick=home;if($('ext'))$('ext').onclick=startExtra;if($('dgo2'))$('dgo2').onclick=()=>startDay(dojoFloor());if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));window.scrollTo(0,0);
 }
 
 /* ========== おうちの人へ ========== */
