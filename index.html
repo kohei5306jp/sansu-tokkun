@@ -1011,7 +1011,7 @@ const kLen=P=>P.p.join('').length;
 /* ---- 段落ごとに読む＋「読んだかチェック」（本文をかくして出す） ---- */
 const KW=t=>[...new Set(t.match(/[一-龯々]{2,}|[ァ-ヶー]{3,}/g)||[])];
 function kChkPlan(P){const c=P.p.map((t,i)=>i).filter(i=>P.p[i].length>=40&&kWordFor(P,i).length);const out=[];
-  const want=Math.min(1,c.length);for(let k=0;k<want;k++)out.push(c[Math.floor((k+0.5)*c.length/want)]);return out}
+  const want=0;for(let k=0;k<want;k++)out.push(c[Math.floor((k+0.5)*c.length/want)]);return out}
 function kWordFor(P,i){const before=P.p.slice(0,i).join('');return KW(P.p[i]).filter(w=>!before.includes(w)&&!P.title.includes(w))}
 function kMakeChk(P,i,used){const all=P.p.join('');let ws=kWordFor(P,i).filter(w=>!(used||[]).includes(w));if(!ws.length)ws=kWordFor(P,i);
   const w=pk(ws);const same=shuffle(KW(P.p.filter((t,j)=>j>i).join(''))).filter(x=>!P.p[i].includes(x)&&!P.title.includes(x));
@@ -1030,7 +1030,7 @@ function kRead(ss,P){
         $('kcm').innerHTML=`<div class="fb ng"><b>ちがうのだ！</b> その段落を、もう一回ゆっくり読むのだ。</div>`;setTimeout(kShow,1800)}};
     return}
   const need=Math.max(3,Math.round(P.p[i].length/15));
-  v.innerHTML=hero('doya',i===0?(ss.redo?'前にまちがえた文章に、もう一回ちょうせんなのだ！1段落ずつ読むのだ。':'1段落ずつ読んでいくのだ。とちゅうで1回、本文をかくして「読んだかチェック」をするのだ！'):'つづきを読むのだ。')+
+  v.innerHTML=hero('doya',i===0?(ss.redo?'前にまちがえた文章に、もう一回ちょうせんなのだ！1段落ずつ読むのだ。':'1段落ずつ、じっくり読んでいくのだ。読みおわったら問題なのだ！'):'つづきを読むのだ。')+
    `<div class="card"><div class="qtag"><span>${esc(P.tag)}・${esc(P.kind)}</span><span>${i+1} / ${P.p.length}段落</span></div><h2 style="margin:6px 0 10px">${esc(P.title)}</h2><div class="ktext">${P.p.slice(0,i+1).map((t,j)=>`<p class="kp" style="${j<i?'opacity:.45':'background:#fff7d6;border-radius:8px;padding:6px 8px'}"><span class="kn">${'①②③④⑤⑥⑦⑧⑨⑩'[j]}</span>${esc(t)}</p>`).join('')}</div></div>
    <button class="big" id="kgo" disabled>…</button>`;
   const cur=v.querySelectorAll('.kp');if(cur.length>1)cur[cur.length-1].scrollIntoView({block:'center'});else window.scrollTo(0,0);
