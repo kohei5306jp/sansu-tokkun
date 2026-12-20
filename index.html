@@ -464,7 +464,7 @@ function rec(g,st,rev,fast){ // 答えるたびに呼ぶ。戻り値：画面に
     return '';
   }
   if(st==='first'){const h=k.hits[t]||0;if(h>=2)return `🛡 ${nm}への今日のダメージは上限（2）。とどめは明日！`;
-    k.hits[t]=h+1;k.hp--;setTimeout(()=>gainXP(k.hp<=0?30:5,k.hp<=0?'モンスターをたおした':'モンスターに1ダメージ'),900);if(k.hp<=0)addTk(1,'モンスターをたおした');if(k.hp<=0){k.state='down';k.downAt=t;k.checked=false;setTimeout(()=>party(`⚔️ ${SKN[g][1]}をたおした！`),200);return `🏆 ${nm}をたおした！3日後に抜き打ちチェックがあるよ`}
+    k.hits[t]=h+1;k.hp--;setTimeout(()=>gainXP(k.hp<=0?30:5,k.hp<=0?'モンスターをたおした':'モンスターに1ダメージ'),900);if(k.hp<=0){addTk(1,'モンスターをたおした');if(!monsters().length)setTimeout(zenmetsu,3500)}if(k.hp<=0){k.state='down';k.downAt=t;k.checked=false;setTimeout(()=>party(`⚔️ ${SKN[g][1]}をたおした！`),200);return `🏆 ${nm}をたおした！3日後に抜き打ちチェックがあるよ`}
     return `⚔️ ${nm}に1ダメージ！のこりHP ${k.hp}`}
   if(st==='slip')return `🛡 見当か式でまちがえたから、${nm}にはダメージなし。問題文をよく読んでね`;
   if(bad){k.hp=Math.min(3,k.hp+1);return `🛡 ${nm}が回復した…（HP ${k.hp}）`}
@@ -1160,6 +1160,67 @@ function aminiPage(){const M=AMINI,v=$('view');
   v.innerHTML=hero(pass?'king':'doya',pass?`${M.ok} / ${n}問！面積の公式、ふっかつなのだ！これで体積もこわくないのだ。`:`${M.ok} / ${n}問。おしい！面積ノートをもう一回見ておくのだ。また今度ちょうせんなのだ。`)+
    `<div class="card" style="line-height:1.8"><p style="margin:0">三角形・台形は <b style="color:#e0322b">÷2</b>／平行四辺形は ÷2なし／円は 半径×半径×3.14</p></div>${dj&&!isRest()?`<button class="big" id="mdj">🥋 道場 B${dj}F へ ▶</button>`:''}<button class="${dj?'wide':'big'}" id="mhm" style="margin-top:8px">ホームへ ▶</button>`;
   if(pass)party('🎓 面積の公式ふっかつ！');$('mhm').onclick=home;if($('mdj'))$('mdj').onclick=()=>startDay(dj)}
+/* ========== ミニ授業（汎用）：ピザのふちと中身／1回使ったらもう使えない ========== */
+const recentMis=(gs,fn,days)=>{let n=0;const d=new Date(now());for(let i=0;i<(days||4);i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if(gs.includes(x.g)&&(x.mis||[]).some(m=>fn(String(m))))n++});d.setDate(d.getDate()-1)}return n};
+const gmOK=id=>{const mm=(S.mini||{})[id];if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;return true};
+const pizza=(mode,lab)=>SV(260,150,`<circle cx="130" cy="72" r="60" fill="${mode==='area'?'#ffcf5a':'#ffe9b8'}" stroke="${mode==='ring'?'#e0322b':'#c77a1a'}" stroke-width="${mode==='ring'?10:6}"/>${[[110,55],[150,60],[125,95],[95,85],[160,92]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#d9442b"/>`).join('')}${lab?`<line x1="130" y1="72" x2="190" y2="72" stroke="#1d1b16" stroke-width="2.5"/>${TX(160,66,lab)}`:''}`);
+const GMINI={
+ circ:{lab:'ピザのふちと中身',need:()=>gmOK('circ')&&(monsters().includes('vol2')||recentMis(['vol2'],m=>m.includes('円周'))>=1),
+  pages:[
+   ()=>hero('doya','円の「ふち」と「中身」、ごっちゃになってないのだ？ピザで考えるのだ！')+`<div class="card"><p><b>🍕 ピザのふち ＝ 円周（長さ）</b></p>${pizza('ring')}<p>まわりにぐるっとリボンをまく長さ。<br><b>直径 × 3.14</b>（＝ 半径 × 2 × 3.14）　単位は <b>cm</b></p></div>`,
+   ()=>hero('shock','中身のほうは、ぜんぜんちがう式なのだ！')+`<div class="card"><p><b>🍕 ピザの中身 ＝ 面積（広さ）</b></p>${pizza('area')}<p>ソースをぬる広さ。<br><b>半径 × 半径 × 3.14</b>　単位は <b>cm²</b></p></div>`,
+   ()=>hero('king','見分け方は「長さ？広さ？」なのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">📏 ふち（円周）＝ <b>半径 × 2</b> × 3.14　→ cm</p><p style="margin:0">🟡 中身（面積）＝ <b>半径 × 半径</b> × 3.14　→ cm²</p><p style="margin:8px 0 0">🥫 円柱の体積は「中身（面積）× 高さ」！</p></div><p class="sub">つぎは「ふち？中身？」を当てるだけなのだ！</p>`],
+  qs:()=>{const r=()=>pk([3,4,5,6]);const q=[];
+   q.push({t:'ふち？中身？',pic:pizza('ring'),q:'赤いところは、どっち？',o:['円周（ふちの長さ）','面積（中身の広さ）'],w:'まわりのふちは、長さ。だから円周なのだ'});
+   q.push({t:'ふち？中身？',pic:pizza('area'),q:'黄色いところ全部は、どっち？',o:['面積（中身の広さ）','円周（ふちの長さ）'],w:'中身ぜんぶは、広さ。だから面積なのだ'});
+   {const a=r();q.push({t:'リボン',pic:pizza('ring','半径'+a+'cm'),q:'ピザのふちに、ぐるっとリボンをまく。リボンの長さの式は？',o:[`${a} × 2 × 3.14`,`${a} × ${a} × 3.14`,`${a} × 3.14`],w:`ふちの長さ＝円周。半径×2（＝直径）×3.14`})}
+   {const a=r();q.push({t:'ソース',pic:pizza('area','半径'+a+'cm'),q:'ピザ全体にソースをぬる。ぬる広さの式は？',o:[`${a} × ${a} × 3.14`,`${a} × 2 × 3.14`,`${a} × 3.14`],w:`広さ＝面積。半径×半径×3.14`})}
+   q.push({t:'単位',pic:'',q:'答えの単位が「cm²」になるのは、どっち？',o:['円の面積','円周の長さ'],w:'²（へいほう）がつくのは広さ。面積なのだ'});
+   {const a=r(),H=pk([5,10]);q.push({t:'円柱',pic:pizza('area','半径'+a+'cm'),q:`↑この円が底面で、高さ${H}cmの円柱。底面積の式は？`,o:[`${a} × ${a} × 3.14`,`${a} × 2 × 3.14`,`${a} × ${a} × 3.14 × ${H}`],w:`底面積は「中身」の広さ。半径×半径×3.14。高さはまだかけないのだ`})}
+   {const a=r(),H=pk([4,6]);q.push({t:'円柱',pic:'',q:`半径${a}cm・高さ${H}cmの円柱の体積の式は？`,o:[`${a} × ${a} × 3.14 × ${H}`,`${a} × 2 × 3.14 × ${H}`,`${a} × ${a} × 3.14 ＋ ${H}`],w:`体積＝底面積（中身）×高さ`})}
+   {const d=pk([6,8,10]);q.push({t:'直径',pic:pizza('area'),q:`直径${d}cmのピザの面積の式は？`,o:[`${d/2} × ${d/2} × 3.14`,`${d} × ${d} × 3.14`,`${d} × 3.14`],w:`直径${d}cmだから半径は${d/2}cm。「${d}×3.14」はふちの長さなのだ`})}
+   return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
+ perm:{lab:'1回使ったら、もう使えない',need:()=>gmOK('perm')&&(monsters().includes('com1')||recentMis(['com1','com3'],m=>/(\d) × \1 × \1/.test(m))>=1),
+  pages:[
+   ()=>hero('doya','A・B・Cの3人がならぶ。1番目にAくんがならんだら、2番目にもAくんはならべるのだ？')+`<div class="card" style="font-size:16px;line-height:1.9"><p style="margin:0"><b>1番目</b>：A・B・C の <b>3通り</b></p><p style="margin:0"><b>2番目</b>：のこりの <b>2通り</b>（Aはもうならんでる！）</p><p style="margin:0"><b>3番目</b>：のこりの <b>1通り</b></p><p style="margin:8px 0 0">→ 3 × 2 × 1 ＝ <b>6通り</b></p></div>`,
+   ()=>hero('shock','でも「3×3×3」が正しいときもあるのだ！')+`<div class="card" style="font-size:16px;line-height:1.9"><p style="margin:0">🔐 暗証番号（1・2・3を<b>何回使ってもいい</b>）</p><p style="margin:0">→ 111 も 222 もOK！</p><p style="margin:0">→ どの位も3通り → 3 × 3 × 3 ＝ <b>27通り</b></p></div>`,
+   ()=>hero('king','見分け方はこれなのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">👥 人・1まいずつのカード → <b>1回使ったらへる</b>（3×2×1）</p><p style="margin:0">🎲 サイコロ・暗証番号・「何回使ってもよい」→ <b>へらない</b>（3×3×3）</p></div><p class="sub">つぎは「へる？へらない？」で式を当てるのだ！</p>`],
+  qs:()=>{const q=[
+   ['A・B・Cの3人が、一列にならぶ。ならび方の式は？',['3 × 2 × 1','3 × 3 × 3','3 ＋ 2 ＋ 1'],'人は1人1回。1回ならんだら、もうならべないのだ'],
+   ['1・2・3のカード（1まいずつ）で3けたの数をつくる。何通り？の式は？',['3 × 2 × 1','3 × 3 × 3','3 × 3'],'カードは1まいずつ。使ったらへるのだ'],
+   ['1・2・3の数字を何回使ってもよいとき、3けたの数は何通り？の式は？',['3 × 3 × 3','3 × 2 × 1','3 ＋ 3 ＋ 3'],'「何回使ってもよい」なら、へらないのだ！'],
+   ['4人の中から、リレーの1番・2番・3番の走者を決める。式は？',['4 × 3 × 2','4 × 4 × 4','4 × 3'],'同じ人が2回走ることはできないのだ'],
+   ['サイコロを2回ふる。目の出方は何通り？の式は？',['6 × 6','6 × 5','6 ＋ 6'],'1回目に3が出ても、2回目にまた3が出ていいのだ。へらない！'],
+   ['4色のクレヨンで、3つの部屋を「それぞれちがう色」でぬる。式は？',['4 × 3 × 2','4 × 4 × 4','4 × 3'],'「ちがう色」だから、使った色はへるのだ'],
+   ['4色のクレヨンで、3つの部屋をぬる（同じ色を何回使ってもOK）。式は？',['4 × 4 × 4','4 × 3 × 2','4 × 3'],'何回使ってもOKなら、へらないのだ'],
+   ['5人の中から、委員長と副委員長を1人ずつえらぶ。式は？',['5 × 4','5 × 5','5 × 4 ÷ 2'],'委員長になった人は、副委員長にはなれない。へるのだ']];
+   return shuffle(q).map(([qq,o,w])=>({t:'へる？へらない？',pic:'',q:qq,o:shuffle(o),a:o[0],w}))}}};
+let GMS=null;
+function gmini(id){const C=GMINI[id];MODE='math';GMS={id,st:0,qs:C.qs(),i:0,ok:0,miss:false};MINI=GMS;$('view').onclick=null;
+  $('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='3分ミニ授業';lastAct=Date.now();tick();gminiPage()}
+function gminiPage(){const M=GMS,C=GMINI[M.id],v=$('view');
+  if(M.st<C.pages.length){v.innerHTML=C.pages[M.st]()+`<button class="big" id="mnx">${M.st<C.pages.length-1?'つぎへ ▶':'問題にちょうせん ▶'}</button>`;$('mnx').onclick=()=>{M.st++;gminiPage()};return}
+  if(M.i<M.qs.length){const x=M.qs[M.i];
+    v.innerHTML=`<div class="goal"><div class="gl"><span>${esc(x.t)} ${M.i+1} / ${M.qs.length}</span><span>⭕ ${M.ok}</span></div></div>
+     <div class="card">${x.pic||''}<p style="margin:8px 0 0;font-size:17px"><b>${esc(x.q)}</b></p></div>
+     <div class="fopts" id="mop">${x.o.map((o,j)=>`<button data-j="${j}">${esc(o)}</button>`).join('')}</div><div id="mfb"></div>`;
+    $('mop').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.disabled)return;const ok=x.o[+b.dataset.j]===x.a;
+      if(ok){if(!M.miss)M.ok++;M.miss=false;$('mop').querySelectorAll('button').forEach(z=>z.disabled=true);b.classList.add('ok');
+        $('mfb').innerHTML=`<div class="fb ok"><b>せいかい！</b><br>${esc(x.w)}</div><button class="big" id="mnx">つぎへ ▶</button>`;$('mnx').onclick=()=>{M.i++;gminiPage()}}
+      else{M.miss=true;b.classList.add('x');const bs=$('mop').querySelectorAll('button');bs.forEach(z=>z.disabled=true);
+        $('mfb').innerHTML=`<div class="fb ng"><b>ちがうのだ！</b> さっきのルールを思い出して、もう一回考えてみて。</div>`;setTimeout(()=>bs.forEach(z=>{if(!z.classList.contains('x'))z.disabled=false}),2000)}};
+    return}
+  const n=M.qs.length,pass=M.ok>=n-1;S.mini=S.mini||{};S.mini[M.id]={date:today(),sc:M.ok,n,pass};const L=dlog();(L.gmini=L.gmini||{})[M.id]={sc:M.ok,n};save();GMS=null;MINI=null;MODE=null;
+  v.innerHTML=hero(pass?'king':'doya',pass?`${M.ok} / ${n}問！「${C.lab}」、マスターなのだ！`:`${M.ok} / ${n}問。おしい！ルールをもう一回見ておくのだ。また今度ちょうせんなのだ。`)+`<button class="big" id="mhm">ホームへ ▶</button>`;
+  if(pass)party(`🎓 ミニ授業「${C.lab}」クリア！`);$('mhm').onclick=home}
+const gmNeedId=()=>Object.keys(GMINI).find(id=>GMINI[id].need());
+/* ========== 苦手モンスター全滅のお祝い ========== */
+function zenmetsu(){if(S.zenDate===today()||document.querySelector('.okr'))return;S.zenDate=today();S.zenN=(S.zenN||0)+1;dlog().zen=1;const g=gcS();g.tk+=3;save();
+  const e=document.createElement('div');e.className='okr';
+  e.innerHTML=`<div class="spot"></div><h1>苦手モンスター 全滅！！</h1><div class="gd on">${face('shock')}</div><div class="call" id="zcall">　</div><p>ワシの苦手モンスター軍団が、ぜんぶやられたのだ…！<br>きみは本物の勇者なのだ。おいわいの<b>ガバダンス</b>と、<br><b>🎟 ガチャチケット3枚</b>をあげるのだ！</p><button class="big" id="zok" style="max-width:320px">🎰 やったー！</button>`;
+  document.body.appendChild(e);e.insertAdjacentHTML('beforeend',Array.from({length:16},()=>`<span class="nt" style="left:${Math.random()*95}%;animation-delay:${(Math.random()*3).toFixed(2)}s">${pk(['🎉','✨','⭐','🎊'])}</span>`).join(''));
+  const calls=['ガバッ！','全滅！','ジャンプ！','おめでとう！','くるっと','ガバ〜〜♪','キメ！'];let i=0;const tm=setInterval(()=>{const c=$('zcall');if(!c){clearInterval(tm);return}c.textContent=calls[i++%calls.length]},300);
+  gSnd('SEC');$('zok').onclick=()=>{clearInterval(tm);e.remove();home()}}
 function miniNeed(){const mm=(S.mini||{}).dec1;if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<3)return false;
   if(monsters().includes('spd5'))return true;let n=0;const d=new Date(now());
   for(let i=0;i<4;i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if((x.g==='dec1'||x.g==='spd5')&&(x.mis||[]).some(m=>String(m).startsWith('e|')))n++});d.setDate(d.getDate()-1)}
@@ -1206,7 +1267,8 @@ function miniPage(){const M=MINI,v=$('view');
 function menu(L,sk,mathBtn){
   const m=Math.floor((L.secM||0)/60),e=Math.floor((L.secE||0)/60),kd=!!L.kDone,kn=L.kN||(L.kDone?1:0),all=allDone(L);
   const row=(ic,nm,val,pct,done,id,lab)=>`<div class="mrow"><span class="mic">${ic}</span><span class="mnm"><b>${nm}</b><span class="sub">${val}</span><span class="gbar"><i style="width:${pct}%"></i></span></span><span>${done?'✅':''}</span></div>${id?`<button class="big mbtn" id="${id}">${lab}</button>`:''}`;
-  const mb=(areaNeed()?(setTimeout(()=>{const b=$('amini0');if(b)b.onclick=amini},0),'<button class="big mbtn" id="amini0" style="background:#ffe9a8">🎓 3分ミニ授業「面積の公式ふっかつ」▶</button>'):'')+(miniNeed()?(setTimeout(()=>{const b=$('mini0');if(b)b.onclick=mini},0),'<button class="big mbtn" id="mini0" style="background:#ffe9a8">🎓 3分ミニ授業（今日のおすすめ）▶</button>'):'')+(mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'');
+  const gmid=gmNeedId();
+  const mb=(gmid?(setTimeout(()=>{const b=$('gmini0');if(b)b.onclick=()=>gmini(gmid)},0),`<button class="big mbtn" id="gmini0" style="background:#ffe9a8">🎓 3分ミニ授業「${esc(GMINI[gmid].lab)}」▶</button>`):'')+(areaNeed()?(setTimeout(()=>{const b=$('amini0');if(b)b.onclick=amini},0),'<button class="big mbtn" id="amini0" style="background:#ffe9a8">🎓 3分ミニ授業「面積の公式ふっかつ」▶</button>'):'')+(miniNeed()?(setTimeout(()=>{const b=$('mini0');if(b)b.onclick=mini},0),'<button class="big mbtn" id="mini0" style="background:#ffe9a8">🎓 3分ミニ授業（今日のおすすめ）▶</button>'):'')+(mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'');
   return `<div class="goal"><div class="gl"><span>今日のメニュー ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span>${all?'🏆 ぜんぶたっせい':''}</span></div>
    ${isRest()?'<p class="sub" style="margin:6px 0 0">😷 今日は「おやすみの日」。むりしないでね。やらなくても連続記録はとぎれないよ。</p>':''}
    ${S.plan==='plus'?'<p class="sub" style="margin:6px 0 0">💪 しっかりモード中</p>':''}
@@ -1590,7 +1652,7 @@ function analyze(items){
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
@@ -1697,7 +1759,7 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
   Object.entries(by).forEach(([g,oks])=>{const k=S.sk&&S.sk[g];if(['jik1','jik2','jik3','spd2','spd3'].includes(g)&&oks.every(x=>x)&&(!k||k.state!=='weak'))S.lv[g]=2});S.mig2=1;save()}
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
-window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__dt=()=>dayText(today());
+window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
 /* ========== パパのスマホから送る（リンクで伝言・設定） ========== */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
