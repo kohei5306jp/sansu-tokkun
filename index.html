@@ -1117,7 +1117,7 @@ function kSpeed(){const arr=Object.entries(KK().done).filter(([id,d])=>d.readSec
 let MINI=null;
 const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 /* ========== ミニ授業2：面積の公式ふっかつ（体積の前に） ========== */
-function areaNeed(){const mm=(S.mini||{}).area;if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;
+function areaNeed(){if(miniDoneToday())return false;const mm=(S.mini||{}).area;if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;
   if(mm&&mm.pass&&!monsters().some(g=>g==='vol1'||g==='vol2'))return false;
   const dj=dojoFloor();return monsters().some(g=>g==='vol1'||g==='vol2')||dj===21||dj===22}
 const SV=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:300px;display:block;margin:6px auto">${inner}</svg>`;
@@ -1162,7 +1162,8 @@ function aminiPage(){const M=AMINI,v=$('view');
   if(pass)party('🎓 面積の公式ふっかつ！');$('mhm').onclick=home;if($('mdj'))$('mdj').onclick=()=>startDay(dj)}
 /* ========== ミニ授業（汎用）：ピザのふちと中身／1回使ったらもう使えない ========== */
 const recentMis=(gs,fn,days)=>{let n=0;const d=new Date(now());for(let i=0;i<(days||4);i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if(gs.includes(x.g)&&(x.mis||[]).some(m=>fn(String(m))))n++});d.setDate(d.getDate()-1)}return n};
-const gmOK=id=>{const mm=(S.mini||{})[id];if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;return true};
+const miniDoneToday=()=>{const L=(S.log||{})[today()]||{};return !!(L.mini||L.amini||Object.keys(L.gmini||{}).some(id=>!(GMINI[id]&&GMINI[id].koku)))};
+const gmOK=id=>{if(!(GMINI[id]&&GMINI[id].koku)&&miniDoneToday())return false;const mm=(S.mini||{})[id];if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;return true};
 const pizza=(mode,lab)=>SV(260,150,`<circle cx="130" cy="72" r="60" fill="${mode==='area'?'#ffcf5a':'#ffe9b8'}" stroke="${mode==='ring'?'#e0322b':'#c77a1a'}" stroke-width="${mode==='ring'?10:6}"/>${[[110,55],[150,60],[125,95],[95,85],[160,92]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#d9442b"/>`).join('')}${lab?`<line x1="130" y1="72" x2="190" y2="72" stroke="#1d1b16" stroke-width="2.5"/>${TX(160,66,lab)}`:''}`);
 const GMINI={
  circ:{lab:'ピザのふちと中身',need:()=>gmOK('circ')&&(monsters().includes('vol2')||recentMis(['vol2'],m=>m.includes('円周'))>=1),
@@ -1180,6 +1181,23 @@ const GMINI={
    {const a=r(),H=pk([4,6]);q.push({t:'円柱',pic:'',q:`半径${a}cm・高さ${H}cmの円柱の体積の式は？`,o:[`${a} × ${a} × 3.14 × ${H}`,`${a} × 2 × 3.14 × ${H}`,`${a} × ${a} × 3.14 ＋ ${H}`],w:`体積＝底面積（中身）×高さ`})}
    {const d=pk([6,8,10]);q.push({t:'直径',pic:pizza('area'),q:`直径${d}cmのピザの面積の式は？`,o:[`${d/2} × ${d/2} × 3.14`,`${d} × ${d} × 3.14`,`${d} × 3.14`],w:`直径${d}cmだから半径は${d/2}cm。「${d}×3.14」はふちの長さなのだ`})}
    return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
+ conj:{lab:'つなぎ言葉マスター',koku:1,need:()=>{if(!gmOK('conj'))return false;let n=0;const d=new Date(now());for(let i=0;i<6;i++){const L=(S.log||{})[keyOf(d)];(L&&L.kk||[]).forEach(x=>(x.res||[]).forEach(r=>{if(r.t==='setsu'&&r.v<1)n++}));d.setDate(d.getDate()-1)}return n>=2},
+  pages:[
+   ()=>hero('doya','国語の「つなぎ言葉」（接続語）は、前と後ろの関係を表す「矢印」なのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">➡️ <b>だから</b>：前が原因、後ろが結果</p><p style="margin:0">↩️ <b>しかし</b>：前と後ろが反対（思ったのとちがう）</p><p style="margin:0">🔍 <b>たとえば</b>：後ろが、前の具体的な例</p></div>`,
+   ()=>hero('king','あと3つあるのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">📦 <b>つまり</b>：前をまとめて、ひとことで言う</p><p style="margin:0">➕ <b>さらに</b>：前に、同じ向きのことを付けたす</p><p style="margin:0">❓ <b>なぜなら</b>：後ろが、前の理由（〜からだ）</p></div>`,
+   ()=>hero('king','コツは、（　）の前と後ろを1文ずつ読んで「関係」を考えることなのだ！')+`<div class="card"><p style="margin:0">①前の文を読む → ②後ろの文を読む → ③「原因と結果？反対？例？まとめ？付けたし？理由？」</p></div><p class="sub">つぎは（　）に入る言葉を当てるのだ！</p>`],
+  qs:()=>{const W=['だから','しかし','たとえば','つまり','さらに','なぜなら'];const q=[
+   ['雨がたくさんふった。（　）、遠足は中止になった。','だから','雨（原因）→中止（結果）'],
+   ['毎日がんばって練習した。（　）、試合には負けてしまった。','しかし','がんばった のに 負けた。思ったのと反対'],
+   ['ぼくは果物が好きだ。（　）、りんごやみかんだ。','たとえば','後ろは「果物」の具体的な例'],
+   ['犬も、ねこも、うさぎも飼っている。（　）、動物が大好きなのだ。','つまり','前のことを、ひとことでまとめている'],
+   ['かれは足が速い。（　）、泳ぎも得意だ。','さらに','「すごいところ」を付けたしている'],
+   ['今日は早くねる。（　）、明日は遠足だからだ。','なぜなら','後ろが前の理由。「〜からだ」が合図'],
+   ['天気予報は晴れだった。（　）、雨がふってきた。','しかし','晴れのはずが雨。反対のことが起きた'],
+   ['宿題をわすれた。（　）、先生にしかられた。','だから','わすれた（原因）→しかられた（結果）'],
+   ['この町には有名なものが多い。（　）、大きな城や古い神社がある。','たとえば','後ろは「有名なもの」の例'],
+   ['この本はおもしろい。（　）、絵もきれいだ。','さらに','よいところを付けたしている']];
+   return shuffle(q).slice(0,8).map(([qq,a,w])=>({t:'（　）に入るのは？',pic:'',q:qq,o:shuffle([a,...shuffle(W.filter(x=>x!==a)).slice(0,3)]),a,w}))}},
  perm:{lab:'1回使ったら、もう使えない',need:()=>gmOK('perm')&&(monsters().includes('com1')||recentMis(['com1','com3'],m=>/(\d) × \1 × \1/.test(m))>=1),
   pages:[
    ()=>hero('doya','A・B・Cの3人がならぶ。1番目にAくんがならんだら、2番目にもAくんはならべるのだ？')+`<div class="card" style="font-size:16px;line-height:1.9"><p style="margin:0"><b>1番目</b>：A・B・C の <b>3通り</b></p><p style="margin:0"><b>2番目</b>：のこりの <b>2通り</b>（Aはもうならんでる！）</p><p style="margin:0"><b>3番目</b>：のこりの <b>1通り</b></p><p style="margin:8px 0 0">→ 3 × 2 × 1 ＝ <b>6通り</b></p></div>`,
@@ -1196,8 +1214,8 @@ const GMINI={
    ['5人の中から、委員長と副委員長を1人ずつえらぶ。式は？',['5 × 4','5 × 5','5 × 4 ÷ 2'],'委員長になった人は、副委員長にはなれない。へるのだ']];
    return shuffle(q).map(([qq,o,w])=>({t:'へる？へらない？',pic:'',q:qq,o:shuffle(o),a:o[0],w}))}}};
 let GMS=null;
-function gmini(id){const C=GMINI[id];MODE='math';GMS={id,st:0,qs:C.qs(),i:0,ok:0,miss:false};MINI=GMS;$('view').onclick=null;
-  $('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='3分ミニ授業';lastAct=Date.now();tick();gminiPage()}
+function gmini(id){const C=GMINI[id];MODE=C.koku?null:'math';GMS={id,st:0,qs:C.qs(),i:0,ok:0,miss:false};MINI=GMS;$('view').onclick=null;
+  if(C.koku)$('timer').classList.add('hide');else $('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent=C.koku?'国語ミニ授業':'3分ミニ授業';lastAct=Date.now();tick();gminiPage()}
 function gminiPage(){const M=GMS,C=GMINI[M.id],v=$('view');
   if(M.st<C.pages.length){v.innerHTML=C.pages[M.st]()+`<button class="big" id="mnx">${M.st<C.pages.length-1?'つぎへ ▶':'問題にちょうせん ▶'}</button>`;$('mnx').onclick=()=>{M.st++;gminiPage()};return}
   if(M.i<M.qs.length){const x=M.qs[M.i];
@@ -1213,7 +1231,8 @@ function gminiPage(){const M=GMS,C=GMINI[M.id],v=$('view');
   const n=M.qs.length,pass=M.ok>=n-1;S.mini=S.mini||{};S.mini[M.id]={date:today(),sc:M.ok,n,pass};const L=dlog();(L.gmini=L.gmini||{})[M.id]={sc:M.ok,n};save();GMS=null;MINI=null;MODE=null;
   v.innerHTML=hero(pass?'king':'doya',pass?`${M.ok} / ${n}問！「${C.lab}」、マスターなのだ！`:`${M.ok} / ${n}問。おしい！ルールをもう一回見ておくのだ。また今度ちょうせんなのだ。`)+`<button class="big" id="mhm">ホームへ ▶</button>`;
   if(pass)party(`🎓 ミニ授業「${C.lab}」クリア！`);$('mhm').onclick=home}
-const gmNeedId=()=>Object.keys(GMINI).find(id=>GMINI[id].need());
+const gmNeedId=()=>Object.keys(GMINI).find(id=>!GMINI[id].koku&&GMINI[id].need());
+const gmKokuId=()=>Object.keys(GMINI).find(id=>GMINI[id].koku&&GMINI[id].need());
 /* ========== 苦手モンスター全滅のお祝い ========== */
 function zenmetsu(){if(S.zenDate===today()||document.querySelector('.okr'))return;S.zenDate=today();S.zenN=(S.zenN||0)+1;dlog().zen=1;const g=gcS();g.tk+=3;save();
   const e=document.createElement('div');e.className='okr';
@@ -1221,7 +1240,7 @@ function zenmetsu(){if(S.zenDate===today()||document.querySelector('.okr'))retur
   document.body.appendChild(e);e.insertAdjacentHTML('beforeend',Array.from({length:16},()=>`<span class="nt" style="left:${Math.random()*95}%;animation-delay:${(Math.random()*3).toFixed(2)}s">${pk(['🎉','✨','⭐','🎊'])}</span>`).join(''));
   const calls=['ガバッ！','全滅！','ジャンプ！','おめでとう！','くるっと','ガバ〜〜♪','キメ！'];let i=0;const tm=setInterval(()=>{const c=$('zcall');if(!c){clearInterval(tm);return}c.textContent=calls[i++%calls.length]},300);
   gSnd('SEC');$('zok').onclick=()=>{clearInterval(tm);e.remove();home()}}
-function miniNeed(){const mm=(S.mini||{}).dec1;if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<3)return false;
+function miniNeed(){if(miniDoneToday())return false;const mm=(S.mini||{}).dec1;if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<3)return false;
   if(monsters().includes('spd5'))return true;let n=0;const d=new Date(now());
   for(let i=0;i<4;i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if((x.g==='dec1'||x.g==='spd5')&&(x.mis||[]).some(m=>String(m).startsWith('e|')))n++});d.setDate(d.getDate()-1)}
   return n>=2}
@@ -1268,7 +1287,8 @@ function menu(L,sk,mathBtn){
   const m=Math.floor((L.secM||0)/60),e=Math.floor((L.secE||0)/60),kd=!!L.kDone,kn=L.kN||(L.kDone?1:0),all=allDone(L);
   const row=(ic,nm,val,pct,done,id,lab)=>`<div class="mrow"><span class="mic">${ic}</span><span class="mnm"><b>${nm}</b><span class="sub">${val}</span><span class="gbar"><i style="width:${pct}%"></i></span></span><span>${done?'✅':''}</span></div>${id?`<button class="big mbtn" id="${id}">${lab}</button>`:''}`;
   const gmid=gmNeedId();
-  const mb=(gmid?(setTimeout(()=>{const b=$('gmini0');if(b)b.onclick=()=>gmini(gmid)},0),`<button class="big mbtn" id="gmini0" style="background:#ffe9a8">🎓 3分ミニ授業「${esc(GMINI[gmid].lab)}」▶</button>`):'')+(areaNeed()?(setTimeout(()=>{const b=$('amini0');if(b)b.onclick=amini},0),'<button class="big mbtn" id="amini0" style="background:#ffe9a8">🎓 3分ミニ授業「面積の公式ふっかつ」▶</button>'):'')+(miniNeed()?(setTimeout(()=>{const b=$('mini0');if(b)b.onclick=mini},0),'<button class="big mbtn" id="mini0" style="background:#ffe9a8">🎓 3分ミニ授業（今日のおすすめ）▶</button>'):'')+(mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'');
+  const kmid=gmKokuId(),aN=!gmid&&areaNeed(),dN=!gmid&&!aN&&miniNeed();
+  const mb=(kmid?(setTimeout(()=>{const b=$('kmini0');if(b)b.onclick=()=>gmini(kmid)},0),`<button class="big mbtn" id="kmini0" style="background:#d9f0ff">📖 国語ミニ授業「${esc(GMINI[kmid].lab)}」▶</button>`):'')+(gmid?(setTimeout(()=>{const b=$('gmini0');if(b)b.onclick=()=>gmini(gmid)},0),`<button class="big mbtn" id="gmini0" style="background:#ffe9a8">🎓 3分ミニ授業「${esc(GMINI[gmid].lab)}」▶</button>`):'')+(aN?(setTimeout(()=>{const b=$('amini0');if(b)b.onclick=amini},0),'<button class="big mbtn" id="amini0" style="background:#ffe9a8">🎓 3分ミニ授業「面積の公式ふっかつ」▶</button>'):'')+(dN?(setTimeout(()=>{const b=$('mini0');if(b)b.onclick=mini},0),'<button class="big mbtn" id="mini0" style="background:#ffe9a8">🎓 3分ミニ授業（今日のおすすめ）▶</button>'):'')+(mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'');
   return `<div class="goal"><div class="gl"><span>今日のメニュー ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span>${all?'🏆 ぜんぶたっせい':''}</span></div>
    ${isRest()?'<p class="sub" style="margin:6px 0 0">😷 今日は「おやすみの日」。むりしないでね。やらなくても連続記録はとぎれないよ。</p>':''}
    ${S.plan==='plus'?'<p class="sub" style="margin:6px 0 0">💪 しっかりモード中</p>':''}
