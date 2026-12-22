@@ -1240,6 +1240,7 @@ function zenmetsu(){if(S.zenDate===today()||document.querySelector('.okr'))retur
   document.body.appendChild(e);e.insertAdjacentHTML('beforeend',Array.from({length:16},()=>`<span class="nt" style="left:${Math.random()*95}%;animation-delay:${(Math.random()*3).toFixed(2)}s">${pk(['🎉','✨','⭐','🎊'])}</span>`).join(''));
   const calls=['ガバッ！','全滅！','ジャンプ！','おめでとう！','くるっと','ガバ〜〜♪','キメ！'];let i=0;const tm=setInterval(()=>{const c=$('zcall');if(!c){clearInterval(tm);return}c.textContent=calls[i++%calls.length]},300);
   gSnd('SEC');$('zok').onclick=()=>{clearInterval(tm);e.remove();home()}}
+function eLock(){const bs=[...document.querySelectorAll('#estep [data-e]')];if(!bs.length)return;bs.forEach(b=>{b.disabled=true;b.style.opacity=.45});const m=document.createElement('p');m.className='sub';m.id='ethink';m.style.cssText='text-align:center;margin:4px 0';m.textContent='🤔 まず頭の中で考えるのだ…（2秒）';$('estep').appendChild(m);setTimeout(()=>{bs.forEach(b=>{b.disabled=false;b.style.opacity=''});m.remove()},2000)}
 function miniNeed(){if(miniDoneToday())return false;const mm=(S.mini||{}).dec1;if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<3)return false;
   if(monsters().includes('spd5'))return true;let n=0;const d=new Date(now());
   for(let i=0;i<4;i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if((x.g==='dec1'||x.g==='spd5')&&(x.mis||[]).some(m=>String(m).startsWith('e|')))n++});d.setDate(d.getDate()-1)}
@@ -1481,8 +1482,8 @@ function item(){
    <div id="hints"></div><div id="fb"></div>
    <div class="pad" id="pad">${PADK(p).map(k=>`<button class="${'⌫/:.−'.includes(k)?'fn':''}" data-k="${k}">${k}</button>`).join('')}<button class="go" data-k="ok">こたえる</button></div>
    <div class="tools"><button id="hintB">💡 ヒント</button><button id="giveB" disabled>答えを見る</button></div></div>`;
-  if(eneed&&!pneed)I.eT0=Date.now();
-  if(eneed)$('estep').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||b.classList.contains('x'))return;
+  if(eneed&&!pneed){I.eT0=Date.now();setTimeout(eLock,0)}
+  if(eneed)$('estep').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||b.disabled||b.classList.contains('x'))return;
     const ok=+b.dataset.e===p.E.a;
     if(!I.eDone){I.eDone=1;const L=dlog();L.eN=(L.eN||0)+1;if(!ok)L.eNg=(L.eNg||0)+1;if(I.eT0&&Date.now()-I.eT0<2500){L.eFast=(L.eFast||0)+1;if(!ok)L.eFastNg=(L.eFastNg||0)+1}save()}
     if(ok){$('estep').innerHTML=`<p>🔍 ${esc(p.E.q)} → ${esc(p.E.o[p.E.a])}　⭕ ${esc(p.E.w)}</p>`;(fneed?$('fstep'):$('ansArea')).classList.remove('hide')}
@@ -1529,7 +1530,7 @@ function check(){
   if(I.pre){
     if(u&&u.t==='num'&&Math.abs(u.v-p.pre.v)<1e-6){I.pre=false;I.buf='';d.className='disp empty';d.textContent='ここに答え';$('uS').textContent=p.unit;$('fb').innerHTML='';
       $('prebox').innerHTML=`<p>🪜 ステップ1：${fr(p.pre.q.replace('□',f(p.pre.v)))}　⭕ できた！つぎは本番だよ</p>`;
-      const nx=$('estep')||$('fstep');if(nx){nx.classList.remove('hide');I.eT0=Date.now();$('ansArea').classList.add('hide')}}
+      const nx=$('estep')||$('fstep');if(nx){nx.classList.remove('hide');I.eT0=Date.now();if(nx.id==='estep')eLock();$('ansArea').classList.add('hide')}}
     else{I.fWrong=true;const ngm=u&&u.t==='num'&&(p.pre.ng||[]).find(x=>Math.abs(x[0]-u.v)<1e-6);I.fw.push(ngm?`p|ステップ1で「${ngm[1]}」`:`p|ステップ1（${p.pre.lab||'時間になおす'}）でまちがい`);d.className='disp ng';void d.offsetWidth;$('fb').innerHTML=ngm&&ngm[2]?`<div class="fb ng"><b>ちがうのだ。</b> ${ngm[2]}</div>`:`<div class="fb ng"><b>ちがうのだ。</b> 💡 ${fr(p.pre.h)}</div>`;
       setTimeout(()=>{I.buf='';const e=$('disp');if(e&&I.pre){e.className='disp empty';e.textContent='ここに答え'}},700)}
     return}
