@@ -1616,6 +1616,30 @@ function showHint(){
   if(I.hint>=2){$('hintB').disabled=true;if(I.tries>=2)$('giveB').disabled=false;else toast('ヒントを見たら、あと'+(2-I.tries)+'回チャレンジしてみよう')}
 }
 function giveUp(){I.gave=true;done('giveup')}
+/* ========== ふりかえり3択（まちがえた問題のあと、にた問題で「式」と「見当」を確認） ========== */
+function furi(p,st){
+  if(st==='first'||p.g==='w60'||!GEN[p.g])return;
+  let q=null;for(let k=0;k<6&&!(q&&q.F&&q.F.length>=3);k++)q=GEN[p.g]();if(!q||!q.F)return;
+  const nx=$('nx'),ex1=$('ex1');if(nx)nx.classList.add('hide');if(ex1)ex1.disabled=true;
+  const L=dlog();L.furi=L.furi||{n:0,ok:0};const box=document.createElement('div');box.id='furi';box.className='card';box.style.cssText='border:3px solid #3d8bff;margin-top:10px';
+  $('fb').appendChild(box);let tries=0;
+  const fin=()=>{if(nx){nx.classList.remove('hide');nx.scrollIntoView({block:'nearest'})}if(ex1)ex1.disabled=false;save()};
+  const askF=()=>{const o=shuffle(q.F.slice(0,3));
+    box.innerHTML=`<p style="margin:0 0 6px"><b>🔍 ふりかえり（にた問題）</b>　計算はしなくていいよ。<b>式</b>だけえらぼう</p><p style="margin:0 0 8px">${fr(q.q)}</p><div class="fopts" id="fq">${o.map((x,j)=>`<button data-j="${j}">${esc(x)}</button>`).join('')}</div><div id="fqm"></div>`;
+    box.scrollIntoView({block:'center'});
+    $('fq').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.disabled)return;const ok=o[+b.dataset.j]===q.F[0];
+      if(tries===0){L.furi.n++;if(ok)L.furi.ok++}tries++;
+      $('fq').querySelectorAll('button').forEach(z=>z.disabled=true);b.classList.add(ok?'ok':'x');
+      if(ok){$('fqm').innerHTML=`<div class="fb ok"><b>${tries===1?'⭕ そのとおり！':'⭕ こんどは正解！'}</b> ${fr(q.ex)}</div>`;fin()}
+      else{$('fqm').innerHTML=`<div class="fb ng"><b>ちがうのだ。</b> 正しい式は「${esc(q.F[0])}」。<br>${fr(q.ex)}</div>`+(tries<2?'<button class="wide" id="fq2">もう1問ためす ▶</button>':'');
+        if(tries<2)$('fq2').onclick=()=>{let n2=null;for(let k=0;k<6&&!(n2&&n2.F&&n2.F.length>=3);k++)n2=GEN[p.g]();if(n2&&n2.F){q=n2;askF()}else fin()};else fin()}}};
+  if(q.E){const E=q.E;box.innerHTML=`<p style="margin:0 0 6px"><b>🔍 ふりかえり（にた問題）</b></p><p style="margin:0 0 8px">${fr(q.q)}</p><p style="margin:0 0 6px"><b>まず見当：${esc(E.q)}</b></p><div class="fopts" id="fe">${E.o.map((x,j)=>`<button data-j="${j}">${esc(x)}</button>`).join('')}</div><div id="fem"></div>`;
+    box.scrollIntoView({block:'center'});
+    $('fe').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.disabled)return;const ok=+b.dataset.j===E.a;$('fe').querySelectorAll('button').forEach(z=>z.disabled=true);b.classList.add(ok?'ok':'x');
+      L.feN=(L.feN||0)+1;if(ok)L.feOk=(L.feOk||0)+1;
+      $('fem').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ 見当バッチリ！':'逆なのだ！'}</b> ${esc(E.w||'')}</div><button class="wide" id="fe2">つぎは式 ▶</button>`;$('fe2').onclick=askF}}
+  else askF();
+}
 const PRAISE=['せいかい！','やるのだ…','ナイス！','カンペキ！','天才か！？'];
 function done(st){
   const s=S.sess,p=s.list[s.i];I.solved=true;
@@ -1634,7 +1658,7 @@ function done(st){
     $('pad').classList.add('hide');$('hintB').parentElement.classList.add('hide');
     $('nx').onclick=()=>{const x=twin?{g:p.g,twin:true,mon:p.mon,flip:p.flip}:s.flip>0?{g:'frd2',mon:true,flip:FLIPN-(--s.flip)}:nextExtra(s.pool,p.g);s.list.push({...x,...GEN[x.g]()});s.i++;save();item()};
     $('ex1').onclick=()=>{S.sess=null;save();home()};
-    $('nx').scrollIntoView({block:'nearest'});save();return;
+    $('nx').scrollIntoView({block:'nearest'});save();furi(p,st);return;
   }
   if(twin)s.list.splice(s.i+1,0,{g:p.g,...GEN[p.g](),twin:true});
   const last=s.i===s.list.length-1;
@@ -1642,7 +1666,7 @@ function done(st){
   $('pad').classList.add('hide');document.querySelector('.tools').classList.add('hide');
   $('nx').onclick=()=>{if(last)nextPhase();else{s.i++;save();item()}};
   $('nx').scrollIntoView({block:'nearest'});
-  save();
+  save();if(s.phase!=='warm')furi(p,st);
 }
 const pick2=st=>st==='first'?pk(PRAISE):st==='retry'||st==='slip'?'やりなおして正解！':'ヒントで正解！';
 
@@ -1730,7 +1754,7 @@ function analyze(items){
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
