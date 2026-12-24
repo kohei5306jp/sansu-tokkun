@@ -77,6 +77,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounde
 @keyframes capin{from{transform:translateY(-140px) scale(.4)}}
 @keyframes capw{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
 .cap.r-N{background:linear-gradient(#fff 50%,#b9b9b9 50%)}.cap.r-R{background:linear-gradient(#fff 50%,#3d8bff 50%)}.cap.r-SR{background:linear-gradient(#fff 50%,#9b4dff 50%)}
+.cap.r-W{background:linear-gradient(#fff 50%,#7fd4ff 50%);box-shadow:0 0 34px #9be4ff}.cap.r-G{background:linear-gradient(#fff3b0 50%,#ffbf00 50%);box-shadow:0 0 40px #ffd700}
+.rb.W{background:linear-gradient(90deg,#3db4ff,#8fe3ff)}.gcard.W{background:linear-gradient(160deg,#e8f8ff,#ffffff,#d6f0ff);box-shadow:0 0 40px #8fe3ff}.zk button.W{border-color:#3db4ff;background:#e8f8ff}
+.gbtn .gold{background:linear-gradient(90deg,#ffbf00,#fff3b0,#ffbf00);color:#1d1b16;border-radius:999px;padding:3px 10px;font-size:14px;margin-left:4px}
+.gm.goldm .base{background:#ffbf00}.gm.goldm .dome{box-shadow:0 0 40px #ffd700}
 .cap.r-UR{background:linear-gradient(#fff 50%,#ffc400 50%);box-shadow:0 0 30px #ffc400}.cap.r-SEC{background:linear-gradient(90deg,#ff5c8a,#ffd23f,#5ce1ff,#a0ff5c,#b46bff);box-shadow:0 0 40px #fff}
 .gcard{width:230px;margin:10px auto;border-radius:16px;border:5px solid #1d1b16;padding:14px 12px;text-align:center;background:#fff;animation:gflip .7s ease-out;position:relative}
 @keyframes gflip{from{transform:rotateY(90deg) scale(.6)}}
@@ -594,51 +598,59 @@ const GC=[
  ['s7','SR','🖊️','勇者の計算ペン','このペンで書いた式は、なぜか読みやすいのだ'],['s8','SR','📓','ガバ博士のひみつノート','最後のページに「ワシの弟子は、きみなのだ」と書いてあるのだ'],
  ['u1','UR','🖼️','若いころのガバ博士','ネジが1本多くて、髪の毛（アンテナ）がフサフサなのだ'],['u2','UR','🏅','黄金のえんぴつ','書いた答えが、キラキラ光るのだ。正解とは限らないのだ'],
  ['u3','UR','♾️','無限の定規','どこまでもはかれるのだ。しまう場所がないのだ'],
- ['x1','SEC','🌈','にじいろのガバ博士','でたーー！！ワシのいちばんレアな姿なのだ。これを当てたきみは、伝説なのだ！！']];
-const GRATE=[['SEC',0.5],['UR',3.5],['SR',11],['R',30],['N',55]],GTKMAX=5,GRL={N:'ノーマル',R:'レア',SR:'スーパーレア',UR:'ウルトラレア',SEC:'シークレット'};
+ ['x1','SEC','🌈','にじいろのガバ博士','でたーー！！ワシのいちばんレアな姿なのだ。これを当てたきみは、伝説なのだ！！'],
+ ['w1','W','⛄','雪だるまのガバ博士','ワシ、とけないように冷凍庫で寝てるのだ。…さむいのだ'],['w2','W','🦌','トナカイ定規','角が定規になってるのだ。1cmごとに鈴が鳴るのだ'],
+ ['w3','W','🍊','こたつみかん','こたつで食べると、計算が10%速くなる（気がする）のだ'],['w4','W','🎍','門松ロボ','お正月だけ動くロボなのだ。それ以外は竹のふりをしてるのだ'],
+ ['w5','W','🎆','年越しロケット','12月31日の23時59分に発射して、1月1日に着地するのだ'],['w6','W','🎁','ひみつのプレゼント箱','中身は……ワシの手作りの問題集なのだ！（ハズレじゃないのだ）']];
+const GRATE=[['SEC',0.5],['UR',3.5],['SR',11],['R',30],['N',55]],GTKMAX=5,GRL={N:'ノーマル',R:'レア',SR:'スーパーレア',UR:'ウルトラレア',SEC:'シークレット',W:'冬限定'};
+const GGRATE=[['SEC',5],['UR',20],['W',50],['SR',25]]; // ゴールデンチケット：スーパーレア以上か冬限定が確定
 const gcS=()=>S.gc=S.gc||{tk:0,own:{},frag:0,pity:0,n:0};
 function addTk(n,why){const g=gcS(),L=dlog();const room=GTKMAX-(L.tkGot||0);n=Math.min(n,room);if(n<=0)return;g.tk+=n;L.tkGot=(L.tkGot||0)+n;save();
   setTimeout(()=>toast(`🎟 ガチャチケット +${n}（${why}）`),1800)}
+function gRollG(){const tot=GGRATE.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,rr='SR';for(const [k,w] of GGRATE){if(r<w){rr=k;break}r-=w}return pk(GC.filter(x=>x[1]===rr))}
 function gRoll(){const g=gcS();let pool=GRATE;if(g.pity>=9)pool=GRATE.filter(x=>['SEC','UR','SR'].includes(x[0]));
   const tot=pool.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,rr='N';for(const [k,w] of pool){if(r<w){rr=k;break}r-=w}
   const c=pk(GC.filter(x=>x[1]===rr));g.pity=['SR','UR','SEC'].includes(rr)?0:g.pity+1;return c}
-function gachaBtn(){const g=gcS(),own=Object.keys(g.own).length;return `<button class="gbtn ${g.tk?'':'zero'}" id="gcha"><span>🎰 ガバガチャ <small style="font-weight:700">（図鑑 ${own}/${GC.length}）</small></span><span class="tk">🎟 ${g.tk}</span></button>`}
+function gachaBtn(){const g=gcS(),own=Object.keys(g.own).length;return `<button class="gbtn ${g.tk?'':'zero'}" id="gcha"><span>🎰 ガバガチャ <small style="font-weight:700">（図鑑 ${own}/${GC.length}）</small></span><span><span class="tk">🎟 ${g.tk}</span>${g.gold?`<span class="gold">🌟 ${g.gold}</span>`:''}</span></button>`}
 function gacha(msg){const g=gcS();MODE=null;$('ttl').textContent='ガバガチャ';$('timer').classList.add('hide');$('homeBtn').classList.remove('hide');
   const own=Object.keys(g.own).length;
   $('view').innerHTML=hero(g.tk?'king':'doya',msg||(g.tk?`チケットが ${g.tk}枚 あるのだ！レバーを回すのだ！何が出るかは、ワシにもわからないのだ`:'チケットがないのだ…。フロアクリア・ぜんぶたっせい・モンスターたいじ・挑戦状でもらえるのだ！'))+
    `<div class="gm" id="gm"><div class="dome">${['#ff5c8a','#3d8bff','#ffd23f','#9b4dff','#5ce1ff','#a0ff5c','#ff9b3d'].map((c,i)=>`<i style="background:linear-gradient(#fff 50%,${c} 50%);left:${[10,60,110,30,85,130,55][i]}px;top:${[90,95,88,50,45,60,10][i]}px"></i>`).join('')}</div><div class="base"></div><div class="crank">G</div><div class="slot"></div></div>
    <div id="gout"></div>
+   ${g.gold?`<button class="big" id="ggold" style="background:linear-gradient(90deg,#ffbf00,#fff3b0,#ffbf00);margin-bottom:8px">🌟 ゴールデンチケットで回す（のこり${g.gold}枚）</button>`:''}
    <button class="big" id="groll" ${g.tk?'':'disabled'}>🎟 チケット1枚で回す（のこり${g.tk}枚）</button>
    <p class="sub" id="gpi" style="text-align:center;margin:6px 0">かけら ${g.frag}/10（かぶったら1こ。10こでチケット1枚）　${g.pity>=5?`<b>あと${10-g.pity}回以内にスーパーレア以上が確定！</b>`:''}</p>
    <h2>図鑑 <span class="sub">${own} / ${GC.length}</span></h2><div class="zk">${GC.map(c=>{const n=g.own[c[0]];return n?`<button class="${c[1]}" data-z="${c[0]}">${c[2]}${n>1?`<small>×${n}</small>`:''}</button>`:`<button class="no ${c[1]}" disabled>？</button>`}).join('')}</div>
-   <details style="margin:12px 0"><summary class="sub">出る確率</summary><p class="sub" style="line-height:1.7">ノーマル 55%／レア 30%／スーパーレア 11%／ウルトラレア 3.5%／シークレット 0.5%<br>10回つづけてスーパーレア以上が出なかったら、10回目はスーパーレア以上が確定。<br>チケットは勉強でしかもらえません（1日5枚まで）。</p></details>
+   <details style="margin:12px 0"><summary class="sub">出る確率</summary><p class="sub" style="line-height:1.7">ノーマル 55%／レア 30%／スーパーレア 11%／ウルトラレア 3.5%／シークレット 0.5%<br>10回つづけてスーパーレア以上が出なかったら、10回目はスーパーレア以上が確定。<br>チケットは勉強でしかもらえません（1日5枚まで）。<br>🌟 ゴールデンチケット（冬休み中、1日2回の30分＋国語でもらえる）：冬限定 50%／スーパーレア 25%／ウルトラレア 20%／シークレット 5%。冬限定はゴールデンでしか出ません。</p></details>
    <button class="wide" id="gback">ホームへもどる</button>`;
   $('gback').onclick=home;
   document.querySelectorAll('.zk [data-z]').forEach(b=>b.onclick=()=>{const c=GC.find(x=>x[0]===b.dataset.z);$('gout').innerHTML=gCard(c,false);$('gout').scrollIntoView({behavior:'smooth',block:'center'})});
-  $('groll').onclick=()=>{if(!g.tk)return;
-    const c=gRoll(),isNew=!g.own[c[0]];g.tk--;g.n++;g.own[c[0]]=(g.own[c[0]]||0)+1;let fragTk=false;if(!isNew){g.frag++;if(g.frag>=10){g.frag-=10;g.tk++;fragTk=true}}
+  const roll=gold=>{if(gold?!g.gold:!g.tk)return;
+    const c=gold?gRollG():gRoll(),isNew=!g.own[c[0]];if(gold)g.gold--;else g.tk--;g.n++;g.own[c[0]]=(g.own[c[0]]||0)+1;let fragTk=false;if(!isNew){g.frag++;if(g.frag>=10){g.frag-=10;g.tk++;fragTk=true}}
     const L=dlog();(L.gacha=L.gacha||[]).push(c[0]);save(); // 結果は先に保存（やり直しできない）
-    $('groll').style.display='none';$('gpi').style.display='none';$('gback').disabled=true;$('gm').classList.add('shake');gSnd('roll');
-    const fake=(c[1]==='UR'||c[1]==='SEC')&&Math.random()<.7?'R':c[1]; // 昇格演出
+    if(gold){(L.gold=L.gold||[]).push(c[0]);save();$('gm').classList.add('goldm')}
+    $('groll').style.display='none';if($('ggold'))$('ggold').style.display='none';$('gpi').style.display='none';$('gback').disabled=true;$('gm').classList.add('shake');gSnd(gold?'up':'roll');
+    const fake=gold?'G':(c[1]==='UR'||c[1]==='SEC')&&Math.random()<.7?'R':c[1]; // 昇格演出（ゴールデンは金のカプセルから）
     setTimeout(()=>{$('gm').classList.remove('shake');$('gout').innerHTML=`<div class="cap wob r-${fake}" id="gcap"></div><p class="sub" style="text-align:center">カプセルをタップしてあけるのだ！</p>`;
       $('gout').scrollIntoView({behavior:'smooth',block:'center'});
       $('gcap').onclick=()=>{const cp=$('gcap');if(cp.dataset.o)return;cp.dataset.o=1;
-        const open=()=>{gSnd(c[1]);if(c[1]!=='N'&&c[1]!=='R'){const f=document.createElement('div');f.className='gflash';f.style.background=c[1]==='SR'?'#c9a2ff':c[1]==='UR'?'#ffe066':'linear-gradient(90deg,#ff5c8a,#ffd23f,#5ce1ff,#b46bff)';document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
+        const open=()=>{gSnd(c[1]);if(c[1]!=='N'&&c[1]!=='R'){const f=document.createElement('div');f.className='gflash';f.style.background=c[1]==='W'?'#9be4ff':c[1]==='SR'?'#c9a2ff':c[1]==='UR'?'#ffe066':'linear-gradient(90deg,#ff5c8a,#ffd23f,#5ce1ff,#b46bff)';document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
           $('gout').innerHTML=gCard(c,isNew)+(isNew?'':`<p class="sub" style="text-align:center">かぶったのだ！かけら +1${fragTk?'　→ <b>かけら10こでチケット1枚ゲット！</b>':''}</p>`);
           const L2=dlog();L2.gnew=(L2.gnew||[]);if(isNew)L2.gnew.push(c[0]);save();
-          const say={N:'ふつうなのだ。でも、ふつうが一番なのだ',R:'おっ、レアなのだ！',SR:'スーパーレアなのだ！！やるのだ！',UR:'う、ウルトラレア！？ワシの宝物なのだ…！',SEC:'しししし、シークレットなのだーー！！！'}[c[1]];
-          {const h=document.querySelector('.hero');if(h)h.outerHTML=hero(['UR','SEC','SR'].includes(c[1])?'shock':'king',say)}
+          const say={W:'❄️ 冬限定なのだ！！この冬しか手に入らないのだ！',N:'ふつうなのだ。でも、ふつうが一番なのだ',R:'おっ、レアなのだ！',SR:'スーパーレアなのだ！！やるのだ！',UR:'う、ウルトラレア！？ワシの宝物なのだ…！',SEC:'しししし、シークレットなのだーー！！！'}[c[1]];
+          {const h=document.querySelector('.hero');if(h)h.outerHTML=hero(['UR','SEC','SR','W'].includes(c[1])?'shock':'king',say)}
           setTimeout(()=>{$('gout').insertAdjacentHTML('beforeend',`<button class="big" id="gnext">${g.tk?`もう1回まわす（のこり${g.tk}枚）`:'図鑑を見る'}</button>`);$('gnext').onclick=()=>gacha();$('gback').disabled=false},900)};
         if(fake!==c[1]){cp.classList.remove('r-'+fake);cp.classList.add('r-'+c[1]);gSnd('up');document.querySelector('.bubble').textContent='ん！？カプセルの色が…変わったのだ！？';setTimeout(open,1300)}else open()}},1100)};
+  $('groll').onclick=()=>roll(false);if($('ggold'))$('ggold').onclick=()=>roll(true);
 }
 function gCard(c,isNew){return `<div class="gcard ${c[1]}">${isNew?'<span class="gnew">NEW!</span>':''}<span class="rb ${c[1]}">${GRL[c[1]]}</span><div class="ge">${c[2]}</div><div class="gn">${esc(c[3])}</div><div class="gs">${esc(c[4])}</div></div>`}
-function gSnd(k){try{const A=new (window.AudioContext||window.webkitAudioContext)();const seq={roll:[330,0,330,0,392,0,392],up:[523,659,784,1047],N:[523,659],R:[523,659,784],SR:[523,659,784,1047,784,1047],UR:[523,659,784,1047,1319,1568,1319,1568],SEC:[523,659,784,1047,1319,1568,2093,1568,2093,2637]}[k]||[];
+function gSnd(k){try{const A=new (window.AudioContext||window.webkitAudioContext)();const seq={roll:[330,0,330,0,392,0,392],up:[523,659,784,1047],N:[523,659],R:[523,659,784],SR:[523,659,784,1047,784,1047],UR:[523,659,784,1047,1319,1568,1319,1568],SEC:[523,659,784,1047,1319,1568,2093,1568,2093,2637],W:[784,988,1175,1568,1175,1568,1976]}[k]||[];
   seq.forEach((f,j)=>{if(!f)return;const o=A.createOscillator(),g=A.createGain();o.type=k==='roll'?'triangle':'square';o.frequency.value=f;const t=A.currentTime+j*.11;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+.11)})}catch(_){}}
 function gainXP(n,why){n=Math.round(n||0);if(n<=0)return;
   const a=lvOf(S.xp)[0];S.xp=(S.xp||0)+n;const L=dlog();L.xp=(L.xp||0)+n;save();
   xpFloat(n,why);const b=lvOf(S.xp)[0];if(b>a)PQ.push({lv:[a,b]})&&PQ.length===1&&runParty();
   if(why!=='day')setTimeout(dayBonus,50)}
-function dayBonus(){const L=dlog();if(!NEWM()||L.xpAll||!allDone(L))return;L.xpAll=1;save();gainXP(50+10*Math.min(streak(),10),'day');addTk(1,'ぜんぶたっせい');const sk=streak();if(sk>0&&sk%5===0)addTk(1,`${sk}日連続`)}
+function dayBonus(){const L=dlog();if(!NEWM()||L.xpAll||!allDone(L))return;L.xpAll=1;if(isWin()){const g=gcS();g.gold=(g.gold||0)+1;L.goldGot=1;setTimeout(()=>party('🌟 ゴールデンチケットゲット！ガバガチャで「冬限定」が出るかも！'),4500)}save();gainXP(50+10*Math.min(streak(),10),'day');addTk(1,'ぜんぶたっせい');const sk=streak();if(sk>0&&sk%5===0)addTk(1,`${sk}日連続`)}
 function xpFloat(n,why){const e=document.createElement('div');e.className='xpf';e.innerHTML=`+${n} EXP${why&&why!=='day'?`<small>${esc(why)}</small>`:why==='day'?'<small>ぜんぶたっせいボーナス</small>':''}`;
   document.querySelectorAll('.xpf').forEach((x,i)=>x.style.top=(70+(i+1)*44)+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
 function fanfare(){try{const C=fanfare.c=fanfare.c||new (window.AudioContext||window.webkitAudioContext)(),t=C.currentTime;
@@ -1837,7 +1849,7 @@ function analyze(items){
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?(()=>{const ts=[...new Set(L.trapHit)].map(k=>(S.trap||{})[k]).filter(Boolean).sort((a,b)=>b.n-a.n);return `\n⚠ くり返しのまちがい（わな）${ts.length}こ：`+ts.slice(0,5).map(t=>`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`).join('、')+(ts.length>5?` ほか${ts.length-5}こ`:'')})():''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${(L.secAM||L.secPM)?`\n❄️ 冬休み：1回目 ${Math.floor((L.secAM||0)/60)}/30分${(L.secAM||0)>=1800?' ✅':''}　2回目 ${Math.floor((L.secPM||0)/60)}/30分${(L.secPM||0)>=1800?' ✅':''}`:''}${L.ta?`\n⏱ タイムアタック：${L.ta}問（自己ベスト ${(S.ta||{}).best||L.ta}問）`:''}${L.kuji?`\n🎍 おみくじ：${L.kuji}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?(()=>{const ts=[...new Set(L.trapHit)].map(k=>(S.trap||{})[k]).filter(Boolean).sort((a,b)=>b.n-a.n);return `\n⚠ くり返しのまちがい（わな）${ts.length}こ：`+ts.slice(0,5).map(t=>`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`).join('、')+(ts.length>5?` ほか${ts.length-5}こ`:'')})():''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${(L.secAM||L.secPM)?`\n❄️ 冬休み：1回目 ${Math.floor((L.secAM||0)/60)}/30分${(L.secAM||0)>=1800?' ✅':''}　2回目 ${Math.floor((L.secPM||0)/60)}/30分${(L.secPM||0)>=1800?' ✅':''}`:''}${L.ta?`\n⏱ タイムアタック：${L.ta}問（自己ベスト ${(S.ta||{}).best||L.ta}問）`:''}${L.kuji?`\n🎍 おみくじ：${L.kuji}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${L.goldGot?'\n🌟 ゴールデンチケット ゲット！':''}${(L.gold||[]).length?`\n🌟 ゴールデンガチャ：${L.gold.map(id=>{const c=GC.find(x=>x[0]===id);return c?`${GRL[c[1]]}「${c[3]}」`:''}).join('、')}`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
@@ -1944,7 +1956,7 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
   Object.entries(by).forEach(([g,oks])=>{const k=S.sk&&S.sk[g];if(['jik1','jik2','jik3','spd2','spd3'].includes(g)&&oks.every(x=>x)&&(!k||k.state!=='weak'))S.lv[g]=2});S.mig2=1;save()}
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
-window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__ta=()=>TA&&TA.p;window.__GMINI=GMINI;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
+window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__ta=()=>TA&&TA.p;window.__gg=()=>gRollG();window.__GMINI=GMINI;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
 /* ========== パパのスマホから送る（リンクで伝言・設定） ========== */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
