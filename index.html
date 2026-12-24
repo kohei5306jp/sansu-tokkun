@@ -509,7 +509,8 @@ const isRest=k=>!!(S.rest&&S.rest[k||today()]);
 function applyPlan(){const pl=PLANS[S.plan]||PLANS.normal;GM=pl.m;GE=pl.e;GK=pl.k;ENEW=pl.nw;const L=(S.log||{})[today()];if(L)L.goal={m:GM,k:GK,e:GE}}
 let MODE=null; // 'math' | 'koku' | 'eng' | null（いま時間を数えている教科）
 const mSec=L=>NEWM()?(L.secM||0):(L.sec||0),MGOAL=()=>NEWM()?GM:1800;
-const allDone=(L,k)=>{if(!NEWM(k))return (L.sec||0)>=1800;const g=L.goal||{m:1200,k:1,e:600};return (L.secM||0)>=g.m&&(L.kN||(L.kDone?1:0))>=g.k&&(L.secE||0)>=g.e};
+const WS='2026-12-25',WE='2027-01-07',isWin=k=>{k=k||today();return k>=WS&&k<=WE};
+const allDone=(L,k)=>{if(isWin(k||today()))return (L.secAM||0)>=1800&&(L.secPM||0)>=1800&&(L.kN||(L.kDone?1:0))>=1;if(!NEWM(k))return (L.sec||0)>=1800;const g=L.goal||{m:1200,k:1,e:600};return (L.secM||0)>=g.m&&(L.kN||(L.kDone?1:0))>=g.k&&(L.secE||0)>=g.e};
 function tick(){const L=dlog(),t=$('timer'),sec=MODE==='koku'?(L.secK||0):MODE==='eng'?(L.secE||0):mSec(L),goal=MODE==='koku'?0:MODE==='eng'?GE:MGOAL();
   t.textContent=mmss(sec);t.classList.toggle('over',goal>0&&sec>=goal);document.querySelectorAll('.gnow').forEach(e=>e.textContent=Math.floor(sec/60));document.querySelectorAll('.gfill').forEach(e=>e.style.width=(goal?Math.min(100,sec/goal*100):0)+'%')}
 setInterval(()=>{
@@ -519,6 +520,7 @@ setInterval(()=>{
   if(MODE==='math'&&s.day>0&&!s.res){const d=S.days[s.day]=S.days[s.day]||{};d.sec=(d.sec||0)+1}
   const L=dlog(),was=allDone(L);L.sec++;L.first=L.first||hm();L.last=hm();
   if(MODE==='math')L.secM=(L.secM||0)+1;else if(MODE==='koku')L.secK=(L.secK||0)+1;else L.secE=(L.secE||0)+1;
+  if(isWin()){const am=new Date(now()).getHours()<12;if(am){L.secAM=(L.secAM||0)+1;if(L.secAM===1800)party('☀️ 午前の30分たっせい！午後もまってるのだ')}else{L.secPM=(L.secPM||0)+1;if(L.secPM===1800)party('🌙 午後の30分たっせい！')}}
   tick();
   if(!NEWM()&&L.sec===1800)party('🎉 今日の30分たっせい！');
   if(NEWM()&&MODE==='math'&&L.secM===GM)party(`🎉 算数${GM/60}分たっせい！`);
@@ -1219,7 +1221,7 @@ function aminiPage(){const M=AMINI,v=$('view');
   if(pass)party('🎓 面積の公式ふっかつ！');$('mhm').onclick=home;if($('mdj'))$('mdj').onclick=()=>startDay(dj)}
 /* ========== ミニ授業（汎用）：ピザのふちと中身／1回使ったらもう使えない ========== */
 const recentMis=(gs,fn,days)=>{let n=0;const d=new Date(now());for(let i=0;i<(days||4);i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if(gs.includes(x.g)&&(x.mis||[]).some(m=>fn(String(m))))n++});d.setDate(d.getDate()-1)}return n};
-const miniDoneToday=()=>{const L=(S.log||{})[today()]||{};return !!(L.mini||L.amini||Object.keys(L.gmini||{}).some(id=>!(GMINI[id]&&GMINI[id].koku)))};
+const miniDoneToday=()=>{if(wEv()==='mini')return false;const L=(S.log||{})[today()]||{};return !!(L.mini||L.amini||Object.keys(L.gmini||{}).some(id=>!(GMINI[id]&&GMINI[id].koku)))};
 const gmOK=id=>{if(!(GMINI[id]&&GMINI[id].koku)&&miniDoneToday())return false;const mm=(S.mini||{})[id];if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;return true};
 const pizza=(mode,lab)=>SV(260,150,`<circle cx="130" cy="72" r="60" fill="${mode==='area'?'#ffcf5a':'#ffe9b8'}" stroke="${mode==='ring'?'#e0322b':'#c77a1a'}" stroke-width="${mode==='ring'?10:6}"/>${[[110,55],[150,60],[125,95],[95,85],[160,92]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#d9442b"/>`).join('')}${lab?`<line x1="130" y1="72" x2="190" y2="72" stroke="#1d1b16" stroke-width="2.5"/>${TX(160,66,lab)}`:''}`);
 const GMINI={
@@ -1309,6 +1311,62 @@ function zenmetsu(){if(S.zenDate===today()||document.querySelector('.okr'))retur
   const calls=['ガバッ！','全滅！','ジャンプ！','おめでとう！','くるっと','ガバ〜〜♪','キメ！'];let i=0;const tm=setInterval(()=>{const c=$('zcall');if(!c){clearInterval(tm);return}c.textContent=calls[i++%calls.length]},300);
   gSnd('SEC');$('zok').onclick=()=>{clearInterval(tm);e.remove();home()}}
 function eLock(){const bs=[...document.querySelectorAll('#estep [data-e]')];if(!bs.length)return;bs.forEach(b=>{b.disabled=true;b.style.opacity=.45});const m=document.createElement('p');m.className='sub';m.id='ethink';m.style.cssText='text-align:center;margin:4px 0';m.textContent='🤔 まず頭の中で考えるのだ…（2秒）';$('estep').appendChild(m);setTimeout(()=>{bs.forEach(b=>{b.disabled=false;b.style.opacity=''});m.remove()},2000)}
+/* ========== ❄️ 冬休みスペシャル（12/25〜1/7）：午前30分・午後30分＋日替わりイベント ========== */
+const WEV={'2026-12-25':'xmas','2026-12-26':'trap','2026-12-27':'ta','2026-12-28':'mini','2026-12-29':'trap','2026-12-30':'ta','2026-12-31':'omisoka','2027-01-01':'omikuji','2027-01-02':'ta','2027-01-03':'trap','2027-01-04':'mini','2027-01-05':'ta','2027-01-06':'trap','2027-01-07':'final'};
+const WEVD={
+ xmas:['🎄','メリークリスマス！','ガバ博士からプレゼント（チケット3枚）！そして、タイムアタックで記録をつくるのだ','⏱ タイムアタック（3分）▶','ta',3],
+ ta:['⏱','タイムアタックの日','3分で何問とけるか、きみの記録にちょうせんなのだ！','⏱ タイムアタック（3分）▶','ta',0],
+ trap:['🪤','わなハンターの日','わなとモンスターだけが出てくる特別おかわり。わな卒業をねらうのだ！','🪤 わなハンター ▶','trap',0],
+ mini:['🎓','ミニ授業まつり','今日はミニ授業がいくつでもOK！合格してないミニ授業をぜんぶ合格するのだ','','mini',0],
+ omisoka:['🔔','大みそか','今年のきみをふりかえるのだ。そのあとタイムアタックで今年最後の記録！','📜 今年のふりかえり ▶','year',0],
+ omikuji:['🎍','あけましておめでとう！','お年玉チケット5枚！そして、ガバ博士のおみくじをひくのだ','🎍 おみくじをひく ▶','kuji',5],
+ final:['🏆','冬休みファイナル','冬休みのしめくくり、ガバ博士の挑戦状なのだ！','🏆 挑戦状にちょうせん ▶','final',0]};
+const wEv=()=>isWin()?WEV[today()]:null;
+function winGift(){const e=wEv();if(!e)return;const d=WEVD[e];S.wgift=S.wgift||{};if(d[5]&&!S.wgift[today()]){S.wgift[today()]=1;gcS().tk+=d[5];save();setTimeout(()=>party(`${d[0]} ${d[1]} 🎟 チケット${d[5]}枚プレゼント！`),900)}}
+function winCard(L){if(!isWin())return '';const e=wEv(),d=WEVD[e],am=Math.floor((L.secAM||0)/60),pm=Math.floor((L.secPM||0)/60),h=new Date(now()).getHours();
+  setTimeout(()=>{const b=$('wgo');if(b)b.onclick=()=>winAct(d[4])},0);
+  return `<div class="card" style="background:linear-gradient(160deg,#e8f4ff,#fff);border:3px solid #3d8bff;margin-bottom:10px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">❄️ 冬休みスペシャル</b><span class="sub">12/25〜1/7</span></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0">
+    <div><span class="sub">☀️ 午前 ${h<12?'（いま）':''}</span><div><b>${am}</b> / 30分 ${(L.secAM||0)>=1800?'✅':''}</div><span class="gbar"><i style="width:${Math.min(100,(L.secAM||0)/18)}%"></i></span></div>
+    <div><span class="sub">🌙 午後 ${h>=12?'（いま）':''}</span><div><b>${pm}</b> / 30分 ${(L.secPM||0)>=1800?'✅':''}</div><span class="gbar"><i style="width:${Math.min(100,(L.secPM||0)/18)}%"></i></span></div></div>
+   <p class="sub" style="margin:0 0 8px">算数・国語・英単語、なにをやっても時間に入るよ。国語は1日1題。</p>
+   ${d?`<div style="background:#fff;border-radius:12px;padding:10px;border:2px dashed #3d8bff"><b>${d[0]} 今日のイベント：${esc(d[1])}</b><p style="margin:4px 0 8px">${esc(d[2])}</p>${d[3]?`<button class="big" id="wgo">${d[3]}</button>`:''}${(S.ta&&S.ta.best)?`<p class="sub" style="margin:6px 0 0">⏱ タイムアタック自己ベスト：${S.ta.best}問</p>`:''}</div>`:''}</div>`}
+function winAct(a){if(a==='ta')return taStart();if(a==='trap')return huntStart();if(a==='year')return yearView();if(a==='kuji')return omikuji();if(a==='final'){S.testOpen=today();save();return testStart()}}
+/* ---- タイムアタック（3分） ---- */
+let TA=null;
+function taPool(){const g=[];DAYS.forEach((d,i)=>{if(S.days[i+1]&&S.days[i+1].done)g.push(...d.g)});const ok=[...new Set(g)].filter(x=>!(S.sk&&S.sk[x]&&S.sk[x].state==='weak'));return ok.length>=3?ok:['w60','rat4','spd3','frd1']}
+function taStart(){const pool=taPool();MODE='math';TA={pool,ok:0,ng:0,t0:Date.now(),dur:180,buf:'',p:null};MINI=TA;$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='⏱ タイムアタック';lastAct=Date.now();tick();taNext()}
+function taNext(){if(!TA)return;const g=pk(TA.pool);TA.p={g,...GEN[g]()};TA.buf='';taDraw()}
+function taDraw(fb){const p=TA.p,left=Math.max(0,TA.dur-Math.floor((Date.now()-TA.t0)/1000));
+  $('view').innerHTML=`<div class="goal"><div class="gl"><span>⏱ のこり <b style="font-size:22px;color:${left<=30?'#e0322b':'inherit'}" id="tal">${left}</b> 秒</span><span>⭕ <b style="font-size:22px">${TA.ok}</b> 問</span></div></div>
+   <div class="card"><div class="qtxt">${fr(p.q)}</div></div>${fb||''}
+   <div class="ansrow"><div class="disp ${TA.buf?'':'empty'}" id="tad">${TA.buf||'ここに答え'}</div><span class="unit">${esc(p.unit||'')}</span></div>
+   <div class="pad" id="tap">${PADK(p).map(k=>`<button class="${'⌫/:.−'.includes(k)?'fn':''}" data-k="${k}">${k}</button>`).join('')}<button class="go" data-k="ok">こたえる</button></div>
+   <button class="wide" id="tasp" style="margin-top:8px;background:#fff">⏭ パス（この問題をとばす）</button>`;
+  $('tap').onclick=e=>{const b=e.target.closest('button');if(!b)return;lastAct=Date.now();const k=b.dataset.k;
+    if(k==='ok'){const u=parse(TA.buf);if(!TA.buf)return;let ok=false;if(u){if(p.ans.t==='ratio')ok=u.t==='ratio'&&u.v[0]===p.ans.v[0]&&u.v[1]===p.ans.v[1];else ok=u.t==='num'&&Math.abs(u.v-p.ans.v)<1e-6}
+      if(ok){TA.ok++;gSnd('N');taNext()}else{TA.ng++;const ans=p.ans.t==='ratio'?p.ans.v.join(':'):f(p.ans.v);TA.buf='';const g=p.g;TA.p={g,...GEN[g]()};taDraw(`<div class="fb ng" style="margin:6px 0"><b>ざんねん！</b> さっきの答えは ${esc(ans)}${esc(p.unit||'')}</div>`)}return}
+    if(k==='⌫')TA.buf=TA.buf.slice(0,-1);else if(TA.buf.length<12)TA.buf+=k;const d=$('tad');d.className='disp'+(TA.buf?'':' empty');d.textContent=TA.buf||'ここに答え'};
+  $('tasp').onclick=()=>{lastAct=Date.now();taNext()};
+}
+setInterval(()=>{if(!TA)return;const left=TA.dur-Math.floor((Date.now()-TA.t0)/1000);const e=$('tal');if(e)e.textContent=Math.max(0,left);if(left<=0)taEnd()},250);
+function taEnd(){const T=TA;TA=null;MINI=null;MODE=null;S.ta=S.ta||{best:0,hist:{}};const nb=T.ok>(S.ta.best||0);if(nb)S.ta.best=T.ok;S.ta.hist[today()]=Math.max(S.ta.hist[today()]||0,T.ok);const L=dlog();L.ta=Math.max(L.ta||0,T.ok);save();
+  gainXP(T.ok*5,'タイムアタック');if(nb&&T.ok>0)addTk(1,'タイムアタック新記録');
+  $('view').innerHTML=hero(nb?'shock':'king',nb?`しんきろく！！${T.ok}問なのだ！ワシの記録（ひみつ）にせまってきたのだ…！`:`${T.ok}問なのだ！自己ベストは${S.ta.best}問。つぎはこえるのだ！`)+`<div class="card" style="text-align:center"><div style="font-size:48px;font-weight:900">${T.ok}<span style="font-size:20px">問</span></div><p class="sub">まちがい ${T.ng}問　／　自己ベスト ${S.ta.best}問${nb?' 🎉NEW':''}</p></div><button class="big" id="tag">もう1回ちょうせん ▶</button><button class="wide" id="tah" style="margin-top:8px">ホームへ</button>`;
+  if(nb&&T.ok>0)party('⏱ タイムアタック新記録！');$('tag').onclick=taStart;$('tah').onclick=home}
+/* ---- わなハンター ---- */
+function huntStart(){const pool=[...new Set(Object.values(S.trap||{}).filter(t=>t.n>=2).map(t=>t.g).concat(monsters()))].filter(g=>GEN[g]);if(!pool.length){toast('わなもモンスターもいないのだ！かわりにおかわりなのだ');return startExtra()}
+  const g=pk(pool);dlog().hunt=1;S.sess={day:0,phase:'extra',hunt:1,i:0,pool,list:[{g,mon:true,...GEN[g]()}],log:[],flip:0};save();resume()}
+/* ---- 大みそか：今年のふりかえり ---- */
+function yearView(){const logs=Object.entries(S.log||{});const days=logs.filter(([k,L])=>(L.sec||0)>0).length,prob=logs.reduce((a,[k,L])=>a+(L.n||0),0),fl=Object.values(S.days||{}).filter(d=>d&&d.done).length,own=Object.keys(gcS().own).length,lv=typeof lvInfo==='function'?'':'';
+  $('view').innerHTML=hero('king','今年もおつかれさまなのだ！きみの2026年をふりかえるのだ')+`<div class="card" style="font-size:17px;line-height:2"><p style="margin:0">📅 特訓した日：<b>${days}日</b></p><p style="margin:0">✏️ といた問題：<b>${prob}問</b></p><p style="margin:0">🏰 クリアしたフロア：<b>${fl}フロア</b></p><p style="margin:0">🔥 いちばん長い連続記録：<b>${bestStreak()}日</b></p><p style="margin:0">🎰 図鑑：<b>${own}/${GC.length}</b></p><p style="margin:0">⏱ タイムアタック自己ベスト：<b>${(S.ta&&S.ta.best)||0}問</b></p></div><p>12月のはじめは「速さ」でつまずいていたのに、いまは中1の正負の数までやっているのだ。ワシはびっくりなのだ。来年もよろしくなのだ！</p><button class="big" id="yta">⏱ 今年最後のタイムアタック ▶</button><button class="wide" id="yh" style="margin-top:8px">ホームへ</button>`;
+  $('yta').onclick=taStart;$('yh').onclick=home}
+/* ---- お正月：ガバ博士おみくじ ---- */
+function omikuji(){const L=dlog();if(!L.kuji){const r=Math.random();L.kuji=r<.25?'大吉':r<.55?'中吉':r<.8?'小吉':r<.97?'吉':'ガバ吉';save()}
+  const msg={'大吉':'今年は算数が大得意になる年なのだ！わなは全部卒業できるのだ','中吉':'こつこつ続ければ、春には苦手が半分になるのだ','小吉':'ちいさな「わかった！」が、たくさん集まる年なのだ','吉':'あせらず1問ずつ。見当をていねいにすると運気アップなのだ','ガバ吉':'ワシと同じくらいすごい年になるのだ。（ガバ吉は、ワシのおみくじにしかないレアなのだ）'}[L.kuji];
+  $('view').innerHTML=hero('king','あけましておめでとうなのだ！おみくじなのだ！')+`<div class="card" style="text-align:center;background:#fff6e0;border:4px solid #e0322b"><div class="sub">ガバ神社 おみくじ</div><div style="font-size:54px;font-weight:900;color:#e0322b;margin:6px 0">${L.kuji}</div><p style="text-align:left">📝 ${esc(msg)}</p><p class="sub" style="text-align:left">ラッキー問題：分数のわり算／ラッキーアイテム：えんぴつ</p></div><button class="big" id="kh">ホームへ</button>`;
+  if(L.kuji==='ガバ吉'||L.kuji==='大吉')party(`🎍 ${L.kuji}！`);$('kh').onclick=home}
 function miniNeed(){if(miniDoneToday())return false;const mm=(S.mini||{}).dec1;if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<3)return false;
   if(monsters().includes('spd5'))return true;let n=0;const d=new Date(now());
   for(let i=0;i<4;i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if((x.g==='dec1'||x.g==='spd5')&&(x.mis||[]).some(m=>String(m).startsWith('e|')))n++});d.setDate(d.getDate()-1)}
@@ -1419,7 +1477,7 @@ function msgShow(){const M=S.msg;if(!M||M.shown||MSGON||document.querySelector('
       e.querySelector('.rep').outerHTML=`<p style="font-size:20px"><b>「${esc(M.reply)}」</b>って、ちゃんと届けとくのだ！</p><button class="big" id="mok" style="max-width:320px">👍 OK！</button>`;
       $('mok').onclick=()=>{e.remove();MSGON=false;home()}}};
 }
-function home(){MINI=null;
+function home(){MINI=null;TA=null;setTimeout(winGift,600);
   {const bd=backDay();if(bd){S.okShown=today();save();setTimeout(()=>okaeri(bd),300)}else if(S.msg&&!S.msg.shown)setTimeout(msgShow,400)}
   MODE=null;$('view').onclick=null;
   S.sess&&S.sess.phase==='done'&&(S.sess=null);
@@ -1453,7 +1511,8 @@ function home(){MINI=null;
   xpInit();dayBonus();
   if(!S.ch3){S.ch3=1;save();setTimeout(()=>party('🥋 第3章「応用の道場」が出現した！体積と「何通り」の応用なのだ'),1500)}
   if(S.days[10]&&S.days[10].done&&!S.ch2){S.ch2=1;save();setTimeout(()=>party('🌀 第2章「さかさまの迷宮」が出現した！'),900)}
-  $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+lvCard()+gachaBtn()+gang()+goal+btn+
+  if(isWin()&&!sess&&!S.test){const LL=(S.log||{})[today()]||{},am=new Date(now()).getHours()<12,cur=am?(LL.secAM||0):(LL.secPM||0),d=WEVD[wEv()]||[];if(cur<120)say=`❄️ 冬休みスペシャル、${am?'午前':'午後'}の部なのだ！30分いっしょにがんばるのだ。今日のイベントは「${d[1]||''}」なのだ！`}
+  $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+winCard((S.log||{})[today()]||{})+lvCard()+gachaBtn()+gang()+goal+btn+
    `<div class="floors">${DAYS.map((d,i)=>{const k=i+1,st=state(k),r=S.days[k],ch=k===1?'<div class="chap">第1章 ガバ博士の地下ダンジョン</div>':k===11?'<div class="chap c2">第2章 さかさまの迷宮 🌀</div>':k===DOJO?'<div class="chap c3">第3章 応用の道場 🥋 <small style="font-weight:600">（第2章といっしょに進められる）</small></div>':'';
      const lab=st==='done'?'⭐'.repeat(r.stars||1):st==='today'?'<span class="chip c1">今日はここ</span>':st==='wait'?'<span class="chip c2">明日ひらく</span>':st==='sync'?'<span class="chip c2">確認中</span>':'🔒';
      return ch+`<button class="fl ${st==='today'?'today':''} ${st==='lock'||st==='wait'?'lock':''}" data-k="${k}" ${st==='done'||st==='today'?'':'disabled'}><span class="no">B${k}F</span><span class="nm">${esc(d.t)}<small>${esc(d.s)}</small></span><span class="st">${lab}</span></button>`}).join('')}</div>
@@ -1776,7 +1835,7 @@ function analyze(items){
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?(()=>{const ts=[...new Set(L.trapHit)].map(k=>(S.trap||{})[k]).filter(Boolean).sort((a,b)=>b.n-a.n);return `\n⚠ くり返しのまちがい（わな）${ts.length}こ：`+ts.slice(0,5).map(t=>`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`).join('、')+(ts.length>5?` ほか${ts.length-5}こ`:'')})():''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?(()=>{const ts=[...new Set(L.trapHit)].map(k=>(S.trap||{})[k]).filter(Boolean).sort((a,b)=>b.n-a.n);return `\n⚠ くり返しのまちがい（わな）${ts.length}こ：`+ts.slice(0,5).map(t=>`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`).join('、')+(ts.length>5?` ほか${ts.length-5}こ`:'')})():''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${(L.secAM||L.secPM)?`\n❄️ 冬休み：午前 ${Math.floor((L.secAM||0)/60)}/30分${(L.secAM||0)>=1800?' ✅':''}　午後 ${Math.floor((L.secPM||0)/60)}/30分${(L.secPM||0)>=1800?' ✅':''}`:''}${L.ta?`\n⏱ タイムアタック：${L.ta}問（自己ベスト ${(S.ta||{}).best||L.ta}問）`:''}${L.kuji?`\n🎍 おみくじ：${L.kuji}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
@@ -1883,7 +1942,7 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
   Object.entries(by).forEach(([g,oks])=>{const k=S.sk&&S.sk[g];if(['jik1','jik2','jik3','spd2','spd3'].includes(g)&&oks.every(x=>x)&&(!k||k.state!=='weak'))S.lv[g]=2});S.mig2=1;save()}
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
-window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__GMINI=GMINI;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
+window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__ta=()=>TA&&TA.p;window.__GMINI=GMINI;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
 /* ========== パパのスマホから送る（リンクで伝言・設定） ========== */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
