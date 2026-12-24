@@ -1255,6 +1255,17 @@ const GMINI={
    ['この町には有名なものが多い。（　）、大きな城や古い神社がある。','たとえば','後ろは「有名なもの」の例'],
    ['この本はおもしろい。（　）、絵もきれいだ。','さらに','よいところを付けたしている']];
    return shuffle(q).slice(0,8).map(([qq,a,w])=>({t:'（　）に入るのは？',pic:'',q:qq,o:shuffle([a,...shuffle(W.filter(x=>x!==a)).slice(0,3)]),a,w}))}},
+ neg:{lab:'ひき算は「両方かえる」',need:()=>gmOK('neg')&&(monsters().includes('neg2')||recentMis(['neg2'],m=>/^\d\|/.test(m))>=1),
+  pages:[
+   ()=>hero('doya','正負のひき算は、たし算になおして計算するのだ。でも、なおし方にわながあるのだ！')+`<div class="card" style="font-size:17px;line-height:2"><p style="margin:0">(＋8) − (−4)</p><p style="margin:0">↓ <b style="color:#e0322b">2か所</b>かえる！</p><p style="margin:0">(＋8) <b style="color:#e0322b">＋</b> (<b style="color:#e0322b">＋</b>4) ＝ ＋12</p></div><p>①「−」を「＋」にかえる　②<b>うしろの数の符号もかえる</b></p>`,
+   ()=>hero('shock','きみがハマってるわなは、これなのだ！')+`<div class="card" style="font-size:17px;line-height:2"><p style="margin:0">(＋8) − (−4)</p><p style="margin:0">✖ (＋8) ＋ (<b>−</b>4)　←「−」だけかえて、4の符号をかえてない！</p><p style="margin:0">⭕ (＋8) ＋ (<b>＋</b>4)</p></div><p>「−(−4)」は「借金4をなくす」＝4ふえる、と考えるとわかりやすいのだ。</p>`,
+   ()=>hero('king','ワシの合言葉なのだ！')+`<div class="card" style="font-size:18px;line-height:2;text-align:center"><b>ひき算は「両方かえる」</b><br>− → ＋　と　うしろの数の符号</div><p class="sub">つぎは、たし算になおすとどれ？を当てるのだ！</p>`],
+  qs:()=>{const sg=n=>n>0?'＋'+n:'−'+(-n),P=n=>`(${sg(n)})`;const q=[];
+   for(let i=0;i<5;i++){let a,b;do{a=ri(-9,9);b=ri(-9,9)}while(!a||!b);
+     q.push({t:'たし算になおすと？',pic:'',q:`${P(a)} − ${P(b)} を、たし算になおすと？`,o:[`${P(a)} ＋ ${P(-b)}`,`${P(a)} ＋ ${P(b)}`,`${P(-a)} ＋ ${P(-b)}`],w:`「−」を「＋」に、うしろの ${sg(b)} を ${sg(-b)} に。両方かえるのだ`})}
+   for(let i=0;i<3;i++){let a,b;do{a=ri(-9,9);b=ri(-9,9)}while(!a||!b||a===b||a+b===0||Math.abs(a+b)===Math.abs(a-b));
+     q.push({t:'答えは？',pic:'',q:`${P(a)} − ${P(b)} の答えは？`,o:[sg(a-b),sg(a+b),sg(-(a-b))],w:`${P(a)} ＋ ${P(-b)} ＝ ${sg(a-b)}`})}
+   return shuffle(q).map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
  perm:{lab:'1回使ったら、もう使えない',need:()=>gmOK('perm')&&(monsters().includes('com1')||recentMis(['com1','com3'],m=>/(\d) × \1 × \1/.test(m))>=1),
   pages:[
    ()=>hero('doya','A・B・Cの3人がならぶ。1番目にAくんがならんだら、2番目にもAくんはならべるのだ？')+`<div class="card" style="font-size:16px;line-height:1.9"><p style="margin:0"><b>1番目</b>：A・B・C の <b>3通り</b></p><p style="margin:0"><b>2番目</b>：のこりの <b>2通り</b>（Aはもうならんでる！）</p><p style="margin:0"><b>3番目</b>：のこりの <b>1通り</b></p><p style="margin:8px 0 0">→ 3 × 2 × 1 ＝ <b>6通り</b></p></div>`,
@@ -1521,7 +1532,8 @@ function nextPhase(){
 /* ---- 問題（ウォームアップ・練習） ---- */
 let I;
 /* ========== わな（同じまちがいのくり返し）を止める ========== */
-const trapKey=(g,m)=>{m=String(m);const i=m.indexOf('|');const pre=m.slice(0,i),rest=m.slice(i+1);return [g+'|'+(pre==='p'?'p:'+rest:pre),pre==='e'?'見当が逆（×か÷かの判断）':pre==='p'?rest:`「${rest}」のような式`]};
+const eLab=g=>String(g).startsWith('com')?'「入れかえると別？同じ？」の判断が逆':'見当が逆（×か÷かの判断）';
+const trapKey=(g,m)=>{m=String(m);const i=m.indexOf('|');const pre=m.slice(0,i),rest=m.slice(i+1);return [g+'|'+(pre==='p'?'p:'+rest:pre),pre==='e'?eLab(g):pre==='p'?rest:`「${rest}」のような式`]};
 const trapsOf=g=>Object.entries(S.trap||{}).filter(([k,t])=>t.g===g&&t.n>=2&&dayDiff(t.last,today())<=14);
 function trapRec(p,st){if(!SKN[p.g])return;S.trap=S.trap||{};const L=dlog();const ms=[...new Set([...I.mis,...I.fw].map(m=>trapKey(p.g,m)[0]))];
   ms.forEach(k=>{const m=[...I.mis,...I.fw].find(x=>trapKey(p.g,x)[0]===k);const [,lab]=trapKey(p.g,m);const t=S.trap[k]=S.trap[k]||{g:p.g,n:0,ok:0};const was=t.n>=2;t.n++;t.ok=0;t.lab=lab;t.last=today();
@@ -1554,7 +1566,7 @@ function item(){
     const ok=+b.dataset.e===p.E.a;
     if(!I.eDone){I.eDone=1;const L=dlog();L.eN=(L.eN||0)+1;if(!ok)L.eNg=(L.eNg||0)+1;if(I.eT0&&Date.now()-I.eT0<2500){L.eFast=(L.eFast||0)+1;if(!ok)L.eFastNg=(L.eFastNg||0)+1}save()}
     if(ok){$('estep').innerHTML=`<p>🔍 ${esc(p.E.q)} → ${esc(p.E.o[p.E.a])}　⭕ ${esc(p.E.w)}</p>`;(fneed?$('fstep'):$('ansArea')).classList.remove('hide')}
-    else{I.fWrong=true;I.fw.push('e|見当が逆（×か÷かの判断）');b.classList.add('x');$('emsg').innerHTML=`<div class="fb ng"><b>逆なのだ！ 問題文をもう一回、声に出して読んでみて。</b><br>${esc(p.E.w)}</div>`;
+    else{I.fWrong=true;I.fw.push('e|'+eLab(p.g));b.classList.add('x');$('emsg').innerHTML=`<div class="fb ng"><b>逆なのだ！ 問題文をもう一回、声に出して読んでみて。</b><br>${esc(p.E.w)}</div>`;
       const bs=$('estep').querySelectorAll('button');bs.forEach(x=>x.disabled=true);setTimeout(()=>bs.forEach(x=>{if(!x.classList.contains('x'))x.disabled=false}),2000)}};
   if(fneed)$('fstep').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||b.classList.contains('x'))return;
     if(b.dataset.f==='0'){$('fstep').innerHTML=`<p>✏️ 式：${fr(p.F[0])}　⭕ その式で計算しよう！</p>`;$('ansArea').classList.remove('hide')}
@@ -1764,7 +1776,7 @@ function analyze(items){
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?`\n⚠ くり返しのまちがい（わな）：${[...new Set(L.trapHit)].map(k=>{const t=(S.trap||{})[k];return t?`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`:''}).filter(Boolean).join('、')}`:''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?(()=>{const ts=[...new Set(L.trapHit)].map(k=>(S.trap||{})[k]).filter(Boolean).sort((a,b)=>b.n-a.n);return `\n⚠ くり返しのまちがい（わな）${ts.length}こ：`+ts.slice(0,5).map(t=>`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`).join('、')+(ts.length>5?` ほか${ts.length-5}こ`:'')})():''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
@@ -1871,7 +1883,7 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
   Object.entries(by).forEach(([g,oks])=>{const k=S.sk&&S.sk[g];if(['jik1','jik2','jik3','spd2','spd3'].includes(g)&&oks.every(x=>x)&&(!k||k.state!=='weak'))S.lv[g]=2});S.mig2=1;save()}
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
-window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
+window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__GMINI=GMINI;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
 /* ========== パパのスマホから送る（リンクで伝言・設定） ========== */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -1933,6 +1945,7 @@ else{
 applyPlan();
 if(!S.mig4){S.mig4=1;S.trap=S.trap||{};const d=new Date(now());const days=[];for(let i=0;i<10;i++){days.unshift(keyOf(d));d.setDate(d.getDate()-1)}
   days.forEach(k=>{const L=(S.log||{})[k];(L&&L.it||[]).forEach(x=>{if(!SKN[x.g])return;[...new Set((x.mis||[]).filter(m=>String(m).includes('|')).map(m=>trapKey(x.g,m)[0]))].forEach(key=>{const m=(x.mis||[]).find(y=>trapKey(x.g,y)[0]===key);const t=S.trap[key]=S.trap[key]||{g:x.g,n:0,ok:0};t.n++;t.ok=0;t.lab=trapKey(x.g,m)[1];t.last=k})})});save()}
+if(!S.mig5){S.mig5=1;Object.entries(S.trap||{}).forEach(([k,t])=>{if(k.endsWith('|e'))t.lab=eLab(t.g)});save()}
 let codeRes=null,codeAway=null;if(QP.get('c')){if(!Object.keys(S.days||{}).length&&!S.pin&&(()=>{try{return b64d(QP.get('c').split('.')[0]).t!=='pair'}catch(_){return true}})())codeAway=location.href;else codeRes=useCode(QP.get('c'));try{history.replaceState(null,'',location.pathname)}catch(_){}}
 home();
 if(codeRes)setTimeout(()=>codeResult(codeRes),600);
