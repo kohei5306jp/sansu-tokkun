@@ -1275,11 +1275,11 @@ const GMINI={
    ()=>hero('shock','きみがハマってるわなは、これなのだ！')+`<div class="card" style="font-size:17px;line-height:2"><p style="margin:0">(＋8) − (−4)</p><p style="margin:0">✖ (＋8) ＋ (<b>−</b>4)　←「−」だけかえて、4の符号をかえてない！</p><p style="margin:0">⭕ (＋8) ＋ (<b>＋</b>4)</p></div><p>「−(−4)」は「借金4をなくす」＝4ふえる、と考えるとわかりやすいのだ。</p>`,
    ()=>hero('king','ワシの合言葉なのだ！')+`<div class="card" style="font-size:18px;line-height:2;text-align:center"><b>ひき算は「両方かえる」</b><br>− → ＋　と　うしろの数の符号</div><p class="sub">つぎは、たし算になおすとどれ？を当てるのだ！</p>`],
   qs:()=>{const sg=n=>n>0?'＋'+n:'−'+(-n),P=n=>`(${sg(n)})`;const q=[];
-   for(let i=0;i<5;i++){let a,b;do{a=ri(-9,9);b=ri(-9,9)}while(!a||!b);
-     q.push({t:'たし算になおすと？',pic:'',q:`${P(a)} − ${P(b)} を、たし算になおすと？`,o:[`${P(a)} ＋ ${P(-b)}`,`${P(a)} ＋ ${P(b)}`,`${P(-a)} ＋ ${P(-b)}`],w:`「−」を「＋」に、うしろの ${sg(b)} を ${sg(-b)} に。両方かえるのだ`})}
-   for(let i=0;i<3;i++){let a,b;do{a=ri(-9,9);b=ri(-9,9)}while(!a||!b||a===b||a+b===0||Math.abs(a+b)===Math.abs(a-b));
-     q.push({t:'答えは？',pic:'',q:`${P(a)} − ${P(b)} の答えは？`,o:[sg(a-b),sg(a+b),sg(-(a-b))],w:`${P(a)} ＋ ${P(-b)} ＝ ${sg(a-b)}`})}
-   return shuffle(q).map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
+   for(let i=0;i<3;i++){let a,b;do{a=ri(-9,9);b=ri(-9,9)}while(!a||!b||a===b||Math.abs(a)===Math.abs(b));const ex=`${P(a)} − ${P(b)}`;
+     q.push({t:`${i+1}問目 ステップ1/3`,pic:'',q:`${ex}　「ひく数」はどれ？`,o:[P(b),P(a),P(-b)],w:`「−」のうしろにある ${P(b)} が、ひく数なのだ`});
+     q.push({t:`${i+1}問目 ステップ2/3`,pic:'',q:`${ex}　ひく数 ${P(b)} の符号をかえると？`,o:[P(-b),P(b),P(-a)],w:`${sg(b)} の符号をかえると ${sg(-b)} なのだ`});
+     q.push({t:`${i+1}問目 ステップ3/3`,pic:'',q:`${ex}　を、たし算の式にすると？`,o:[`${P(a)} ＋ ${P(-b)}`,`${P(a)} ＋ ${P(b)}`,`${P(-a)} ＋ ${P(-b)}`],w:`「−」を「＋」に、ひく数は ${P(-b)} に。両方かえるのだ`})}
+   return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
  perm:{lab:'1回使ったら、もう使えない',need:()=>gmOK('perm')&&(monsters().includes('com1')||recentMis(['com1','com3'],m=>/(\d) × \1 × \1/.test(m))>=1),
   pages:[
    ()=>hero('doya','A・B・Cの3人がならぶ。1番目にAくんがならんだら、2番目にもAくんはならべるのだ？')+`<div class="card" style="font-size:16px;line-height:1.9"><p style="margin:0"><b>1番目</b>：A・B・C の <b>3通り</b></p><p style="margin:0"><b>2番目</b>：のこりの <b>2通り</b>（Aはもうならんでる！）</p><p style="margin:0"><b>3番目</b>：のこりの <b>1通り</b></p><p style="margin:8px 0 0">→ 3 × 2 × 1 ＝ <b>6通り</b></p></div>`,
@@ -1349,7 +1349,7 @@ function winCard(L){if(!isWin())return '';const e=wEv(),d=WEVD[e],am=Math.floor(
 function winAct(a){if(a==='ta')return taStart();if(a==='trap')return huntStart();if(a==='year')return yearView();if(a==='kuji')return omikuji();if(a==='final'){S.testOpen=today();save();return testStart()}}
 /* ---- タイムアタック（3分） ---- */
 let TA=null;
-function taPool(){const g=[];DAYS.forEach((d,i)=>{if(S.days[i+1]&&S.days[i+1].done)g.push(...d.g)});const ok=[...new Set(g)].filter(x=>!(S.sk&&S.sk[x]&&S.sk[x].state==='weak'));return ok.length>=3?ok:['w60','rat4','spd3','frd1']}
+function taPool(){const Q=['w60','jik1','jik2','spd1','spd2','spd3','rat1','rat4','neg1'];const ok=Q.filter(x=>GEN[x]&&!(S.sk&&S.sk[x]&&S.sk[x].state==='weak'));return ok.length>=3?ok:Q.filter(x=>GEN[x])}
 function taStart(){const pool=taPool();MODE='math';TA={pool,ok:0,ng:0,t0:Date.now(),dur:180,buf:'',p:null};MINI=TA;$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='⏱ タイムアタック';lastAct=Date.now();tick();taNext()}
 function taNext(){if(!TA)return;const g=pk(TA.pool);TA.p={g,...GEN[g]()};TA.buf='';taDraw()}
 function taDraw(fb){const p=TA.p,left=Math.max(0,TA.dur-Math.floor((Date.now()-TA.t0)/1000));
