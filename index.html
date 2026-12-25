@@ -153,7 +153,7 @@ button:disabled{opacity:.5;cursor:default}
 .bubble{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:800;font-size:16px}
 .bubble::before{content:"";position:absolute;left:-12px;top:30px;border:9px solid transparent;border-right-color:var(--ink);border-left:0}
 .floors{display:grid;gap:8px;margin:12px 0 16px}
-.chap{font-weight:800;font-size:15px;padding:6px 4px 0;border-bottom:2px solid var(--ink)}.chap.c2{margin-top:10px;color:#6a3fc1;border-color:#6a3fc1}.chap.c3{margin-top:10px;color:#b5531c;border-color:#b5531c}
+.chap{font-weight:800;font-size:15px;padding:6px 4px 0;border-bottom:2px solid var(--ink)}.chap.c2{margin-top:10px;color:#6a3fc1;border-color:#6a3fc1}.chap.c4{margin-top:10px;color:#0b7a5a;border-color:#0b7a5a}.chap.c3{margin-top:10px;color:#b5531c;border-color:#b5531c}
 .fl{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:8px 12px;background:var(--stone);border-color:transparent}
 .fl .no{font-size:15px;background:var(--ink);color:var(--bg);border-radius:10px;text-align:center;padding:4px 0}
 .fl .nm{font-size:16px;line-height:1.3}.fl .nm small{display:block;font-weight:500;color:var(--sub);font-size:13px}
@@ -296,6 +296,33 @@ const GEN={
   else if(v===2){const x=ri(1,8),y=ri(x+1,12);p=P(`${sg(-x)} と ${sg(-y)}。大きいほうはどっち？（その数を入れよう）`,-x,'','数直線では、右にいくほど大きい。',`0に近いのはどっち？ マイナスは、数字が小さいほうが大きいのだ。`,`${sg(-x)} のほうが0に近いから大きい`)}
   else{const a=-ri(1,9),b=ri(1,9);p=P(`数直線で、${sg(a)} と ${b} のあいだは いくつはなれている？`,b-a,'','0をはさんでいるよ。0までがいくつ？ 0からがいくつ？',`${-a} ＋ ${b} を計算しよう。`,`${-a} ＋ ${b} ＝ ${b-a}`,0,[`${b} ＋ ${-a}`,`${b} − ${-a}`,`${-a} − ${b}`])}
   return {...p,neg:1}},
+ neg3:()=>{const v=ri(0,3);
+  if(v===0){const a=ri(1,15);return {...P(`|${sg(-a)}|（${sg(-a)} の絶対値）は？`,a,'','絶対値は「0からのきょり」。符号をとった数なのだ。',`${sg(-a)} は0から ${a} はなれている。`,`|${sg(-a)}| ＝ ${a}`),neg:1}}
+  if(v===1){const a=ri(2,12);return {...P(`絶対値が ${a} になる数のうち、負の数は？`,-a,'','絶対値が同じ数は、＋と−の2つあるのだ。',`＋${a} と −${a}。負の数はどっち？`,`−${a}`),neg:1}}
+  if(v===2){const xs=shuffle([-ri(1,4),-ri(5,9),ri(1,9),0]);const m=Math.min(...xs);return {...P(`${xs.map(sg).join('、 ')} のうち、いちばん小さい数は？`,m,'','数直線で、いちばん左にある数がいちばん小さい。',`マイナスは、数字（絶対値）が大きいほど小さいのだ。`,`いちばん小さいのは ${sg(m)}`),neg:1}}
+  const a=ri(1,6);return {...P(`絶対値が ${a} 以下の整数は、全部で何こ？`,2*a+1,'こ','−と＋と、0をわすれずに。',`−${a}〜＋${a} まで。0もふくむ。`,`${a}×2＋1（0）＝ ${2*a+1}こ`,0,[`${a} × 2 ＋ 1`,`${a} × 2`,`${a} ＋ 1`]),neg:1}},
+ neg4:()=>{const v=ri(0,2);const E=(neg)=>({q:'答えの符号は？',o:['＋（プラス）','−（マイナス）'],a:neg?1:0,w:neg?'ちがう符号どうし（またはマイナスが奇数こ）→ −なのだ':'同じ符号どうし（またはマイナスが偶数こ）→ ＋なのだ'});
+  if(v===0){let a,b;do{a=ri(-9,9);b=ri(-9,9)}while(!a||!b||(a>0&&b>0)||Math.abs(a)<3&&Math.abs(b)<3||Math.abs(a)===1||Math.abs(b)===1);const r=a*b,A=Math.abs(a),B=Math.abs(b);
+   return {...P(`${sgp(a)} × ${sgp(b)} ＝ ？`,r,'','まず符号を決めて、それから数字をかけるのだ。',`符号：${r<0?'ちがう符号 → −':'同じ符号 → ＋'}。数字：${A}×${B}`,`${sgp(a)} × ${sgp(b)} ＝ ${sg(r)}`,0,[r<0?`−(${A} × ${B})`:`＋(${A} × ${B})`,r<0?`＋(${A} × ${B})`:`−(${A} × ${B})`,`${A} ＋ ${B}`],E(r<0)),neg:1}}
+  if(v===1){let a,b;do{a=ri(-9,9);b=ri(-9,9)}while(!a||!b||(a>0&&b>0)||Math.abs(a)===1||Math.abs(b)===1);const c=a*b,A=Math.abs(a),C=Math.abs(c);
+   return {...P(`${sgp(c)} ÷ ${sgp(a)} ＝ ？`,b,'','わり算も、符号のきまりはかけ算と同じなのだ。',`符号：${b<0?'ちがう符号 → −':'同じ符号 → ＋'}。数字：${C}÷${A}`,`${sgp(c)} ÷ ${sgp(a)} ＝ ${sg(b)}`,0,[b<0?`−(${C} ÷ ${A})`:`＋(${C} ÷ ${A})`,b<0?`＋(${C} ÷ ${A})`:`−(${C} ÷ ${A})`,`${C} ＋ ${A}`],E(b<0)),neg:1}}
+  let a,b,c;do{a=ri(-5,5);b=ri(-5,5);c=ri(-5,5)}while(!a||!b||!c||[a,b,c].some(x=>Math.abs(x)<2)||[a,b,c].filter(x=>x<0).length<2);const r=a*b*c,n=[a,b,c].filter(x=>x<0).length,M=Math.abs(r);
+  return {...P(`${sgp(a)} × ${sgp(b)} × ${sgp(c)} ＝ ？`,r,'','マイナスがいくつあるか数えるのだ。',`マイナスが${n}こ → ${n%2?'奇数こなので −':'偶数こなので ＋'}。数字：${Math.abs(a)}×${Math.abs(b)}×${Math.abs(c)}`,`＝ ${sg(r)}`,0,[r<0?`−(${Math.abs(a)} × ${Math.abs(b)} × ${Math.abs(c)})`:`＋(${Math.abs(a)} × ${Math.abs(b)} × ${Math.abs(c)})`,r<0?`＋(${Math.abs(a)} × ${Math.abs(b)} × ${Math.abs(c)})`:`−(${Math.abs(a)} × ${Math.abs(b)} × ${Math.abs(c)})`,`${Math.abs(a)} ＋ ${Math.abs(b)} ＋ ${Math.abs(c)}`],E(r<0)),neg:1}},
+ neg5:()=>{let a,b,c,r;do{a=ri(-9,9);b=ri(-9,9);c=ri(-9,9);r=a+b-c}while(!a||!b||!c||!r||a+b+c===r||a-b-c===r);
+  return {...P(`${sgp(a)} ＋ ${sgp(b)} − ${sgp(c)} ＝ ？`,r,'','ひき算をたし算になおしてから、＋どうし・−どうしをまとめるのだ。',`− ${sgp(c)} → ＋ ${sgp(-c)}。そのあと、プラスどうし・マイナスどうしをまとめる。`,`${sgp(a)} ＋ ${sgp(b)} ＋ ${sgp(-c)} ＝ ${sg(r)}`,0,[`${sgp(a)} ＋ ${sgp(b)} ＋ ${sgp(-c)}`,`${sgp(a)} ＋ ${sgp(b)} ＋ ${sgp(c)}`,`${sgp(a)} − ${sgp(b)} ＋ ${sgp(-c)}`]),neg:1}},
+ moj1:()=>{const v=ri(0,2);let x;do{x=ri(-5,6)}while(!x||x===1||x===2);const xs=x<0?`(${sg(x)})`:x;
+  if(v===0){const a=ri(2,6),b=ri(1,9),r=a*x+b;return {...P(`x ＝ ${sg(x)} のとき、${a}x ＋ ${b} の値は？`,r,'',`${a}x は「${a} × x」。xに ${sg(x)} を入れるのだ。${x<0?'マイナスはかっこをつけて入れる。':''}`,`${a} × ${xs} ＋ ${b} を計算しよう。`,`${a} × ${xs} ＋ ${b} ＝ ${a*x} ＋ ${b} ＝ ${r}`,0,[`${a} × ${xs} ＋ ${b}`,`${a}${Math.abs(x)} ＋ ${b}`,`${a} ＋ ${xs} ＋ ${b}`]),neg:1}}
+  if(v===1){const a=ri(2,6),b=ri(1,9),r=a*x-b;return {...P(`x ＝ ${sg(x)} のとき、${a}x − ${b} の値は？`,r,'',`${a}x は「${a} × x」なのだ。`,`${a} × ${xs} − ${b} を計算しよう。`,`${a} × ${xs} − ${b} ＝ ${a*x} − ${b} ＝ ${r}`,0,[`${a} × ${xs} − ${b}`,`${a}${Math.abs(x)} − ${b}`,`${a} − ${xs} − ${b}`]),neg:1}}
+  let b;do{b=ri(1,9)}while(b===x||b===-x);const r=b-x;return {...P(`x ＝ ${sg(x)} のとき、${b} − x の値は？`,r,'',`xに ${sg(x)} を入れる。${x<0?'「− (マイナス)」はたし算になおすのだ。':''}`,`${b} − ${xs} を計算しよう。`,`${b} − ${xs} ＝ ${r}`,0,[`${b} − ${xs}`,`${xs} − ${b}`,`${b} ＋ ${xs}`]),neg:1}},
+ moj2:()=>{const v=ri(0,3);
+  if(v===0){const a=ri(2,6),b=pk([80,100,120,150]),x=pk([60,80,90,110]);return P(`1こ x円のりんごを ${a}こと、${b}円のジュースを1本買う。代金を表す式は？　x＝${x} のときの代金を答えよう。`,a*x+b,'円','「1こ x円 が ${a}こ」は x × ${a}。文字式では ${a}x と書くのだ。',`式は ${a}x ＋ ${b}。xに ${x} を入れる。`,`${a}x ＋ ${b} → ${a}×${x}＋${b} ＝ ${a*x+b}円`,0,[`${a}x ＋ ${b}`,`x ＋ ${a} ＋ ${b}`,`${a}(x ＋ ${b})`])}
+  if(v===1){const n=ri(3,8),r=ri(1,5),x=ri(3,9);return P(`${n}人に x まいずつ配ったら、${r}まいあまった。全部のまい数を表す式は？　x＝${x} のときのまい数を答えよう。`,n*x+r,'まい','配った分は x × ${n}。それに、あまりをたすのだ。',`式は ${n}x ＋ ${r}。xに ${x} を入れる。`,`${n}x ＋ ${r} → ${n}×${x}＋${r} ＝ ${n*x+r}まい`,0,[`${n}x ＋ ${r}`,`${n}x − ${r}`,`${n} ＋ x ＋ ${r}`])}
+  if(v===2){const a=pk([120,150,180]),k=ri(2,4),x=pk([800,1000,1200]);return P(`x円もって、${a}円のノートを ${k}さつ買った。のこりのお金を表す式は？　x＝${x} のときののこりを答えよう。`,x-a*k,'円','使ったお金は ${a} × ${k}。もっていたお金からひくのだ。',`式は x − ${a*k}（＝ x − ${a}×${k}）。xに ${x} を入れる。`,`x − ${a*k} → ${x}−${a*k} ＝ ${x-a*k}円`,0,[`x − ${a} × ${k}`,`${a} × ${k} − x`,`x − ${a} ＋ ${k}`])}
+  const x=ri(3,12);return P(`1辺が x cm の正方形のまわりの長さを表す式は？　x＝${x} のときの長さを答えよう。`,4*x,'cm','正方形は4つの辺の長さが同じなのだ。',`式は 4x（x×4）。xに ${x} を入れる。`,`4x → 4×${x} ＝ ${4*x}cm`,0,['4x','x ＋ 4','x × x'])},
+ moj3:()=>{const v=ri(0,2);
+  if(v===0){let a,b;do{a=ri(-9,9);b=ri(-9,9)}while(!a||!b||!(a+b)||a-b===a+b);return {...P(`${a}x ${b<0?'−':'＋'} ${Math.abs(b)}x ＝ □x　□に入る数は？`,a+b,'','xのつく項どうしは、数（係数）だけ計算すればいいのだ。',`(${a} ${b<0?'−':'＋'} ${Math.abs(b)})x を計算しよう。`,`(${a} ${b<0?'−':'＋'} ${Math.abs(b)})x ＝ ${a+b}x`,0,[`${a} ${b<0?'−':'＋'} ${Math.abs(b)}`,`${a} ${b<0?'＋':'−'} ${Math.abs(b)}`,`${a} × ${b}`]),neg:1}}
+  if(v===1){let a,b,c;do{a=ri(2,9);b=ri(-9,9);c=ri(1,9)}while(!b||!(a+b)||c===Math.abs(b)||c===b||Math.abs(b)===1);return {...P(`${a}x ＋ ${c} ${b<0?'−':'＋'} ${Math.abs(b)}x を計算したとき、xの係数（xの前の数）は？`,a+b,'','xのつく項どうしをまとめる。数だけの項（${c}）はまとめないのだ。',`${a}x と ${b<0?'−':''}${Math.abs(b)}x をまとめる。`,`(${a} ${b<0?'−':'＋'} ${Math.abs(b)})x ＋ ${c} ＝ ${a+b}x ＋ ${c}`,0,[`${a} ${b<0?'−':'＋'} ${Math.abs(b)}`,`${a} ${b<0?'−':'＋'} ${Math.abs(b)} ＋ ${c}`,`${a} ＋ ${c}`]),neg:1}}
+  let k,c;do{k=ri(2,6);c=ri(-6,6)}while(!c||c===1||k*c===k+c||k*c===c);return {...P(`${k}(x ${c<0?'−':'＋'} ${Math.abs(c)}) を、かっこをはずして計算したときの 数の項は？`,k*c,'','かっこの外の数を、中のすべての項にかけるのだ（分配法則）。',`${k}×x と ${k}×(${sg(c)})。数の項は ${k}×(${sg(c)})。`,`${k}(x ${c<0?'−':'＋'} ${Math.abs(c)}) ＝ ${k}x ${k*c<0?'−':'＋'} ${Math.abs(k*c)}`,0,[`${k} × ${c<0?`(${sg(c)})`:c}`,`${c}`,`${k} ＋ ${c<0?`(${sg(c)})`:c}`]),neg:1}},
  neg2:()=>{let a,b,add;do{a=ri(-9,9);b=ri(-9,9);add=Math.random()<.5}while(!a||!b||(a>0&&b>0)||(add?a+b:a-b)===0||(add&&a+b===a-b));
   if(add)return {...P(`${sgp(a)} ＋ ${sgp(b)} ＝ ？`,a+b,'','符号が同じ → たして同じ符号。ちがう → 大きいほうから小さいほうをひいて、大きいほうの符号。',a*b>0?`どちらも${a<0?'マイナス':'プラス'}。${Math.abs(a)}＋${Math.abs(b)}に${a<0?'−':''}をつける。`:`${Math.max(Math.abs(a),Math.abs(b))} − ${Math.min(Math.abs(a),Math.abs(b))} を計算して、${Math.abs(a)>Math.abs(b)?sgp(a):sgp(b)}の符号をつける。`,`${sgp(a)} ＋ ${sgp(b)} ＝ ${sg(a+b)}`,0,[`${sgp(a)} ＋ ${sgp(b)}`,`−(${sgp(a)} ＋ ${sgp(b)})`,`${Math.abs(a)} ＋ ${Math.abs(b)}`]),neg:1};
   return {...P(`${sgp(a)} − ${sgp(b)} ＝ ？`,a-b,'','ひき算は「ひく数の符号を変えて、たし算」にしよう。',`${sgp(a)} ＋ ${sgp(-b)} を計算しよう。`,`${sgp(a)} − ${sgp(b)} ＝ ${sgp(a)} ＋ ${sgp(-b)} ＝ ${sg(a-b)}`,0,[`${sgp(a)} ＋ ${sgp(-b)}`,`${sgp(a)} ＋ ${sgp(b)}`,`−(${sgp(a)} ＋ ${sgp(-b)})`]),neg:1}},
@@ -386,7 +413,21 @@ const DAYS=[
  {t:"区別の門",s:"並べ方？組み合わせ？",g:["com3","com3","com3","com3","com3","com3"],b:24,
   pt:`<h3>ポイント：まず「入れかえたら別？同じ？」</h3><div class="ex">・委員長と副委員長をえらぶ → 入れかえると<b>別</b> → 並べ方（5×4＝20）<br>・委員を2人えらぶ → 入れかえても<b>同じ</b> → 組み合わせ（5×4÷2＝10）</div><p>問題文の言葉に注目：「〜と〜（役目がちがう）」「左と右」「1番と2番」は並べ方。「〜をえらぶ」「組」「試合」は組み合わせ。</p>`},
  {t:"道場の頂上",s:"第3章ファイナル",g:["vol1","vol2","com1","com2","com3","com3"],b:25,
-  pt:`<h3>最終ポイント：応用は「作戦」で決まる</h3><p>① 体積は <b>底面積 → ×高さ</b> の2ステップ<br>② 何通りは <b>入れかえて別か同じか</b> を先に決める<br>③ 迷ったら <b>図・表・樹形図</b> をかく</p><div class="ex">計算の前に、作戦を1行メモするクセをつけるのだ！</div>`}
+  pt:`<h3>最終ポイント：応用は「作戦」で決まる</h3><p>① 体積は <b>底面積 → ×高さ</b> の2ステップ<br>② 何通りは <b>入れかえて別か同じか</b> を先に決める<br>③ 迷ったら <b>図・表・樹形図</b> をかく</p><div class="ex">計算の前に、作戦を1行メモするクセをつけるのだ！</div>`},
+ {t:"中学への扉",s:"第4章：絶対値と数の大小",g:["neg3","neg3","neg1","neg3","neg3","neg1"],b:26,
+  pt:`<h3>ポイント：絶対値 ＝ 0からのきょり</h3><div class="ex">|−5| ＝ 5　　|＋3| ＝ 3<br>絶対値が4の数 → ＋4 と −4（2つある！）</div><p>マイナスどうしは、<b>数字が大きいほど小さい</b>。−7 は −2 より小さいのだ（数直線の左にある）。</p>`},
+ {t:"符号の魔法陣",s:"正負のかけ算・わり算",g:["neg4","neg4","neg4","neg4","neg4","neg4"],b:27,
+  pt:`<h3>ポイント：かけ算・わり算は「符号が先」</h3><div class="ex">同じ符号どうし → <b>＋</b>　(−3)×(−4)＝＋12<br>ちがう符号どうし → <b>−</b>　(＋3)×(−4)＝−12</div><p>3つ以上かけるときは、<b>マイナスの数</b>を数える。偶数こなら＋、奇数こなら−。</p>`},
+ {t:"三つどもえの谷",s:"3つの数のたし算・ひき算",g:["neg5","neg5","neg2","neg5","neg5","neg2"],b:28,
+  pt:`<h3>ポイント：ひき算をたし算になおしてから、まとめる</h3><div class="ex">(＋5) ＋ (−3) − (−4)<br>＝ (＋5) ＋ (−3) ＋ (＋4)　←ひき算は「両方かえる」<br>＝ (＋9) ＋ (−3) ＝ ＋6　←プラスどうし、マイナスどうしをまとめる</div>`},
+ {t:"文字の国",s:"文字で式を表す",g:["moj2","moj2","moj2","moj2","moj2","moj2"],b:29,
+  pt:`<h3>ポイント：ことばの式 → 文字の式</h3><div class="ex">1こ x円 のりんご 3こ → x × 3 → <b>3x</b><br>（「×」は書かない、数字を前に書く）<br>1こ x円 を3こと 100円 → <b>3x ＋ 100</b></div><p>わからないときは、xのところに数字（たとえば100）を入れて、ふつうの式で考えてみるのだ。</p>`},
+ {t:"代入の泉",s:"式の値",g:["moj1","moj1","moj1","moj1","moj1","moj1"],b:30,
+  pt:`<h3>ポイント：xに数を入れる（代入）</h3><div class="ex">x＝4 のとき 3x＋2 → 3×4＋2 ＝ 14<br>x＝−2 のとき 3x＋2 → 3×<b>(−2)</b>＋2 ＝ −4</div><p>⚠ 3x は「34」じゃない！「3×x」なのだ。マイナスは<b>かっこ</b>をつけて入れる。</p>`},
+ {t:"まとめの塔",s:"文字式の計算",g:["moj3","moj3","moj3","moj3","moj3","moj3"],b:31,
+  pt:`<h3>ポイント：xどうし、数どうしをまとめる</h3><div class="ex">5x ＋ 3x ＝ 8x　　4x − 7x ＝ −3x<br>2x ＋ 5 ＋ 3x ＝ 5x ＋ 5（5はxとまとめない！）<br>3(x ＋ 2) ＝ 3x ＋ 6（かっこの中の全部にかける）</div>`},
+ {t:"扉の向こう",s:"第4章ファイナル",g:["neg3","neg4","neg5","moj2","moj1","moj3"],b:32,
+  pt:`<h3>最終ポイント：中学数学のスタートライン</h3><p>① 正負の数は「符号が先」<br>② ひき算は「両方かえる」<br>③ 文字式は「3x ＝ 3×x」</p><div class="ex">ここを通れば、中1の1学期はこわくないのだ！</div>`}
 ];
 // ボス：ガバ博士の答案 [問題, 行[式,ひとこと], まちがい行(-1=正しい), 答え[正解,ダミー,ダミー], 解説]
 const BOSS=[
@@ -415,7 +456,14 @@ const BOSS=[
  ["A・B・C・Dの4人が一列にならぶ。何通り？",[["4人が4か所 → 4 × 4 ＝ 16","かんたんなのだ"],["16 通り",""]],0,["24通り","16通り","10通り"],"1番目4通り、2番目3通り、3番目2通り、4番目1通り。4×3×2×1＝24通り"],
  ["5チームで総当たり戦。全部で何試合？",[["1チーム4試合 × 5チーム ＝ 20",""],["20 試合","AとBも、BとAも数えたのだ"]],1,["10試合","20試合","25試合"],"AとBの試合とBとAの試合は同じ1試合。20÷2＝10試合"],
  ["6人の中から、そうじ当番を2人えらぶ。何通り？",[["1人目6通り、2人目5通り",""],["6 × 5 ＝ 30","入れかえても別なのだ"],["30 通り",""]],1,["15通り","30通り","36通り"],"当番の2人は入れかえても同じ組。6×5÷2＝15通り"],
- ["1・2・3・4のカードから2まいならべて2けたの数。何通り？",[["4 × 3 ＝ 12",""],["12 ÷ 2 ＝ 6","ダブりを消すのだ"],["6 通り",""]],1,["12通り","6通り","16通り"],"12と21はちがう数！並べ方だから÷2しない。12通り"]
+ ["1・2・3・4のカードから2まいならべて2けたの数。何通り？",[["4 × 3 ＝ 12",""],["12 ÷ 2 ＝ 6","ダブりを消すのだ"],["6 通り",""]],1,["12通り","6通り","16通り"],"12と21はちがう数！並べ方だから÷2しない。12通り"],
+ ["−3 と −8、大きいのはどっち？",[["8 は 3 より大きい",""],["だから −8 のほうが大きい","かんたんなのだ"]],1,["−3","−8","同じ"],"マイナスは数字が大きいほど小さい。0に近い −3 のほうが大きい"],
+ ["(−4) × (−5) ＝ ？",[["4 × 5 ＝ 20",""],["マイナスがあるから答えもマイナス","−があるとマイナスなのだ"],["−20",""]],1,["＋20","−20","−9"],"同じ符号（−と−）どうしのかけ算は＋。答えは＋20"],
+ ["(＋6) − (−2) ＋ (−5) ＝ ？",[["(＋6) ＋ (−2) ＋ (−5)","ひき算をたし算にしたのだ"],["＝ −1",""]],0,["＋3","−1","＋13"],"−(−2)は＋(＋2)。両方かえるのだ。(＋6)＋(＋2)＋(−5)＝＋3"],
+ ["1こ x円 のパンを 4こ と、50円のジュース。代金の式は？",[["x ＋ 4 ＋ 50","全部たすのだ"]],0,["4x ＋ 50","x ＋ 54","4(x ＋ 50)"],"x円が4こは x×4＝4x。それに50円をたして 4x＋50"],
+ ["x ＝ −3 のとき、2x ＋ 7 の値は？",[["2x は 2と−3 で 2−3",""],["2 − 3 ＋ 7 ＝ 6",""]],0,["1","6","13"],"2x は 2×x。2×(−3)＋7 ＝ −6＋7 ＝ 1"],
+ ["3x ＋ 4 ＋ 2x を計算すると？",[["3 ＋ 4 ＋ 2 ＝ 9","全部たすのだ"],["9x",""]],0,["5x ＋ 4","9x","5x ＋ 4x"],"xのつく項（3x と 2x）だけまとめる。4はそのまま。5x＋4"],
+ ["2(x − 3) のかっこをはずすと？",[["2 × x ＝ 2x",""],["− 3 はそのまま","かっこを取るだけなのだ"],["2x − 3",""]],1,["2x − 6","2x − 3","2x ＋ 6"],"かっこの外の2は、−3にもかける。2×(−3)＝−6。2x−6"]
 ];
 // 技（スキル）ごとの苦手モンスター
 const SKN={
@@ -448,10 +496,16 @@ const SKN={
  vol2:['🧊','エンチュラ','円柱の体積','底面積＝半径×半径×3.14。直径なら半分にしてから！'],
  com1:['🌳','ナラベタテ','並べ方（何通り）','樹形図をかく。1番目は◯通り、2番目は1つへる…'],
  com2:['🌳','ダブリン','組み合わせ（何通り）','AとBの組とBとAの組は同じ。ダブりを消す（÷2）！'],
- com3:['🌳','クベツデキン','区別する？しない？','入れかえて別→並べ方。入れかえても同じ→組み合わせ。']
+ com3:['🌳','クベツデキン','区別する？しない？','入れかえて別→並べ方。入れかえても同じ→組み合わせ。'],
+ neg3:['🧭','ゼッタイチ','絶対値と数の大小（中1）','絶対値は0からのきょり。マイナスは数字が大きいほど小さい'],
+ neg4:['✖️','フゴウマジン','正負のかけ算・わり算（中1）','同じ符号→＋、ちがう符号→−。マイナスが奇数こなら−'],
+ neg5:['🧮','ミツドモエ','3つの数の加減（中1）','ひき算をたし算になおしてから、＋どうし・−どうしをまとめる'],
+ moj1:['🔤','ダイニュウン','式の値（中1）','3xは3×x。マイナスはかっこをつけて入れる'],
+ moj2:['📝','モジシキン','文字で式を表す（中1）','xに数字を入れて考える。「×」は書かない、数字が前'],
+ moj3:['🗼','ドウルイコ','文字式の計算（中1）','xのつく項どうし、数どうしをまとめる。かっこは全部にかける']
 };
 const ORDER=Object.keys(SKN);
-const BOSSK=['jik3','spd1','spd3','spd4','spd6','rat1','rat4','rat5','frd1','spd4','div1','div2','div3','frd2','frd3','spd5','rat6','neg1','neg2','div1','vol1','vol2','com1','com2','com3','com1'];
+const BOSSK=['jik3','spd1','spd3','spd4','spd6','rat1','rat4','rat5','frd1','spd4','div1','div2','div3','frd2','frd3','spd5','rat6','neg1','neg2','div1','vol1','vol2','com1','com2','com3','com1','neg3','neg4','neg5','moj2','moj1','moj3','neg5'];
 const addDays=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return keyOf(d)};
 function sk(g){S.sk=S.sk||{};return S.sk[g]=S.sk[g]||{state:'none',hp:0,hist:[],hits:{}}}
 // 式が2段階以上あって、紙に書かないと4秒以内では解きにくい技だけを「スピード正解」として数える（参考情報）
@@ -478,7 +532,7 @@ const monsters=()=>ORDER.filter(g=>S.sk&&S.sk[g]&&S.sk[g].state==='weak');
 const target=()=>monsters().find(g=>(S.sk[g].hits[today()]||0)<2);
 const dueCheck=()=>ORDER.find(g=>{const k=S.sk&&S.sk[g];return k&&k.state==='down'&&!k.checked&&addDays(k.downAt,3)<=today()});
 const hpBar=k=>'❤️'.repeat(Math.max(0,k.hp))+'🤍'.repeat(Math.max(0,3-k.hp));
-const TOPIC=g=>g==='dec1'?'小数のわり算':g.startsWith('div')?'わり算の向き':g.startsWith('neg')?'正負の数（中1）':g.startsWith('jik')||g==='w60'?'時間の変換':g.startsWith('spd')?'速さ':g.startsWith('rat')?'比':g.startsWith('vol')?'体積':g.startsWith('com')?'並べ方と組み合わせ方':'分数のわり算';
+const TOPIC=g=>g==='dec1'?'小数のわり算':g.startsWith('div')?'わり算の向き':g.startsWith('neg')?'正負の数（中1）':g.startsWith('jik')||g==='w60'?'時間の変換':g.startsWith('spd')?'速さ':g.startsWith('rat')?'比':g.startsWith('vol')?'体積':g.startsWith('moj')?'文字と式（中1）':g.startsWith('com')?'並べ方と組み合わせ方':'分数のわり算';
 
 /* ========== 保存 ========== */
 const KEY='gaba-tokkun-v1';
@@ -534,7 +588,7 @@ setInterval(()=>{
 },1000);
 
 /* ========== フロアのロック ========== */
-const DOJO=21; // 第3章「応用の道場」は第1・2章と並行して1日1フロア進める
+const DOJO=21,CH4=27; // 第3章「応用の道場」は第1・2章と並行して1日1フロア進める
 function state(n){ // done / today / wait(あした) / lock
   const d=S.days[n];if(d&&d.done)return 'done';
   if(n===1||n===DOJO||S.unlock[n])return 'today';
@@ -543,7 +597,7 @@ function state(n){ // done / today / wait(あした) / lock
   return TS.ok?'today':'sync';
 }
 const curFloor=()=>{for(let n=1;n<DOJO;n++){const s=state(n);if(s!=='done')return [n,s]}for(let n=DOJO;n<=DAYS.length;n++){const s=state(n);if(s!=='done')return [n,s]}return [0,'all']};
-const dojoFloor=()=>{for(let n=DOJO;n<=DAYS.length;n++){const s=state(n);if(s!=='done')return s==='today'?n:0}return 0};
+const dojoFloor=()=>{for(let n=DOJO;n<CH4;n++){const s=state(n);if(s!=='done')return s==='today'?n:0}return 0};
 
 /* ========== 連続記録とバッジ ========== */
 const keyOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1523,11 +1577,12 @@ function home(){MINI=null;TA=null;setTimeout(winGift,600);
   const goal=NEWM()?menu(L,sk,btn):`<div class="goal"><div class="gl"><span>今日の特訓 ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span><b>${mins}</b> / 30分 ${L.sec>=1800?'✅':''}</span></div><div class="gbar"><i style="width:${Math.min(100,L.sec/18)}%"></i></div></div>`;
   if(NEWM())btn='';
   xpInit();dayBonus();
+  if(!S.ch4&&S.days[CH4-1]&&S.days[CH4-1].done){S.ch4=1;save();setTimeout(()=>party('🚪 第4章「中学への扉」が出現した！中1の先取りなのだ'),1500)}
   if(!S.ch3){S.ch3=1;save();setTimeout(()=>party('🥋 第3章「応用の道場」が出現した！体積と「何通り」の応用なのだ'),1500)}
   if(S.days[10]&&S.days[10].done&&!S.ch2){S.ch2=1;save();setTimeout(()=>party('🌀 第2章「さかさまの迷宮」が出現した！'),900)}
   if(isWin()&&!sess&&!S.test){const LL=(S.log||{})[today()]||{},one=(LL.secAM||0)>=1800,cur=one?(LL.secPM||0):(LL.secAM||0),d=WEVD[wEv()]||[],brk=one&&(LL.secPM||0)<1800?wBreakLeft(LL):0;if(brk)say=`1回目、おつかれさまなのだ！いまは休けいタイムなのだ。あと${brk}分休んだら、2回目がはじめられるのだ（休けい中は時間に入らないのだ）`;else if(cur<120&&(LL.secPM||0)<1800)say=`❄️ 冬休みスペシャル、${one?'2回目':'1回目'}なのだ！30分いっしょにがんばるのだ。今日のイベントは「${d[1]||''}」なのだ！`}
   $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+winCard((S.log||{})[today()]||{})+lvCard()+gachaBtn()+gang()+goal+btn+
-   `<div class="floors">${DAYS.map((d,i)=>{const k=i+1,st=state(k),r=S.days[k],ch=k===1?'<div class="chap">第1章 ガバ博士の地下ダンジョン</div>':k===11?'<div class="chap c2">第2章 さかさまの迷宮 🌀</div>':k===DOJO?'<div class="chap c3">第3章 応用の道場 🥋 <small style="font-weight:600">（第2章といっしょに進められる）</small></div>':'';
+   `<div class="floors">${DAYS.map((d,i)=>{const k=i+1,st=state(k),r=S.days[k],ch=k===1?'<div class="chap">第1章 ガバ博士の地下ダンジョン</div>':k===11?'<div class="chap c2">第2章 さかさまの迷宮 🌀</div>':k===CH4?'<div class="chap c4">第4章 中学への扉 🚪 <small style="font-weight:600">（中1の先取り：正負の数・文字と式）</small></div>':k===DOJO?'<div class="chap c3">第3章 応用の道場 🥋 <small style="font-weight:600">（第2章といっしょに進められる）</small></div>':'';
      const lab=st==='done'?'⭐'.repeat(r.stars||1):st==='today'?'<span class="chip c1">今日はここ</span>':st==='wait'?'<span class="chip c2">明日ひらく</span>':st==='sync'?'<span class="chip c2">確認中</span>':'🔒';
      return ch+`<button class="fl ${st==='today'?'today':''} ${st==='lock'||st==='wait'?'lock':''}" data-k="${k}" ${st==='done'||st==='today'?'':'disabled'}><span class="no">B${k}F</span><span class="nm">${esc(d.t)}<small>${esc(d.s)}</small></span><span class="st">${lab}</span></button>`}).join('')}</div>
    <h2 style="margin-top:4px">苦手モンスター ${ms.length?`<span class="sub">のこり${ms.length}体</span>`:''}</h2>${monList()}
@@ -1560,7 +1615,7 @@ function monList(){
 
 /* ========== 1日のながれ ========== */
 const PH=['warm','point','prac','boss'],PHN=['ウォームアップ','ポイント','練習','ボス'];
-function warmFor(n){if(n===1)return ['w60','w60','w60'];if(n===DOJO)return shuffle(['rat5','spd3','rat4','rat1']).slice(0,3);const pool=[];for(let d=Math.max(n>DOJO?DOJO:1,n-2);d<n;d++)pool.push(...DAYS[d-1].g);const w=shuffle(pool).slice(0,3);const c=dueCheck();if(c)w[0]=c;return w}
+function warmFor(n){if(n===1)return ['w60','w60','w60'];if(n===DOJO)return shuffle(['rat5','spd3','rat4','rat1']).slice(0,3);if(n===CH4)return ['neg1','neg2','neg2'];const pool=[];for(let d=Math.max(n>CH4?CH4:n>DOJO?DOJO:1,n-2);d<n;d++)pool.push(...DAYS[d-1].g);const w=shuffle(pool).slice(0,3);const c=dueCheck();if(c)w[0]=c;return w}
 // ヒックリカエサズ（分数のわり算の計算）が苦手の間は、その日の算数の最初に「ひっくり返してかける」を3問（12/14テストをもとに追加）
 const FLIPN=3,flipNeed=()=>{const k=S.sk&&S.sk.frd2;return !!(k&&k.state==='weak')&&!dlog().flip};
 function startDay(n){
@@ -1782,7 +1837,7 @@ function boss(){
     window.scrollTo(0,0);
   };
   const js=TOMO.filter(t=>joined(t)&&!away(t)),buddy=js.length?pk(js):null;
-  const judge=()=>render('doya',(s.day===10||s.day===20||s.day===DAYS.length)?'ファイナルなのだ！最後の答案、見ぬけるかな？':buddy?`ふっふっふ。今日はお供の${buddy.e}${buddy.n}もついてるのだ。この答案、100点まちがいなしなのだ！`:'ふっふっふ。この答案、100点まちがいなしなのだ！',
+  const judge=()=>render('doya',(s.day===10||s.day===20||s.day===CH4-1||s.day===DAYS.length)?'ファイナルなのだ！最後の答案、見ぬけるかな？':buddy?`ふっふっふ。今日はお供の${buddy.e}${buddy.n}もついてるのだ。この答案、100点まちがいなしなのだ！`:'ふっふっふ。この答案、100点まちがいなしなのだ！',
     `<p style="font-weight:800;margin:0 0 8px">博士の答え、合ってる？</p><div class="b3"><button class="b-ok" data-a="ok">⭕ 合ってる</button><button class="b-ng" data-a="ng">❌ まちがい</button><button data-a="idk">😵 わからん</button></div>`);
   const fin=r=>{
     if(s.bstage!=='fb'&&r!=='pass')rec(BOSSK[DAYS[s.day-1].b],'boss');
@@ -1815,16 +1870,16 @@ function dayEnd(){
   $('view').onclick=null;
   const s=S.sess,d=S.days[s.day],prac=s.log.filter(x=>x.ph==='prac'),first=prac.filter(x=>x.st==='first').length,ok=prac.filter(x=>x.st!=='giveup').length;
   const stars=(first>=prac.length-1&&s.boss==='pass')?3:ok>=prac.length-1?2:1;
-  if(!s.replay||!d.done){Object.assign(d,{done:true,date:today(),stars,log:s.log,boss:s.boss});delete S.unlock[s.day];setTimeout(()=>gainXP(30+stars*10,'フロアクリア'),600);addTk(1,s.day>=DOJO?'道場クリア':'フロアクリア');if(s.day>=DOJO)setTimeout(()=>gainXP(50,'🥋 道場ボーナス'),2200)}
+  if(!s.replay||!d.done){Object.assign(d,{done:true,date:today(),stars,log:s.log,boss:s.boss});delete S.unlock[s.day];setTimeout(()=>gainXP(30+stars*10,'フロアクリア'),600);addTk(1,s.day>=DOJO&&s.day<CH4?'道場クリア':'フロアクリア');if(s.day>=DOJO&&s.day<CH4)setTimeout(()=>gainXP(50,'🥋 道場ボーナス'),2200)}
   else{d.again=(d.again||0)+1;d.stars=Math.max(d.stars||0,stars)}
-  const last=s.day===20,dlast=s.day===DAYS.length;
+  const last=s.day===20,dlast=s.day===CH4-1,c4last=s.day===DAYS.length;
   const L=dlog();if(!L.floors.includes(s.day))L.floors.push(s.day);
   S.sess=null;save();MODE=null;
   $('timer').classList.add('hide');
-  $('view').innerHTML=hero(stars===3?'shock':'doya',dlast?'応用の道場も制覇…！もう応用問題なんてこわくないのだ。ワシの弟子にしてやるのだ！':last?'さかさまの迷宮も制覇…！ワシの完敗なのだ。よくがんばったのだ！':s.day===10?'第1章のダンジョン制覇…！でもワシにはまだ「さかさまの迷宮」があるのだ！':stars===3?'カンペキすぎるのだ…ワシ、明日はもっと強くなって待ってるのだ':'今日もよくがんばったのだ。明日もこのフロアの先で待ってるのだ！')+
+  $('view').innerHTML=hero(stars===3?'shock':'doya',c4last?'中学への扉、ひらいたのだ…！もう中1の数学のスタートラインに立ってるのだ。ワシの最高の弟子なのだ！':dlast?'応用の道場も制覇…！もう応用問題なんてこわくないのだ。ワシの弟子にしてやるのだ！':last?'さかさまの迷宮も制覇…！ワシの完敗なのだ。よくがんばったのだ！':s.day===10?'第1章のダンジョン制覇…！でもワシにはまだ「さかさまの迷宮」があるのだ！':stars===3?'カンペキすぎるのだ…ワシ、明日はもっと強くなって待ってるのだ':'今日もよくがんばったのだ。明日もこのフロアの先で待ってるのだ！')+
    `<h1>B${s.day}F クリア！</h1><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
    <div class="card"><table><tr><th>練習：1回で正解</th><td class="n">${first} / ${prac.length}</td></tr><tr><th>練習：正解（ヒント・やりなおし含む）</th><td class="n">${ok} / ${prac.length}</td></tr><tr><th>ボス（博士の答案）</th><td class="n">${s.boss==='pass'?'撃破！':'ざんねん'}</td></tr><tr><th>今日の算数</th><td class="n">${Math.floor(mSec(L)/60)}分 ${mSec(L)>=MGOAL()?'✅':''}</td></tr></table></div>
-   ${last||dlast?'':`<p class="sub">つぎのフロア（B${s.day+1}F）は明日ひらくよ。</p>`}
+   ${last||dlast||c4last?'':`<p class="sub">つぎのフロア（B${s.day+1}F）は明日ひらくよ。</p>`}
    ${dojoFloor()&&!isRest()?`<div class="fb ok"><b>🥋 つぎは応用の道場なのだ！</b> B${dojoFloor()}F「${esc(DAYS[dojoFloor()-1].t)}」。クリアで +50 EXP ボーナス！（道場がおわると、おかわり練習ができるよ）</div><button class="big" id="dgo2">🥋 応用の道場 B${dojoFloor()}F へ ▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
    :mSec(L)<MGOAL()?`<div class="fb ng"><b>算数はまだ${Math.floor(mSec(L)/60)}分！</b> ${target()?'苦手モンスターをたおして':'おかわり練習で'}${MGOAL()/60}分にしよう。</div><button class="big" id="ext">${target()?'⚔️ 苦手たいじ':'おかわり練習'}（あと${MGOAL()/60-Math.floor(mSec(L)/60)}分）▶</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`
    :NEWM()?`<div class="fb ok"><b>算数はたっせい！</b> ホームから国語と英単語もやろう。</div><button class="big" id="hm">ホームへ</button>`:`<button class="big" id="rpt">📤 今日の報告をおうちの人に送る</button><button class="wide" id="hm" style="margin-top:8px">ホームへ</button>`}`;
