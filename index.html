@@ -256,6 +256,20 @@ const BASE2_L2=[[5,7],[4,9],[7,3],[8,5],[3,7],[9,4]];
 const BASE2=[[3,2],[2,3],[4,3],[3,5],[5,3],[2,1],[4,1],[3,4],[5,2]];
 
 /* ========== 問題メーカー（毎回ちがう数字が出る） ========== */
+/* ========== 体積の土台：立体の絵（ななめから見た図） ========== */
+function isoSV(bl,lab,mw){const C=Math.cos(Math.PI/6);let pts=[];bl.forEach(b=>{for(const X of [b.x,b.x+b.w])for(const Y of [b.y,b.y+b.d])for(const Z of [b.z,b.z+b.h])pts.push([X,Y,Z])});
+  const pr=(x,y,z)=>[(x-y)*C,(x+y)*.5-z];const P2=pts.map(q=>pr(...q));const x0=Math.min(...P2.map(q=>q[0])),x1=Math.max(...P2.map(q=>q[0])),y0=Math.min(...P2.map(q=>q[1])),y1=Math.max(...P2.map(q=>q[1]));
+  const W=220,H=150,k=Math.min(W/(x1-x0),H/(y1-y0)),ox=40-x0*k+(W-(x1-x0)*k)/2,oy=26-y0*k+(H-(y1-y0)*k)/2;
+  const T=(x,y,z)=>{const [a,c]=pr(x,y,z);return [(ox+a*k).toFixed(1),(oy+c*k).toFixed(1)]},PL=(arr,fill,sw)=>`<polygon points="${arr.map(q=>T(...q).join(',')).join(' ')}" fill="${fill}" stroke="#1d1b16" stroke-width="${sw||2.5}" stroke-linejoin="round"/>`;
+  const LN=(a,b)=>{const [p,q]=[T(...a),T(...b)];return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#1d1b16" stroke-width="1" opacity=".55"/>`};
+  let out='';[...bl].sort((a,b)=>(a.x+a.y+a.z)-(b.x+b.y+b.z)||(a.z-b.z)).forEach(b=>{const {x,y,z,w,d,h}=b,c=b.c||['#ffe0a3','#ffc970','#ffb347'];
+   out+=PL([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],c[0])+PL([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],c[2])+PL([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],c[1]);
+   if(b.hole){const q=b.hole,cx=x+w/2,cy=y+d/2;out+=PL([[cx-q/2,cy-q/2,z+h],[cx+q/2,cy-q/2,z+h],[cx+q/2,cy+q/2,z+h],[cx-q/2,cy+q/2,z+h]],'#3a3226',2)}
+   if(b.g){for(let i=1;i<w;i++){out+=LN([x+i,y,z+h],[x+i,y+d,z+h])+LN([x+i,y+d,z],[x+i,y+d,z+h])}for(let j=1;j<d;j++){out+=LN([x,y+j,z+h],[x+w,y+j,z+h])+LN([x+w,y+j,z],[x+w,y+j,z+h])}for(let l=1;l<h;l++){out+=LN([x,y+d,z+l],[x+w,y+d,z+l])+LN([x+w,y,z+l],[x+w,y+d,z+l])}}});
+  (lab||[]).forEach(([x,y,z,t,dx,dy,col])=>{const [a,c]=T(x,y,z);out+=`<text x="${(+a+(dx||0)).toFixed(1)}" y="${(+c+(dy||0)).toFixed(1)}" font-size="14" font-weight="800" text-anchor="middle" fill="${col||'#1d1b16'}" paint-order="stroke" stroke="#fffdf6" stroke-width="4">${t}</text>`});
+  return `<svg viewBox="0 0 300 200" style="width:100%;max-width:${mw||300}px;display:block;margin:6px auto">${out}</svg>`}
+const boxLab=(w,d,h,u)=>[[w/2,d,0,`${w}${u||'cm'}`,-14,18],[w,d/2,0,`${d}${u||'cm'}`,22,16],[w,0,h/2,`${h}${u||'cm'}`,26,4]];
+const WATER=['#cdeeff','#9fd8f5','#79c3ea'];
 const GEN={
  w60:()=>{const x=pk([2,3,4,5,6,10,12,15,20,30]);return P(`60 ÷ ${x} ＝ ？`,60/x,'','60を同じ数ずつ分けると？',`${x}×□＝60 の□をさがそう。`,`60 ÷ ${x} ＝ ${60/x}`)},
  jik1:()=>{const m=pk(LV('jik1')>=2?[3,9,21,27,33,39,51,57]:[6,12,15,18,24,30,36,42,45,48,54]);return P(`${m}分は何時間？（小数で）`,m/60,'時間','1時間＝60分だよ。',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ ${f(m/60)}時間`,0,[`${m} ÷ 60`,`${m} ÷ 100`,`${m} × 60`],{q:`${m}分は、1時間（60分）より…`,o:['長い','短い'],a:1,w:'1時間より短いから、答えは1より小さい数（0.○時間）になるよ'})},
@@ -326,6 +340,26 @@ const GEN={
  neg2:()=>{let a,b,add;do{a=ri(-9,9);b=ri(-9,9);add=Math.random()<.5}while(!a||!b||(a>0&&b>0)||(add?a+b:a-b)===0||(add&&a+b===a-b));
   if(add)return {...P(`${sgp(a)} ＋ ${sgp(b)} ＝ ？`,a+b,'','符号が同じ → たして同じ符号。ちがう → 大きいほうから小さいほうをひいて、大きいほうの符号。',a*b>0?`どちらも${a<0?'マイナス':'プラス'}。${Math.abs(a)}＋${Math.abs(b)}に${a<0?'−':''}をつける。`:`${Math.max(Math.abs(a),Math.abs(b))} − ${Math.min(Math.abs(a),Math.abs(b))} を計算して、${Math.abs(a)>Math.abs(b)?sgp(a):sgp(b)}の符号をつける。`,`${sgp(a)} ＋ ${sgp(b)} ＝ ${sg(a+b)}`,0,[`${sgp(a)} ＋ ${sgp(b)}`,`−(${sgp(a)} ＋ ${sgp(b)})`,`${Math.abs(a)} ＋ ${Math.abs(b)}`]),neg:1};
   return {...P(`${sgp(a)} − ${sgp(b)} ＝ ？`,a-b,'','ひき算は「ひく数の符号を変えて、たし算」にしよう。',`${sgp(a)} ＋ ${sgp(-b)} を計算しよう。`,`${sgp(a)} − ${sgp(b)} ＝ ${sgp(a)} ＋ ${sgp(-b)} ＝ ${sg(a-b)}`,0,[`${sgp(a)} ＋ ${sgp(-b)}`,`${sgp(a)} ＋ ${sgp(b)}`,`−(${sgp(a)} ＋ ${sgp(-b)})`]),neg:1}},
+ vol0:()=>{const v=ri(0,3);
+  if(v===0){let a,b,c;do{a=pk([3,4,5,6,8]);b=pk([2,3,4,5,7]);c=pk([2,3,4,5,6])}while(a===b||b===c||a===c);const B=a*b;
+   return {pic:isoSV([{x:0,y:0,z:0,w:a,d:b,h:c}],boxLab(a,b,c)),pre:{q:`底面（下の長方形）の面積 ＝ □cm²`,v:B,unit:'cm²',t:'まず1段目の広さ（底面積）を出そう',note:`高さ（${c}cm）は、まだ使わないよ`,lab:'底面積を出す',h:`底面は たて${b}cm・横${a}cm の長方形`,ng:[[a+b,'たて＋横にした',`たし算しちゃったのだ！広さは <b>たて×横</b> なのだ`],[2*(a+b),'まわりの長さを出した','それは長方形のまわりの長さなのだ！広さは たて×横'],[B*c,'いきなり体積まで計算した',`それは体積なのだ！ここは<b>1段目の広さだけ</b>。高さ${c}cmは、つぎのステップでかけるのだ`]].filter(z=>z[0]!==B)},...P(`たて${b}cm・横${a}cm・高さ${c}cmの直方体。体積は何cm³？`,B*c,'cm³','体積＝たて×横×高さ（＝底面積×高さ）。1cmの立方体が何個入るか考えよう。',`1段目に ${b}×${a}＝${B}個。それが${c}段。`,`${b}×${a}×${c}＝${B*c}cm³`,0,[`${b} × ${a} × ${c}`,`(${b} ＋ ${a}) × ${c}`,`${b} × ${a} ＋ ${c}`])}}
+  if(v===1){const a=pk([2,4,5,6,10]);return {pic:isoSV([{x:0,y:0,z:0,w:a,d:a,h:a,g:a<=5}],boxLab(a,a,a)),...P(`1辺が${a}cmの立方体。体積は何cm³？`,a*a*a,'cm³','立方体は、たて・横・高さが全部同じ長さなのだ。',`${a}×${a}×${a}。${a}を3回かける（×3じゃないよ）。`,`${a}×${a}×${a}＝${a*a*a}cm³`,0,[`${a} × ${a} × ${a}`,`${a} × 3`,`${a} × ${a}`])}}
+  if(v===2){let a,b,c;do{a=pk([4,5,6,8,10]);b=pk([3,4,5,6]);c=pk([2,3,5,6,7])}while(a===b);const V=a*b*c;
+   return {pic:isoSV([{x:0,y:0,z:0,w:a,d:b,h:c}],[[a/2,b,0,`${a}cm`,-14,18],[a,b/2,0,`${b}cm`,22,16],[a,0,c/2,'□cm',26,4,'#e0322b']]),...P(`たて${b}cm・横${a}cmの直方体の体積が${V}cm³。高さは何cm？`,c,'cm','体積＝たて×横×高さ。高さを□にして式を作ろう。',`${b}×${a}×□＝${V}。□＝${V}÷${a*b}`,`${V}÷(${b}×${a})＝${V}÷${a*b}＝${c}cm`,0,[`${V} ÷ (${b} × ${a})`,`${V} ÷ (${b} ＋ ${a})`,`${V} − ${b} × ${a}`])}}
+  const a=pk([2,3,4]),b=pk([3,5]),c=pk([2,3]),cnt=a*b*c;return {pic:isoSV([{x:0,y:0,z:0,w:a,d:b,h:c,g:1}],[]),...P(`1辺1cmの立方体（1cm³）を、この図のように積んだ。全部で何cm³？（横${a}こ・たて${b}こ・${c}段）`,cnt,'cm³','1段目に何こあるか数えて、それが何段あるか考えよう。',`1段目は ${b}×${a}＝${a*b}こ。それが${c}段。`,`${a*b}×${c}＝${cnt}こ → ${cnt}cm³`,0,[`${b} × ${a} × ${c}`,`${b} ＋ ${a} ＋ ${c}`,`${b} × ${a} ＋ ${c}`])}},
+ volL:()=>{const v=ri(0,2);
+  if(v===0){const W=pk([8,10,12]),D=pk([6,8]),cw=pk([3,4,5]),cd=pk([2,3,4]),H=pk([3,4,5]),B=W*D-cw*cd,V=B*H;
+   return {pic:isoSV([{x:0,y:0,z:0,w:W,d:D-cd,h:H},{x:0,y:D-cd,z:0,w:W-cw,d:cd,h:H}],[[W/2,0,H,`${W}cm`,14,-8],[0,D/2,H,`${D}cm`,-20,-6],[W,0,H/2,`${H}cm`,26,4],[W-cw/2,D-cd,H,`${cw}cm`,10,-6,'#e0322b'],[W-cw,D-cd/2,0,`${cd}cm`,-18,20,'#e0322b']]),pre:{q:`底面（L字の形）の面積 ＝ □cm²`,v:B,unit:'cm²',t:'まずL字の底面の広さを出そう',note:`高さ（${H}cm）は、まだ使わないよ`,lab:'L字の底面積を出す',h:`大きい長方形 ${D}×${W} から、欠けた部分 ${cd}×${cw} をひく`,ng:[[W*D,'欠けた部分をひきわすれた',`それは欠ける前の大きい長方形なのだ！欠けた部分 ${cd}×${cw}＝${cw*cd}cm² を<b>ひく</b>のだ`],[W*D+cw*cd,'欠けた部分をたしてしまった','欠けている部分は<b>ひく</b>のだ！たしたら大きくなっちゃうのだ'],[V,'いきなり体積まで計算した',`それは体積なのだ！ここは<b>底面の広さだけ</b>`]]},...P(`たて${D}cm・横${W}cmの長方形から、角を たて${cd}cm・横${cw}cm 切り取ったL字形が底面。高さ${H}cmのこの立体の体積は何cm³？`,V,'cm³','L字の立体も「底面積×高さ」。L字の広さは、大きい長方形から欠けた部分をひくと出せるのだ。',`底面積 ${D}×${W}−${cd}×${cw}＝${B}cm²。×${H}。`,`(${D}×${W}−${cd}×${cw})×${H}＝${B}×${H}＝${V}cm³`,0,[`(${D} × ${W} − ${cd} × ${cw}) × ${H}`,`${D} × ${W} × ${H} − ${cd} × ${cw}`,`(${D} × ${W} ＋ ${cd} × ${cw}) × ${H}`])}}
+  if(v===1){let a,b,c,d;do{a=pk([6,8,10]);b=pk([4,5,6]);c=pk([2,3,4]);d=pk([2,3,4])}while(d>=b);const V1=a*b*c,V2=d*d*d,V=V1+V2;
+   return {pic:isoSV([{x:0,y:0,z:0,w:a,d:b,h:c},{x:0,y:0,z:c,w:d,d:d,h:d,c:['#c9f0d4','#9fe0b3','#7ccf98']}],[...boxLab(a,b,c),[d/2,d,c+d,`${d}cm`,-16,-4,'#16794a']]),...P(`たて${b}cm・横${a}cm・高さ${c}cmの直方体の上に、1辺${d}cmの立方体をのせた。全体の体積は何cm³？`,V,'cm³','くっついた立体は「分けて、それぞれ出して、たす」のだ。',`下の直方体 ${b}×${a}×${c}＝${V1}。上の立方体 ${d}×${d}×${d}＝${V2}。`,`${V1}＋${V2}＝${V}cm³`,0,[`${b} × ${a} × ${c} ＋ ${d} × ${d} × ${d}`,`${b} × ${a} × ${c} × ${d}`,`(${b} ＋ ${a} ＋ ${c}) × ${d}`])}}
+  let a,h,s2;do{a=pk([6,8,10]);s2=pk([2,3,4]);h=pk([4,5,6])}while(s2*2>=a);const V1=a*a*h,V2=s2*s2*h,V=V1-V2;
+  return {pic:isoSV([{x:0,y:0,z:0,w:a,d:a,h:h,hole:s2}],[...boxLab(a,a,h),[a/2,a/2,h,`穴${s2}cm`,-58,6,'#e0322b']]),...P(`たて${a}cm・横${a}cm・高さ${h}cmの直方体のまん中に、たて${s2}cm・横${s2}cmの四角い穴が、上から下までまっすぐあいている。この立体の体積は何cm³？`,V,'cm³','穴あきの立体は「全体 − 穴」なのだ。穴も四角柱だよ。',`全体 ${a}×${a}×${h}＝${V1}。穴 ${s2}×${s2}×${h}＝${V2}。`,`${V1}−${V2}＝${V}cm³`,0,[`${a} × ${a} × ${h} − ${s2} × ${s2} × ${h}`,`${a} × ${a} × ${h} − ${s2} × ${s2}`,`${a} × ${a} × ${h} ＋ ${s2} × ${s2} × ${h}`])}},
+ volU:()=>{const v=ri(0,2);
+  if(v===0){const [a,b,c]=pk([[20,30,10],[20,25,20],[30,40,20],[10,50,20],[25,40,10],[20,30,25]]),V=a*b*c,L=V/1000;
+   return {pic:isoSV([{x:0,y:0,z:0,w:b,d:a,h:c,c:WATER}],boxLab(b,a,c)),...P(`内のりが たて${a}cm・横${b}cm・深さ${c}cmの水そう。いっぱいに入る水は何L？`,L,'L','まず何cm³か出して、それをLになおそう。1L＝1000cm³なのだ。',`${a}×${b}×${c}＝${V}cm³。1000cm³で1Lだから ÷1000。`,`${V}cm³ ÷ 1000 ＝ ${f(L)}L`,0,[`${a} × ${b} × ${c} ÷ 1000`,`${a} × ${b} × ${c} ÷ 100`,`${a} × ${b} × ${c} × 1000`],{r:V,b:0,w:`cm³の数を1000でわるから、${V}より小さくなるのだ`})}}
+  if(v===1){const L=pk([2,3,1.5,2.5,0.5,4]),V=L*1000;return P(`${f(L)}L は 何cm³？`,V,'cm³','1L＝1000cm³なのだ（1辺10cmの立方体の大きさ）。',`1Lで1000cm³。それが${f(L)}こ分。`,`${f(L)}×1000＝${V}cm³`,0,[`${f(L)} × 1000`,`${f(L)} × 100`,`${f(L)} ÷ 1000`],{r:L,b:1,w:`1Lが1000cm³だから、cm³にすると数は大きくなるのだ`})}
+  const [a,b]=pk([[20,30],[20,25],[25,40],[20,50],[10,40]]),D=pk([4,5,8,10,6]),V=a*b*D,L=V/1000;
+  return {pic:isoSV([{x:0,y:0,z:0,w:b,d:a,h:D,c:WATER}],[[b/2,a,0,`${b}cm`,-14,18],[b,a/2,0,`${a}cm`,22,16],[b,0,D/2,'□cm',26,4,'#e0322b']]),...P(`内のりが たて${a}cm・横${b}cmの水そうに、水を${f(L)}L 入れた。水の深さは何cm？`,D,'cm','Lをcm³になおしてから、「たて×横×深さ＝体積」の深さを□にするのだ。',`${f(L)}L＝${V}cm³。${a}×${b}×□＝${V}。`,`${V}÷(${a}×${b})＝${V}÷${a*b}＝${D}cm`,0,[`${f(L)} × 1000 ÷ (${a} × ${b})`,`${f(L)} ÷ (${a} × ${b})`,`${f(L)} × 1000 × ${a} × ${b}`])}},
  vol1:()=>{const H=pk([5,6,8,10,12]),v=ri(0,2);
   if(v===0){let a,h;do{a=pk([4,5,6,8,10]);h=pk([3,4,5,6,7])}while(a*h%2);const B=a*h/2;
    return {pre:{q:`底面の三角形の面積 ＝ □cm²`,v:B,unit:'cm²',t:'まず底面積だけを出そう',note:`柱の高さ（${H}cm）は、まだ使わないよ`,lab:'底面積を出す',h:'三角形の面積＝底辺×高さ÷2',ng:[[a*h,'÷2をわすれた',`それは長方形の面積なのだ！三角形は長方形の<b>半分</b>。${a}×${h}<b>÷2</b> なのだ`],[B*H,'いきなり体積まで計算した',`それは体積なのだ！ここは<b>底面の三角形だけ</b>。柱の高さ${H}cmは、つぎのステップでかけるのだ`],[a*h*H,'全部かけた',`数字を全部かけちゃったのだ！ここは<b>底面の三角形だけ</b>。底辺${a}cm×高さ${h}cm÷2 なのだ`]]},...P(`底面が「底辺${a}cm・高さ${h}cm」の三角形で、高さ${H}cmの三角柱。体積は何cm³？`,B*H,'cm³','角柱の体積＝底面積×高さ。まず底面の三角形の面積を出そう。',`底面積 ${a}×${h}÷2＝${B}cm²。それに高さ${H}cmをかける。`,`${a}×${h}÷2＝${B}、${B}×${H}＝${B*H}cm³`,0,[`${a} × ${h} ÷ 2 × ${H}`,`${a} × ${h} × ${H}`,`${a} × ${h} ÷ 2 ＋ ${H}`])}}
@@ -492,6 +526,9 @@ const SKN={
  div3:['🦇','ショウスウアタリ','1あたり（小数）','1mあたり＝重さ÷長さ。1より小さい数でわると答えは大きくなる。'],
  neg1:['🥶','マイナスペンギン','正負の数（中1）','0より小さい数は−。−5より−2のほうが大きい！'],
  neg2:['🥶','プラマイナス','正負のたし算・ひき算（中1）','ひく数の符号を変えてたす。−(−3)は＋3！'],
+ vol0:['🧱','ツミキング','直方体・立方体の体積','1段目に何こ？×何段。立方体は同じ数を3回かける！'],
+ volL:['🏗️','デコボコン','組み合わせた立体の体積','分けてたす／全体から穴をひく。L字の底面積を先に！'],
+ volU:['🚰','ミズカサン','容積とL（リットル）','1L＝1000cm³。cm³→Lは÷1000、深さは体積÷底面積'],
  vol1:['🧊','カクチュウ','角柱の体積','体積＝底面積×高さ。三角形の底面は÷2をわすれずに！'],
  vol2:['🧊','エンチュラ','円柱の体積','底面積＝半径×半径×3.14。直径なら半分にしてから！'],
  com1:['🌳','ナラベタテ','並べ方（何通り）','樹形図をかく。1番目は◯通り、2番目は1つへる…'],
@@ -777,7 +814,7 @@ function testItem(){
   I={buf:'',t0:Date.now(),idle0:idleMs,test:true};
   $('view').innerHTML=(T.i===0?hero('king','週に1度の挑戦状なのだ！ヒントなし、1回勝負。紙に式を書いて、じっくり解くのだ！'):'')+
    `<div class="goal"><div class="gl"><span>📝 テスト ${T.i+1} / ${T.list.length}</span><span class="sub">ヒントなし・1回勝負</span></div><div class="gbar"><i style="width:${T.i/T.list.length*100}%"></i></div></div>
-   <div class="card"><div class="qtag"><span>第${T.i+1}問</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
+   <div class="card"><div class="qtag"><span>第${T.i+1}問</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div>${p.pic||''}</div>
    <div class="ansrow"><div class="disp empty" id="disp">ここに答え</div><span class="unit">${esc(p.unit)}</span></div><div id="fb"></div>
    <div class="pad" id="pad">${PADK(p).map(k=>`<button class="${'⌫/:.−'.includes(k)?'fn':''}" data-k="${k}">${k}</button>`).join('')}<button class="go" data-k="ok">こたえる</button></div>
    <div class="tools"><button id="skipB">🤔 わからない（とばす）</button><span></span></div>`;
@@ -1313,6 +1350,22 @@ const miniDoneToday=()=>{if(wEv()==='mini')return false;const L=(S.log||{})[toda
 const gmOK=id=>{if(!(GMINI[id]&&GMINI[id].koku)&&miniDoneToday())return false;const mm=(S.mini||{})[id];if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;if(mm&&!mm.pass&&dayDiff(mm.date,today())<2)return false;return true};
 const pizza=(mode,lab)=>SV(260,150,`<circle cx="130" cy="72" r="60" fill="${mode==='area'?'#ffcf5a':'#ffe9b8'}" stroke="${mode==='ring'?'#e0322b':'#c77a1a'}" stroke-width="${mode==='ring'?10:6}"/>${[[110,55],[150,60],[125,95],[95,85],[160,92]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#d9442b"/>`).join('')}${lab?`<line x1="130" y1="72" x2="190" y2="72" stroke="#1d1b16" stroke-width="2.5"/>${TX(160,66,lab)}`:''}`);
 const GMINI={
+ cube:{lab:'体積ってなに？積み木で考える',need:()=>gmOK('cube')&&!!(S.days[20]&&S.days[20].done)&&(!(S.mini||{}).cube||VOLS.some(g=>monsters().includes(g))||recentMis(VOLS,()=>true,5)>=2),
+  pages:[
+   ()=>hero('doya','体積は「1cmの積み木が何こ入るか」なのだ！公式を覚える前に、これを見るのだ。')+`<div class="card"><p><b>🧱 1辺1cmの立方体 ＝ 1cm³</b></p>${isoSV([{x:0,y:0,z:0,w:1,d:1,h:1}],[[1,0,.5,'1cm',22,4],[.5,1,0,'1cm',-14,16],[1,.5,0,'1cm',18,16]],200)}<p>この積み木1こ分の大きさを <b>1cm³（1立方センチメートル）</b> というのだ。</p></div>`,
+   ()=>hero('shock','たて3こ・横4こ並べると、1段目は何こ？')+`<div class="card">${isoSV([{x:0,y:0,z:0,w:4,d:3,h:1,g:1}],[[2,3,0,'横4こ',-14,18],[4,1.5,0,'たて3こ',26,16]])}<p>1段目は <b>3×4＝12こ</b>。これが「<b>底面積</b>（12cm²）」なのだ！</p></div>`,
+   ()=>hero('king','それを2段にすると…？')+`<div class="card">${isoSV([{x:0,y:0,z:0,w:4,d:3,h:2,g:1}],[[4,0,1,'2段',24,4,'#e0322b']])}<p>12こ × <b>2段</b> ＝ <b>24こ</b> → 24cm³<br>だから <b>体積 ＝ 底面積 × 高さ</b>（1段目のこ数 × 段の数）なのだ！</p></div>`,
+   ()=>hero('king','これがワシの体積ノートなのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">📏 長さ → cm　🟨 広さ → cm²　🧱 体積 → <b>cm³</b></p><p style="margin:0">🧱 直方体 ＝ たて × 横 × 高さ</p><p style="margin:0">🎲 立方体 ＝ 1辺 × 1辺 × 1辺（×3じゃない！）</p><p style="margin:0">🏗️ 形がデコボコ → <b>分けてたす</b> か <b>全体からひく</b></p><p style="margin:0">🚰 1L ＝ 1000cm³（1辺10cmの立方体）</p></div>`],
+  qs:()=>{const q=[];
+   {const a=pk([3,4]),b=2;q.push({t:'数える',pic:isoSV([{x:0,y:0,z:0,w:a,d:b,h:1,g:1}],[]),q:'1cm³の積み木が何こ？',o:[`${a*b}こ`,`${a+b}こ`,`${a*b*2}こ`],w:`たて${b}こ×横${a}こ＝${a*b}こ。だから${a*b}cm³なのだ`})}
+   {const a=pk([3,4]),b=2,c=3;q.push({t:'数える',pic:isoSV([{x:0,y:0,z:0,w:a,d:b,h:c,g:1}],[]),q:`${c}段に積んだ。全部で何こ？`,o:[`${a*b*c}こ`,`${a+b+c}こ`,`${a*b+c}こ`],w:`1段目は ${b}×${a}＝${a*b}こ。それが${c}段で ${a*b}×${c}＝${a*b*c}こ`})}
+   q.push({t:'底面積',pic:isoSV([{x:0,y:0,z:0,w:4,d:3,h:2,g:1}],[]),q:'「1段目のこ数」は、体積の公式の何にあたる？',o:['底面積','高さ','体積'],w:'1段目の広さ＝底面積。それに段の数（高さ）をかけると体積なのだ'});
+   q.push({t:'単位',pic:'',q:'体積の単位はどれ？',o:['cm³','cm²','cm'],w:'³（りっぽう）がつくのが体積。²は広さ（面積）、何もないのは長さなのだ'});
+   {const a=pk([4,5,6]),b=pk([2,3]),c=pk([5,7]);q.push({t:'直方体',pic:isoSV([{x:0,y:0,z:0,w:a,d:b,h:c}],boxLab(a,b,c)),q:'この直方体の体積の式は？',o:[`${b} × ${a} × ${c}`,`(${b} ＋ ${a}) × ${c}`,`${b} × ${a} ＋ ${c}`],w:`たて×横×高さ。全部かけるのだ → ${a*b*c}cm³`})}
+   {const a=pk([4,5,6]);q.push({t:'立方体',pic:isoSV([{x:0,y:0,z:0,w:a,d:a,h:a}],boxLab(a,a,a)),q:'この立方体の体積の式は？',o:[`${a} × ${a} × ${a}`,`${a} × 3`,`${a} × ${a}`],w:`同じ長さを3回<b>かける</b>のだ。「×3」はたし算3回と同じでまちがい → ${a*a*a}cm³`})}
+   q.push({t:'デコボコ',pic:isoSV([{x:0,y:0,z:0,w:6,d:3,h:2},{x:0,y:0,z:2,w:3,d:3,h:2,c:['#c9f0d4','#9fe0b3','#7ccf98']}],[]),q:'こういうデコボコの立体の体積は、どうやって出す？',o:['2つの直方体に分けて、たす','見える数字を全部かける','いちばん長い辺を3回かける'],w:'下のオレンジと上のみどり、それぞれ体積を出してたすのだ'});
+   q.push({t:'リットル',pic:'',q:'1L は何cm³？',o:['1000cm³','100cm³','10cm³'],w:'1辺10cmの立方体（10×10×10）が、ちょうど1Lなのだ'});
+   return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
  circ:{lab:'ピザのふちと中身',need:()=>gmOK('circ')&&(monsters().includes('vol2')||recentMis(['vol2'],m=>m.includes('円周'))>=1),
   pages:[
    ()=>hero('doya','円の「ふち」と「中身」、ごっちゃになってないのだ？ピザで考えるのだ！')+`<div class="card"><p><b>🍕 ピザのふち ＝ 円周（長さ）</b></p>${pizza('ring')}<p>まわりにぐるっとリボンをまく長さ。<br><b>直径 × 3.14</b>（＝ 半径 × 2 × 3.14）　単位は <b>cm</b></p></div>`,
@@ -1640,16 +1693,23 @@ const PH=['warm','point','prac','boss'],PHN=['ウォームアップ','ポイン�
 function warmFor(n){if(n===1)return ['w60','w60','w60'];if(n===DOJO)return shuffle(['rat5','spd3','rat4','rat1']).slice(0,3);if(n===CH4)return ['neg1','neg2','neg2'];const pool=[];for(let d=Math.max(n>CH4?CH4:n>DOJO?DOJO:1,n-2);d<n;d++)pool.push(...DAYS[d-1].g);const w=shuffle(pool).slice(0,3);const c=dueCheck();if(c)w[0]=c;return w}
 // ヒックリカエサズ（分数のわり算の計算）が苦手の間は、その日の算数の最初に「ひっくり返してかける」を3問（12/14テストをもとに追加）
 const FLIPN=3,flipNeed=()=>{const k=S.sk&&S.sk.frd2;return !!(k&&k.state==='weak')&&!dlog().flip};
+// 体積の土台（直方体・組み合わせ・容積）：8問つづけて1回で正解するまで、毎日の算数の最初に2問（12/26 体積が苦手→追加）
+const VBG=['vol0','volL','volU'],VOLS=['vol0','volL','volU','vol1','vol2'],VBN=2;
+const vbHist=()=>{const o=[];Object.keys(S.log||{}).sort().forEach(d=>(S.log[d].it||[]).forEach(x=>{if(VBG.includes(x.g))o.push(x.st)}));return o};
+const vbGrad=()=>{const h=vbHist().slice(-8);return h.length>=8&&h.every(x=>x==='first')};
+const vbNeed=()=>!dlog().vb&&!!(S.days[20]&&S.days[20].done)&&(!vbGrad()||VOLS.some(g=>monsters().includes(g)));
+const vbItems=()=>{const ms=monsters(),w=VBG.filter(g=>ms.includes(g)),a=shuffle(w.length?[...w,...VBG]:[...VBG]),o=[];for(const g of a)if(!o.includes(g)&&o.length<VBN)o.push(g);return o.map((g,i)=>({g,...GEN[g](),mon:ms.includes(g),vb:i+1}))};
 function startDay(n){
   const replay=!!(S.days[n]&&S.days[n].done);
   const c=dueCheck();let wl=warmFor(n).map((g,i)=>({g,...GEN[g](),rev:i===0&&g===c}));
   if(flipNeed()){dlog().flip=true;wl=[...Array(FLIPN)].map((_,i)=>({g:'frd2',...GEN.frd2(),mon:true,flip:i+1})).concat(wl)}
+  if(vbNeed()){dlog().vb=true;wl=vbItems().concat(wl)}
   S.sess={day:n,phase:'warm',i:0,replay,list:wl,log:[]};
   S.days[n]=S.days[n]||{};save();resume();
 }
 // 苦手と、習ったほかの技を交互・まぜこぜに出す（×か÷かを毎回自分で決めさせるため）
 function nextExtra(pool,last){const c=dueCheck();if(c)return {g:c,rev:true};
-  const t=target(),ms=monsters(),root=ms.includes('spd5')?['dec1','dec1']:[],all=[...new Set([...pool,...ms])].filter(g=>g!=='w60').concat(root);
+  const t=target(),ms=monsters(),root=(ms.includes('spd5')?['dec1','dec1']:[]).concat(ms.some(g=>g==='vol1'||g==='vol2')?['vol0','volL']:[]),all=[...new Set([...pool,...ms])].filter(g=>g!=='w60').concat(root);
   if(t&&last!==t)return {g:t,mon:true};
   const cand=all.filter(g=>g!==last);const g=cand.length?pk(cand):(all[0]||'w60');
   return {g,mon:ms.includes(g)}}
@@ -1702,7 +1762,7 @@ function item(){
   const slips=(((S.log||{})[today()]||{}).it||[]).filter(x=>x.g===p.g&&x.st==='slip').length;
   const meet=slips>=3&&SKN[p.g]?`<div class="fb ng" style="margin-top:0"><b>🧠 作戦会議なのだ！</b> 「${esc(SKN[p.g][2])}」で、見当や式のまちがいが今日${slips}回。あせらず、問題文を1文ずつ読もう。<br>💡 ${esc(SKN[p.g][3])}</div>`:'';
   const trapMsg=traps.length?`<div class="fb ng" style="margin-top:0;border:3px solid #e0322b"><b>⚠ わなに注意なのだ！</b> この問題で、きみは前に${traps.map(([k,t])=>`<b>${esc(t.lab)}</b>（${t.n}回）`).join('、')}のまちがいをしているのだ。<br>💡 ${esc(SKN[p.g][3])}<br><small>このわなを3回つづけてよけたら「わな卒業」なのだ！（いま ${Math.min(...traps.map(([k,t])=>t.ok))}/3）</small></div>`:'';
-  $('view').innerHTML=stepsBar()+meet+trapMsg+`<div class="card"><div class="qtag"><span>${p.flip&&!p.twin?`🔄 ひっくり返し特訓 ${p.flip}/${FLIPN}　`:''}${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div></div>
+  $('view').innerHTML=stepsBar()+meet+trapMsg+`<div class="card"><div class="qtag"><span>${p.flip&&!p.twin?`🔄 ひっくり返し特訓 ${p.flip}/${FLIPN}　`:''}${p.vb&&!p.twin?`🧱 体積の土台 ${p.vb}/${VBN}　`:''}${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div>${p.pic||''}</div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
    ${pneed?`<div class="fstep" id="prebox"><p>🪜 ステップ1：${esc(p.pre.t||'まず時間になおそう')}${p.pre.note?`<br><small style="color:#e0322b;font-weight:800">⚠ ${esc(p.pre.note)}</small>`:''}</p><div class="qtxt" style="font-size:19px">${fr(p.pre.q)}</div></div>`:''}
    ${eneed?`<div class="fstep ${pneed?'hide':''}" id="estep"><p>🔍 見当チェック：${esc(p.E.q)}</p><div class="fopts" style="grid-template-columns:1fr 1fr">${shuffle(p.E.o.map((t,v)=>[v,t])).map(([v,t])=>`<button data-e="${v}">${esc(t)}</button>`).join('')}</div><div id="emsg"></div></div>`:''}
