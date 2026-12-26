@@ -851,12 +851,13 @@ let ENEW=5; // 1日に新しく覚える単語の数（プランで5か10。ボ�
 function E(){S.en=S.en||{w:{},nd:{}};return S.en}
 const ew=en=>E().w[en];
 const learnedN=()=>Object.values(E().w).filter(x=>x.b>=5).length;
-function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const EPH=[['Hello.','こんにちは。'],['Good morning.','おはよう。'],['How are you?','元気ですか？'],["I'm fine, thank you.",'元気です、ありがとう。'],['Nice to meet you.','はじめまして。'],["What's your name?",'あなたの名前は何ですか？'],['My name is Ken.','ぼくの名前はケンです。'],['Where are you from?','どこの出身ですか？'],["I'm from Japan.",'日本出身です。'],['How old are you?','何さいですか？'],["I'm twelve years old.",'12さいです。'],["What's this?",'これは何ですか？'],["It's a pen.",'それはペンです。'],['Do you like soccer?','サッカーは好きですか？'],['Yes, I do.','はい、好きです。'],["No, I don't.",'いいえ、好きではありません。'],['I like music.','音楽が好きです。'],['What sport do you like?','何のスポーツが好きですか？'],['Can you swim?','泳げますか？'],['Yes, I can.','はい、泳げます。'],['I can play the piano.','ピアノがひけます。'],['What time is it?','何時ですか？'],["It's seven o'clock.",'7時です。'],['What day is it today?','今日は何曜日ですか？'],["It's Monday.",'月曜日です。'],['When is your birthday?','誕生日はいつですか？'],['My birthday is May 5th.','誕生日は5月5日です。'],['How many dogs do you have?','犬を何びき飼っていますか？'],['I have two dogs.','犬を2ひき飼っています。'],['Who is that boy?','あの男の子はだれですか？'],["He's my brother.",'彼はぼくの兄（弟）です。'],['Let\'s play tennis.','テニスをしましょう。'],['Open your textbook.','教科書を開きなさい。'],['Stand up, please.','立ってください。'],['See you tomorrow.','また明日。'],['Thank you very much.','どうもありがとう。'],["You're welcome.",'どういたしまして。'],["I'm sorry.",'ごめんなさい。'],['Excuse me.','すみません。'],['What do you want?','何がほしいですか？'],['I want a new bike.','新しい自転車がほしいです。'],['Where is the library?','図書館はどこですか？']];
+function speak(t,slow){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=slow?.55:.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function dueWords(){const t=today();return Object.entries(E().w).filter(([en,x])=>x.b>=1&&x.due<=t).sort((a,b)=>a[1].b-b[1].b).map(([en])=>en)}
 function nextNew(k){const out=[];for(const w of WORDS){if(!E().w[w.en])out.push(w.en);if(out.length>=k)break}return out}
 function eStart(){
   MODE='eng';const ses=S.eses&&S.eses.date===today()?S.eses:{date:today(),q:dueWords().slice(0,40),intro:[],log:[]};
-  if(!S.eses||S.eses.date!==today()){const nd=E().nd[today()]||0;if(nd<ENEW)ses.intro=nextNew(ENEW-nd)}
+  if(!S.eses||S.eses.date!==today()){const nd=E().nd[today()]||0;if(nd<ENEW)ses.intro=nextNew(ENEW-nd);const ph=shuffle(EPH.map((x,i)=>'#ph:'+i)).slice(0,3);ph.forEach((id,k)=>ses.q.splice(Math.min(ses.q.length,3+k*5),0,id))}
   S.eses=ses;save();eNext();
 }
 function eHead(){const L=dlog(),sec=L.secE||0;return `<div class="goal"><div class="gl"><span>今日の英単語</span><span><span class="gnow">${Math.floor(sec/60)}</span> / ${GE/60}分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,sec/GE*100)}%"></i></div></div>`}
@@ -870,9 +871,11 @@ function eNext(){
   $('view').innerHTML=eHead()+hero('doya',(L.secE||0)>=GE?'英単語、今日の分はカンペキなのだ！':'復習はおわりなのだ。10分まで、新しい単語か、おさらいをやるのだ')+
    `<div class="card"><table><tr><th>覚えた単語（5回以上クリア）</th><td class="n"><b>${learnedN()}</b> / ${WORDS.length}語</td></tr><tr><th>今日といた問題</th><td class="n">${(L.en||{}).n||0}問</td></tr></table></div>
    ${more?'<button class="big" id="emore">🆕 新しい単語をもう5こ</button>':''}
+   <button class="wide" id="eph" style="margin-top:8px">🎧 リスニングチャレンジ（フレーズ10問）</button>
    <button class="wide" id="erev" style="margin-top:8px">🔁 おさらい（覚えた単語からランダム）</button>
    <button class="wide" id="ehome" style="margin-top:8px">ホームへ</button>`;
   if($('emore'))$('emore').onclick=()=>{ses.intro=nextNew(5);save();eNext()};
+  $('eph').onclick=()=>{ses.q=shuffle(EPH.map((x,i)=>'#ph:'+i)).slice(0,10);ses.rev=true;save();eNext()};
   $('erev').onclick=()=>{const pool=Object.keys(E().w);ses.q=shuffle(pool).slice(0,10);ses.rev=true;save();eNext()};
   $('ehome').onclick=home;
 }
@@ -887,9 +890,22 @@ function eIntro(en){
   speak(en);$('esay').onclick=()=>speak(en);
   $('enx').onclick=()=>{const ses=S.eses;ses.intro.shift();E().w[en]={b:1,due:today(),ok:0,ng:0};E().nd[today()]=(E().nd[today()]||0)+1;{const L=dlog();L.enNew=(L.enNew||0)+1}if(!ses.q.includes(en))ses.q.push(en);save();eNext()};
 }
-const EKIND=b=>b<=1?'ej':b===2?'je':b===3?'listen':'spell';
+const EKIND=b=>b<=1?'ej':b===2?'listen':b===3?'je':b===4?'lpick':b===5?'spell':'dict';
+function ePh(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'ph',t0:Date.now()};
+  const opts=shuffle([ja,...shuffle(EPH.filter((x,j)=>j!==i).map(x=>x[1])).slice(0,3)]);
+  $('view').innerHTML=eHead()+`<div class="card" style="text-align:center"><div class="qtag"><span>🎧 フレーズ聞きとり</span><span>中1英語</span></div><div style="font-size:20px;font-weight:800;margin:14px 0 4px">英語を聞いて、意味をえらぼう</div>
+   <button id="esay" style="margin:10px 4px;min-width:120px">🔊 もう一回</button><button id="eslow" style="margin:10px 4px;min-width:120px">🐢 ゆっくり</button></div>
+   <div class="fopts" id="eopts">${opts.map(o=>`<button data-ja="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="efb"></div>`;
+  speak(en);$('esay').onclick=()=>speak(en);$('eslow').onclick=()=>speak(en,1);
+  $('eopts').onclick=e=>{const b=e.target.closest('[data-ja]');if(!b||I.done)return;I.done=true;const ok=b.dataset.ja===ja;const L=dlog();L.enPh=L.enPh||{n:0,ok:0};L.enPh.n++;if(ok){L.enPh.ok++;gainXP(2,'英語リスニング')}
+    [...$('eopts').children].forEach(x=>{if(x.dataset.ja===ja)x.classList.add('okb');else if(x===b)x.classList.add('x')});
+    S.eses.q.shift();if(!ok&&!S.eses.rev)S.eses.q.splice(Math.min(S.eses.q.length,4),0,id);save();
+    $('efb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'せいかい！':'ざんねん！'}</b><br><span style="font-size:20px;font-weight:800">${esc(en)}</span><br>${esc(ja)}</div><button class="big" id="enx">つぎへ →</button>`;
+    $('enx').onclick=eNext};
+  window.scrollTo(0,0)}
 function eAsk(en){
-  const w=WMAP[en],x=ew(en)||{b:1},kind=S.eses.rev?pk(['ej','je','listen','spell']):EKIND(x.b);
+  if(String(en).startsWith('#ph:'))return ePh(en);
+  const w=WMAP[en],x=ew(en)||{b:1},kind=S.eses.rev?pk(['ej','je','listen','listen','lpick','spell','dict']):EKIND(x.b);
   I={en,kind,t0:Date.now(),buf:[],miss:0};
   const others=shuffle(WORDS.filter(o=>o.en!==en&&o.ja!==w.ja)).slice(0,3);
   let body='';
@@ -897,8 +913,13 @@ function eAsk(en){
     const opts=shuffle([w,...others]);
     body=`<div class="card" style="text-align:center"><div class="qtag"><span>${kind==='ej'?'英語 → 日本語':'🎧 聞きとり'}</span><span>${'★'.repeat(Math.min(x.b,6))}</span></div>
      ${kind==='ej'?`<div style="font-size:44px;font-weight:800;margin:10px 0 0">${esc(en)}</div>`:'<div style="font-size:20px;font-weight:800;margin:14px 0 4px">音を聞いて、意味をえらぼう</div>'}
-     <button id="esay" style="margin:10px 0;min-width:140px">🔊 ${kind==='listen'?'もう一回':'きく'}</button></div>
+     <button id="esay" style="margin:10px 4px;min-width:120px">🔊 ${kind==='listen'?'もう一回':'きく'}</button>${kind==='listen'?'<button id="eslow" style="margin:10px 4px;min-width:120px">🐢 ゆっくり</button>':''}</div>
      <div class="fopts" id="eopts">${opts.map(o=>`<button data-en="${esc(o.en)}">${esc(o.ja)}</button>`).join('')}</div>`;
+  }else if(kind==='lpick'){
+    const sim=shuffle(WORDS.filter(o=>o.en!==en&&(o.en[0]===en[0]||Math.abs(o.en.length-en.length)<=1))).slice(0,3);const opts=shuffle([w,...(sim.length>=3?sim:others)]);
+    body=`<div class="card" style="text-align:center"><div class="qtag"><span>🎧 聞いて、つづりをえらぶ</span><span>${'★'.repeat(Math.min(x.b,6))}</span></div><div style="font-size:20px;font-weight:800;margin:14px 0 4px">どの単語を言っている？</div>
+     <button id="esay" style="margin:10px 4px;min-width:120px">🔊 もう一回</button><button id="eslow" style="margin:10px 4px;min-width:120px">🐢 ゆっくり</button></div>
+     <div class="fopts" id="eopts">${opts.map(o=>`<button data-en="${esc(o.en)}" style="font-size:22px">${esc(o.en)}</button>`).join('')}</div>`;
   }else if(kind==='je'){
     const opts=shuffle([w,...others]);
     body=`<div class="card" style="text-align:center"><div class="qtag"><span>日本語 → 英語</span><span>${'★'.repeat(Math.min(x.b,6))}</span></div><div style="font-size:30px;font-weight:800;margin:12px 0">${esc(w.ja)}</div></div>
@@ -906,15 +927,16 @@ function eAsk(en){
   }else{
     const letters=shuffle([...en.split(''),...shuffle('aeiorstnl'.split('').filter(c=>!en.includes(c))).slice(0,2)]);
     I.tiles=letters;
-    body=`<div class="card" style="text-align:center"><div class="qtag"><span>✏️ つづり</span><span>${'★'.repeat(Math.min(x.b,6))}</span></div><div style="font-size:28px;font-weight:800;margin:10px 0 4px">${esc(w.ja)}</div>
-     <button id="esay" style="margin:6px 0;min-width:140px">🔊 ヒントの音</button>
+    body=(kind==='dict'?`<div class="card" style="text-align:center"><div class="qtag"><span>🎧 聞いて、つづる</span><span>${'★'.repeat(Math.min(x.b,6))}</span></div><div style="font-size:20px;font-weight:800;margin:10px 0 4px">聞こえた単語をつづろう</div>
+     <button id="esay" style="margin:6px 4px;min-width:120px">🔊 もう一回</button><button id="eslow" style="margin:6px 4px;min-width:120px">🐢 ゆっくり</button>`:`<div class="card" style="text-align:center"><div class="qtag"><span>✏️ つづり</span><span>${'★'.repeat(Math.min(x.b,6))}</span></div><div style="font-size:28px;font-weight:800;margin:10px 0 4px">${esc(w.ja)}</div>
+     <button id="esay" style="margin:6px 0;min-width:140px">🔊 ヒントの音</button>`)+`
      <div class="spell" id="espell">${en.split('').map(()=>'<span>&nbsp;</span>').join('')}</div></div>
      <div class="tiles" id="etiles">${letters.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}</div>
      <div class="tools"><button id="ebs">⌫ ひとつ消す</button><button id="eclr">ぜんぶ消す</button></div>`;
   }
   $('view').innerHTML=eHead()+body+'<div id="efb"></div>';
   if(kind!=='je'&&kind!=='spell')speak(en);
-  if($('esay'))$('esay').onclick=()=>speak(en);
+  if($('esay'))$('esay').onclick=()=>speak(en);if($('eslow'))$('eslow').onclick=()=>speak(en,1);
   if($('eopts'))$('eopts').onclick=e=>{const b=e.target.closest('[data-en]');if(!b||I.done)return;eAnswer(b.dataset.en===en,b)};
   if($('etiles')){
     const draw=()=>{const sp=$('espell').children;for(let i=0;i<sp.length;i++)sp[i].textContent=I.buf[i]!==undefined?I.tiles[I.buf[i]]:'\u00a0';
@@ -1908,7 +1930,7 @@ function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
-  return `\n■ 国語\n${kk||'・まだ'}\n■ 英単語\n・${Math.floor((L.secE||0)/60)}分 といた問題${en.n}問（1回で正解${en.ok}）・新しく習った${L.enNew||0}語・覚えた単語の合計${learnedN()}語${miss.length?`\n・まちがえた単語：${miss.join(', ')}`:''}${(L.msgs||[]).length?'\n■ 伝言への返事\n'+L.msgs.map(m=>`・「${m.t.slice(0,20)}${m.t.length>20?'…':''}」→ ${m.r}`).join('\n'):''}`}
+  return `\n■ 国語\n${kk||'・まだ'}\n■ 英単語\n・${Math.floor((L.secE||0)/60)}分 といた問題${en.n}問（1回で正解${en.ok}）・新しく習った${L.enNew||0}語・覚えた単語の合計${learnedN()}語${L.enPh?`\n・🎧 フレーズ聞きとり：${L.enPh.ok}/${L.enPh.n}`:''}${miss.length?`\n・まちがえた単語：${miss.join(', ')}`:''}${(L.msgs||[]).length?'\n■ 伝言への返事\n'+L.msgs.map(m=>`・「${m.t.slice(0,20)}${m.t.length>20?'…':''}」→ ${m.r}`).join('\n'):''}`}
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
@@ -2011,7 +2033,7 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
   Object.entries(by).forEach(([g,oks])=>{const k=S.sk&&S.sk[g];if(['jik1','jik2','jik3','spd2','spd3'].includes(g)&&oks.every(x=>x)&&(!k||k.state!=='weak'))S.lv[g]=2});S.mig2=1;save()}
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
-window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__ta=()=>TA&&TA.p;window.__gg=()=>gRollG();window.__GMINI=GMINI;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
+window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__W=WORDS;window.__EPH=EPH;window.__ta=()=>TA&&TA.p;window.__gg=()=>gRollG();window.__GMINI=GMINI;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
 /* ========== パパのスマホから送る（リンクで伝言・設定） ========== */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
