@@ -1288,7 +1288,7 @@ function aminiPage(){const M=AMINI,v=$('view');
 /* ========== ミニ授業（汎用）：ピザのふちと中身／1回使ったらもう使えない ========== */
 const recentMis=(gs,fn,days)=>{let n=0;const d=new Date(now());for(let i=0;i<(days||4);i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if(gs.includes(x.g)&&(x.mis||[]).some(m=>fn(String(m))))n++});d.setDate(d.getDate()-1)}return n};
 const miniDoneToday=()=>{if(wEv()==='mini')return false;const L=(S.log||{})[today()]||{};return !!(L.mini||L.amini||Object.keys(L.gmini||{}).some(id=>!(GMINI[id]&&GMINI[id].koku)))};
-const gmOK=id=>{if(!(GMINI[id]&&GMINI[id].koku)&&miniDoneToday())return false;const mm=(S.mini||{})[id];if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;return true};
+const gmOK=id=>{if(!(GMINI[id]&&GMINI[id].koku)&&miniDoneToday())return false;const mm=(S.mini||{})[id];if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;if(mm&&!mm.pass&&dayDiff(mm.date,today())<2)return false;return true};
 const pizza=(mode,lab)=>SV(260,150,`<circle cx="130" cy="72" r="60" fill="${mode==='area'?'#ffcf5a':'#ffe9b8'}" stroke="${mode==='ring'?'#e0322b':'#c77a1a'}" stroke-width="${mode==='ring'?10:6}"/>${[[110,55],[150,60],[125,95],[95,85],[160,92]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#d9442b"/>`).join('')}${lab?`<line x1="130" y1="72" x2="190" y2="72" stroke="#1d1b16" stroke-width="2.5"/>${TX(160,66,lab)}`:''}`);
 const GMINI={
  circ:{lab:'ピザのふちと中身',need:()=>gmOK('circ')&&(monsters().includes('vol2')||recentMis(['vol2'],m=>m.includes('円周'))>=1),
