@@ -1351,10 +1351,93 @@ function aminiPage(){const M=AMINI,v=$('view');
   if(pass)party('🎓 面積の公式ふっかつ！');$('mhm').onclick=home;if($('mdj'))$('mdj').onclick=()=>startDay(dj)}
 /* ========== ミニ授業（汎用）：ピザのふちと中身／1回使ったらもう使えない ========== */
 const recentMis=(gs,fn,days)=>{let n=0;const d=new Date(now());for(let i=0;i<(days||4);i++){const L=(S.log||{})[keyOf(d)];(L&&L.it||[]).forEach(x=>{if(gs.includes(x.g)&&(x.mis||[]).some(m=>fn(String(m))))n++});d.setDate(d.getDate()-1)}return n};
-const miniDoneToday=()=>{if(wEv()==='mini')return false;const L=(S.log||{})[today()]||{};return !!(L.mini||L.amini||Object.keys(L.gmini||{}).some(id=>!(GMINI[id]&&GMINI[id].koku)))};
-const gmOK=id=>{if(!(GMINI[id]&&GMINI[id].koku)&&miniDoneToday())return false;const mm=(S.mini||{})[id];if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;if(mm&&!mm.pass&&dayDiff(mm.date,today())<2)return false;return true};
+const miniDoneToday=()=>{if(wEv()==='mini')return false;const L=(S.log||{})[today()]||{};return !!(L.mini||L.amini||Object.keys(L.gmini||{}).some(id=>!(GMINI[id]&&(GMINI[id].koku||GMINI[id].course))))};
+const gmOK=id=>{if(!(GMINI[id]&&(GMINI[id].koku||GMINI[id].course))&&miniDoneToday())return false;const mm=(S.mini||{})[id];if(mm&&mm.date===today())return false;if(mm&&mm.pass&&dayDiff(mm.date,today())<7)return false;if(mm&&!mm.pass&&dayDiff(mm.date,today())<2)return false;return true};
 const pizza=(mode,lab)=>SV(260,150,`<circle cx="130" cy="72" r="60" fill="${mode==='area'?'#ffcf5a':'#ffe9b8'}" stroke="${mode==='ring'?'#e0322b':'#c77a1a'}" stroke-width="${mode==='ring'?10:6}"/>${[[110,55],[150,60],[125,95],[95,85],[160,92]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#d9442b"/>`).join('')}${lab?`<line x1="130" y1="72" x2="190" y2="72" stroke="#1d1b16" stroke-width="2.5"/>${TX(160,66,lab)}`:''}`);
+/* ========== 場合の数の教室（何通り？を一から）12/27 ========== */
+function treeSV(items,depth,o){o=o||{};const leaves=[],nodes=[];
+  const rec=(pre)=>{if(pre.length===depth){leaves.push(pre);return}let ch=o.rep?items:items.filter(x=>!pre.includes(x));if(!pre.length&&o.only)ch=ch.filter(x=>o.only.includes(x));ch.forEach(c=>rec([...pre,c]))};rec([]);
+  const RH=20,H=leaves.length*RH+14,cw=Math.min(58,170/depth),X=l=>18+l*cw,pos={};
+  leaves.forEach((pa,i)=>{pos[pa.join('|')]=14+i*RH});
+  for(let l=depth-1;l>=1;l--){const keys=[...new Set(leaves.map(pa=>pa.slice(0,l).join('|')))];keys.forEach(k=>{const ys=Object.keys(pos).filter(z=>z.split('|').length===l+1&&z.startsWith(k+'|')).map(z=>pos[z]);pos[k]=(Math.min(...ys)+Math.max(...ys))/2})}
+  let out='';const lab=k=>k.split('|').pop();
+  Object.keys(pos).forEach(k=>{const l=k.split('|').length,x=X(l-1),y=pos[k];if(l>1){const pk2=k.split('|').slice(0,-1).join('|');out+=`<line x1="${X(l-2)+9}" y1="${pos[pk2]}" x2="${x-9}" y2="${y}" stroke="#8a7f6a" stroke-width="1.5"/>`}
+    const hid=o.hideNode&&o.hideNode(k.split('|'));out+=`<text x="${x}" y="${y+5}" font-size="14" font-weight="800" text-anchor="middle" fill="${hid?'#e0322b':'#1d1b16'}">${hid?'？':lab(k)}</text>`});
+  if(o.res!==false)leaves.forEach((pa,i)=>{const y=14+i*RH,x=X(depth-1)+26,hid=o.hide&&o.hide(pa),cr=o.cross&&o.cross(pa),t=hid?'？':pa.join(o.sep||'');
+    out+=`<text x="${x}" y="${y+5}" font-size="14" font-weight="800" fill="${hid?'#e0322b':cr?'#b0a690':'#2f6fe0'}">${t}</text>`+(cr?`<line x1="${x-2}" y1="${y}" x2="${x+t.length*10+2}" y2="${y}" stroke="#e0322b" stroke-width="2"/><text x="${x+t.length*10+8}" y="${y+5}" font-size="11" fill="#e0322b">${cr===true?'ダブり':cr}</text>`:'')});
+  return `<svg viewBox="0 0 300 ${H}" style="width:100%;max-width:300px;display:block;margin:6px auto">${out}</svg>`}
+function kgraph(names){const n=names.length,cx=150,cy=85,r=62,P=names.map((_,i)=>[cx+r*Math.sin(2*Math.PI*i/n),cy-r*Math.cos(2*Math.PI*i/n)]);let out='';
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)out+=`<line x1="${P[i][0].toFixed(1)}" y1="${P[i][1].toFixed(1)}" x2="${P[j][0].toFixed(1)}" y2="${P[j][1].toFixed(1)}" stroke="#2f6fe0" stroke-width="2.5"/>`;
+  P.forEach(([x,y],i)=>{out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="#ffe9a8" stroke="#1d1b16" stroke-width="2.5"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="14" font-weight="900" text-anchor="middle">${names[i]}</text>`});
+  return `<svg viewBox="0 0 300 170" style="width:100%;max-width:280px;display:block;margin:6px auto">${out}</svg>`}
+const BS=['bs1','bs2','bs3','bs4','bs5','bs6'];
+const bsNeed=id=>{const i=BS.indexOf(id);if(!(S.days[20]&&S.days[20].done))return false;for(let k=0;k<i;k++){const m=(S.mini||{})[BS[k]];if(!m||!m.pass)return false}
+  const mm=(S.mini||{})[id];if(mm&&mm.pass)return false;const L=(S.log||{})[today()]||{};if(Object.keys(L.gmini||{}).some(k=>BS.includes(k)))return false;return true};
+const bsQ=(t,pic,q,o,w)=>({t,pic,q,o:shuffle(o.map(String)),a:String(o[0]),w});
 const GMINI={
+ bs1:{lab:'レッスン1 もれなく・ダブりなく書き出す',course:1,need:()=>bsNeed('bs1'),
+  pages:[
+   ()=>hero('doya','「何通り？」の問題は、まず<b>全部書き出す</b>のが基本なのだ。でも、思いつくままに書くと…')+`<div class="card" style="font-size:16px;line-height:1.9"><p style="margin:0">A・B・Cの3人のならび方</p><p style="margin:0">ABC、BAC、CAB、ACB、<b style="color:#e0322b">BAC</b>…</p><p style="margin:0">→ BACが<b>ダブった</b>！ BCAとCBAが<b>もれた</b>！</p></div><p>バラバラに書くと、まちがえるのだ。</p>`,
+   ()=>hero('king','そこで「樹形図（じゅけいず）」なのだ！木の枝みたいに書くのだ。')+`<div class="card">${treeSV(['A','B','C'],3)}<p style="margin:0">1番目 → 2番目 → 3番目と、左から順に枝分かれ。<b>6通り</b>なのだ！</p></div>`,
+   ()=>hero('king','樹形図のコツ3つなのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">① 1番目は <b>A→B→C の順</b>に書く（あいうえお順・小さい順）</p><p style="margin:0">② 1回使った人は、その枝ではもう使えない</p><p style="margin:0">③ Aの枝・Bの枝・Cの枝は、<b>同じ形</b>になる！</p></div><p class="sub">紙にも書いてみるのだ ✏️</p>`],
+  qs:()=>shuffle([
+   bsQ('樹形図',treeSV(['A','B','C'],3,{hide:pa=>pa[0]==='B',hideNode:pa=>pa[0]==='B'&&pa.length>1}),'Bが1番目のならび方は何通り？',['2通り','3通り','1通り'],'B→A→C と B→C→A の2通り。Aの枝と同じ形なのだ'),
+   bsQ('樹形図',treeSV(['A','B','C'],3,{hide:pa=>pa.join('')==='CBA'}),'？に入るならび方は？',['CBA','CAB','BCA'],'Cの枝の下の段は B→A。だから CBA なのだ'),
+   bsQ('4人なら',treeSV(['A','B','C','D'],4,{only:['A']}),'4人（A・B・C・D）がならぶ。Aが1番目のならび方は何通り？',['6通り','4通り','3通り'],'図を数えると6通りなのだ'),
+   bsQ('4人なら',treeSV(['A','B','C','D'],4,{only:['A']}),'4人のならび方は、全部で何通り？（Aの枝は6通り）',['24通り','6通り','10通り'],'Aの枝・Bの枝・Cの枝・Dの枝、全部同じ形。6×4＝24通りなのだ'),
+   bsQ('カード',treeSV(['1','2','3'],2),'1・2・3のカード（1まいずつ）から2まいならべて2けたの数をつくる。偶数は何こ？',['2こ','3こ','6こ'],'一の位が2なのは 12 と 32。偶数は2こなのだ'),
+   bsQ('コイン',treeSV(['表','裏'],3,{rep:1,res:false}),'コインを3回投げる。表・裏の出方は何通り？',['8通り','6通り','3通り'],'コインは何回でも表が出る（へらない）。枝は2→4→8本なのだ')])},
+ bs2:{lab:'レッスン2 かけ算でショートカット',course:1,need:()=>bsNeed('bs2'),
+  pages:[
+   ()=>hero('doya','樹形図の「枝の本数」を見るのだ！')+`<div class="card">${treeSV(['A','B','C'],3,{res:false})}<p style="margin:0">1番目 <b>3本</b> → それぞれから <b>2本</b> → それぞれから <b>1本</b></p><p style="margin:0;font-size:18px"><b>3 × 2 × 1 ＝ 6通り</b></p></div>`,
+   ()=>hero('king','だから、書かなくても計算できるのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">4人がならぶ → 4 × 3 × 2 × 1 ＝ <b>24通り</b></p><p style="margin:0">5人がならぶ → 5 × 4 × 3 × 2 × 1 ＝ <b>120通り</b></p><p style="margin:0">（樹形図だと120本！書くのは大変なのだ）</p></div>`,
+   ()=>hero('shock','「何人かだけ選んでならべる」ときは、とちゅうで止めるのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">5人から、リレーの1番・2番・3番を決める</p><p style="margin:0">1番 <b>5</b>人 × 2番 <b>4</b>人 × 3番 <b>3</b>人 ＝ <b>60通り</b></p><p style="margin:0">→ 決める場所が3つなら、かけるのも3つ！</p></div>`],
+  qs:()=>shuffle([
+   bsQ('式は？','','A・B・C・Dの4人が一列にならぶ。式は？',['4 × 3 × 2 × 1','4 × 4 × 4 × 4','4 ＋ 3 ＋ 2 ＋ 1'],'1番目4人、2番目3人…へっていくのだ → 24通り'),
+   bsQ('何通り？','','4人が一列にならぶ。何通り？',['24通り','16通り','10通り'],'4×3×2×1＝24通り'),
+   bsQ('式は？','','6人から、班長と副班長を1人ずつ決める。式は？',['6 × 5','6 × 6','6 × 5 × 4'],'決める場所は2つ。だから2つかけるのだ → 30通り'),
+   bsQ('何通り？','','1・2・3・4のカード（1まいずつ）で3けたの数をつくる。何通り？',['24通り','12通り','64通り'],'百の位4まい × 十の位3まい × 一の位2まい ＝ 24通り'),
+   bsQ('何通り？','','5人から、1位・2位・3位を決める。何通り？',['60通り','120通り','15通り'],'5×4×3＝60通り。決める場所は3つなのだ'),
+   bsQ('応用','','0・1・2・3のカード（1まいずつ）で3けたの数をつくる。何通り？（0は百の位に置けない）',['18通り','24通り','27通り'],'百の位は0以外の3通り。十の位は残り3まい、一の位は残り2まい。3×3×2＝18通り。塾でよく出るのだ！')])},
+ bs3:{lab:'レッスン3 へる？へらない？',course:1,need:()=>bsNeed('bs3'),pages:[],qs:()=>[]},
+ bs4:{lab:'レッスン4 組み合わせは「ダブりを消す」',course:1,need:()=>bsNeed('bs4'),
+  pages:[
+   ()=>hero('doya','A・B・C・Dの4人から、そうじ当番を2人えらぶのだ。ならべ方で書くと…')+`<div class="card">${treeSV(['A','B','C','D'],2,{cross:pa=>pa[0]>pa[1]?`＝${pa[1]}${pa[0]}`:false})}</div><p>「BとA」は「AとB」と<b>同じ2人</b>！ 当番に順番はないから、ダブりなのだ。</p>`,
+   ()=>hero('king','ならべ方の数を、ダブりの数でわるのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">ならべ方：4 × 3 ＝ 12通り</p><p style="margin:0">AB と BA のように、<b>2回ずつ</b>数えている</p><p style="margin:0;font-size:18px"><b>12 ÷ 2 ＝ 6通り</b></p></div>`,
+   ()=>hero('king','試合の数も同じなのだ！4チームの総当たり戦なら…')+`<div class="card">${kgraph(['A','B','C','D'])}<p style="margin:0">線1本が1試合。<b>6本＝6試合</b>。A対B と B対A は同じ試合なのだ。</p><p style="margin:0">4 × 3 ÷ 2 ＝ 6</p></div>`],
+  qs:()=>shuffle([
+   bsQ('式は？','','5人から、当番を2人えらぶ。式は？',['5 × 4 ÷ 2','5 × 4','5 × 5 ÷ 2'],'ならべ方 5×4＝20。AとB・BとAのダブりで÷2 → 10通り'),
+   bsQ('何通り？',kgraph(['A','B','C','D','E']),'5チームの総当たり戦。全部で何試合？',['10試合','20試合','25試合'],'5×4÷2＝10試合。線を数えても10本なのだ'),
+   bsQ('何通り？','','りんご・みかん・ぶどう・もも の4種類から、2種類えらぶ。何通り？',['6通り','12通り','8通り'],'4×3÷2＝6通り。りんごとみかん＝みかんとりんごなのだ'),
+   bsQ('ひっかけ','','5人から、委員長と副委員長を1人ずつえらぶ。何通り？',['20通り','10通り','25通り'],'委員長Aさん・副Bさん と 委員長Bさん・副Aさん は「別」！ ÷2しないのだ → 5×4＝20'),
+   bsQ('何通り？','','6人が、全員と1回ずつあくしゅする。あくしゅは全部で何回？',['15回','30回','36回'],'6×5÷2＝15回。AとBのあくしゅ＝BとAのあくしゅ'),
+   bsQ('応用','','4人から、3人えらぶ。何通り？',['4通り','24通り','12通り'],'「えらばない1人」を決めると考えると4通り。（4×3×2÷6でも出せるのだ）')])},
+ bs5:{lab:'レッスン5 区別する？しない？見分ける',course:1,need:()=>bsNeed('bs5'),
+  pages:[
+   ()=>hero('doya','わるか、わらないか。見分ける魔法の質問があるのだ！')+`<div class="card" style="font-size:18px;line-height:2;text-align:center"><b>「2人を入れかえたら、<br>ちがうものになる？」</b></div><p>ちがうものになる → <b>ならべ方</b>（÷しない）<br>同じまま → <b>組み合わせ</b>（ダブりを÷）</p>`,
+   ()=>hero('king','入れかえてためすのだ！')+`<div class="card" style="font-size:15px;line-height:2"><p style="margin:0">🏅 委員長A・副委員長B ⇔ 委員長B・副委員長A → <b>ちがう</b></p><p style="margin:0">🔢 12 ⇔ 21 → <b>ちがう</b></p><p style="margin:0">🧹 当番AとB ⇔ 当番BとA → <b>同じ</b></p><p style="margin:0">⚽ A対B ⇔ B対A → <b>同じ</b></p><p style="margin:0">🍎 りんごとみかん ⇔ みかんとりんご → <b>同じ</b></p></div>`,
+   ()=>hero('king','「役わり・順番・位」があったら、だいたい「ちがう」なのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">「1番・2番」「委員長・副」「十の位・一の位」→ ならべ方</p><p style="margin:0">「2人えらぶ」「試合」「あくしゅ」「2つ買う」→ 組み合わせ</p></div>`],
+  qs:()=>{const A='入れかえると、ちがう（÷しない）',B='入れかえても、同じ（÷2する）';return shuffle([
+   bsQ('見分け','','4人から、リレーの第1走者と第2走者を決める',[A,B],'第1走者と第2走者は役わりがちがうのだ'),
+   bsQ('見分け','','4人から、図書委員を2人えらぶ',[B,A],'図書委員2人に役わりのちがいはない。同じなのだ'),
+   bsQ('見分け','','1〜5のカードで2けたの数をつくる',[A,B],'13と31はちがう数なのだ'),
+   bsQ('見分け','','5種類のジュースから2本買う（ちがう種類）',[B,A],'オレンジとりんご＝りんごとオレンジなのだ'),
+   bsQ('見分け','','6チームでトーナメントではなく総当たり戦をする（試合数）',[B,A],'A対BとB対Aは同じ試合なのだ'),
+   bsQ('見分け','','5人の中から、司会と書記を1人ずつ決める',[A,B],'司会と書記は役わりがちがうのだ'),
+   bsQ('計算','','5人から図書委員を2人えらぶ。何通り？',['10通り','20通り','25通り'],'入れかえても同じ → 5×4÷2＝10通り'),
+   bsQ('計算','','5人から司会と書記を1人ずつ決める。何通り？',['20通り','10通り','25通り'],'入れかえるとちがう → 5×4＝20通り')])}},
+ bs6:{lab:'卒業テスト 何通り？マスター',course:1,reward:3,need:()=>bsNeed('bs6'),
+  pages:[
+   ()=>hero('king','いよいよ卒業テストなのだ！合格したらガチャチケット3枚なのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0"><b>ワシの「何通り？」3ステップ</b></p><p style="margin:0">① 少ないなら<b>樹形図</b>で書き出す</p><p style="margin:0">② 多いなら<b>かけ算</b>。1回使ったら<b>へる？へらない？</b></p><p style="margin:0">③ 入れかえて同じなら<b>÷（ダブり消し）</b></p></div>`],
+  qs:()=>shuffle([
+   bsQ('卒業','','A・B・C・Dの4人が一列にならぶ。何通り？',['24通り','16通り','12通り'],'4×3×2×1＝24'),
+   bsQ('卒業','','サイコロを2回ふる。目の出方は何通り？',['36通り','30通り','12通り'],'へらないから 6×6＝36'),
+   bsQ('卒業','','6人から当番を2人えらぶ。何通り？',['15通り','30通り','12通り'],'6×5÷2＝15'),
+   bsQ('卒業','','6人から委員長と副委員長をえらぶ。何通り？',['30通り','15通り','36通り'],'役わりがちがう → 6×5＝30'),
+   bsQ('卒業','','1・2・3・4のカード（1まいずつ）で2けたの数をつくる。何通り？',['12通り','16通り','6通り'],'4×3＝12'),
+   bsQ('卒業','','1・2・3の数字を何回使ってもよいとき、2けたの数は何通り？',['9通り','6通り','3通り'],'へらないから 3×3＝9'),
+   bsQ('卒業','','5チームの総当たり戦。全部で何試合？',['10試合','20試合','5試合'],'5×4÷2＝10'),
+   bsQ('卒業','','0・1・2のカード（1まいずつ）で3けたの数をつくる。何通り？',['4通り','6通り','9通り'],'百の位は1か2の2通り、のこり2まいの並べ方2通り。2×2＝4（102・120・201・210）')])},
  cube:{lab:'体積ってなに？積み木で考える',need:()=>gmOK('cube')&&!!(S.days[20]&&S.days[20].done)&&(!(S.mini||{}).cube||VOLS.some(g=>monsters().includes(g))||recentMis(VOLS,()=>true,5)>=2),
   pages:[
    ()=>hero('doya','体積は「1cmの積み木が何こ入るか」なのだ！公式を覚える前に、これを見るのだ。')+`<div class="card"><p><b>🧱 1辺1cmの立方体 ＝ 1cm³</b></p>${isoSV([{x:0,y:0,z:0,w:1,d:1,h:1}],[[1,0,.5,'1cm',22,4],[.5,1,0,'1cm',-14,16],[1,.5,0,'1cm',18,16]],200)}<p>この積み木1こ分の大きさを <b>1cm³（1立方センチメートル）</b> というのだ。</p></div>`,
@@ -1391,7 +1474,7 @@ const GMINI={
    for(let i=0;i<3;i++){const [L,W]=R[i],[[a,b],[c,d]]=F[i];
     q.push({t:`${i+1}問目 整数で`,pic:'',q:`${L}mで${W}kgのぼう。1mでは何kg？ 式は？`,o:[`${W} ÷ ${L}`,`${L} ÷ ${W}`,`${W} × ${L}`],w:`1mあたり → mでわる。${W}÷${L}＝${W/L}kg`});
     q.push({t:`${i+1}問目 分数で`,pic:'',q:`${a}/${b} mで${c}/${d} kgのぼう。1mでは何kg？ 式は？`,o:[`${c}/${d} ÷ ${a}/${b}`,`${a}/${b} ÷ ${c}/${d}`,`${c}/${d} × ${a}/${b}`],w:`さっきの${W}÷${L}と同じ形。kg ÷ m なのだ`})}
-   q.push({t:'ひっかけ',pic:'',q:`3/4 kgで 1/2 m のぼう。<b>1kgでは何m</b>？ 式は？`,o:['1/2 ÷ 3/4','3/4 ÷ 1/2','1/2 × 3/4'],w:'「1kgあたり」→ kgでわる！ だから m ÷ kg ＝ 1/2 ÷ 3/4 なのだ'});
+   q.push({t:'ひっかけ',pic:'',q:`3/4 kgで 1/2 m のぼう。「1kgでは何m？」の式は？`,o:['1/2 ÷ 3/4','3/4 ÷ 1/2','1/2 × 3/4'],w:'「1kgあたり」→ kgでわる！ だから m ÷ kg ＝ 1/2 ÷ 3/4 なのだ'});
    return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
  circ:{lab:'ピザのふちと中身',need:()=>gmOK('circ')&&(monsters().includes('vol2')||recentMis(['vol2'],m=>m.includes('円周'))>=1),
   pages:[
@@ -1453,7 +1536,7 @@ const GMINI={
    return shuffle(q).map(([qq,o,w])=>({t:'へる？へらない？',pic:'',q:qq,o:shuffle(o),a:o[0],w}))}}};
 let GMS=null;
 function gmini(id){const C=GMINI[id];MODE=C.koku?null:'math';GMS={id,st:0,qs:C.qs(),i:0,ok:0,miss:false};MINI=GMS;$('view').onclick=null;
-  if(C.koku)$('timer').classList.add('hide');else $('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent=C.koku?'国語ミニ授業':'3分ミニ授業';lastAct=Date.now();tick();gminiPage()}
+  if(C.koku)$('timer').classList.add('hide');else $('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent=C.koku?'国語ミニ授業':C.course?'場合の数の教室':'3分ミニ授業';lastAct=Date.now();tick();gminiPage()}
 function gminiPage(){const M=GMS,C=GMINI[M.id],v=$('view');
   if(M.st<C.pages.length){v.innerHTML=C.pages[M.st]()+`<button class="big" id="mnx">${M.st<C.pages.length-1?'つぎへ ▶':'問題にちょうせん ▶'}</button>`;$('mnx').onclick=()=>{M.st++;gminiPage()};return}
   if(M.i<M.qs.length){const x=M.qs[M.i];
@@ -1468,8 +1551,11 @@ function gminiPage(){const M=GMS,C=GMINI[M.id],v=$('view');
     return}
   const n=M.qs.length,pass=M.ok>=n-1;S.mini=S.mini||{};S.mini[M.id]={date:today(),sc:M.ok,n,pass};const L=dlog();(L.gmini=L.gmini||{})[M.id]={sc:M.ok,n};save();GMS=null;MINI=null;MODE=null;
   v.innerHTML=hero(pass?'king':'doya',pass?`${M.ok} / ${n}問！「${C.lab}」、マスターなのだ！`:`${M.ok} / ${n}問。おしい！ルールをもう一回見ておくのだ。また今度ちょうせんなのだ。`)+`<button class="big" id="mhm">ホームへ ▶</button>`;
-  if(pass)party(`🎓 ミニ授業「${C.lab}」クリア！`);$('mhm').onclick=home}
-const gmNeedId=()=>Object.keys(GMINI).find(id=>!GMINI[id].koku&&GMINI[id].need());
+  if(pass&&C.reward){const g=gcS();g.tk+=C.reward;save()}
+  if(pass)party(C.course?`📚 ${C.lab} クリア！${C.reward?`（ガチャチケット${C.reward}枚）`:''}`:`🎓 ミニ授業「${C.lab}」クリア！`);$('mhm').onclick=home}
+const gmNeedId=()=>Object.keys(GMINI).find(id=>!GMINI[id].koku&&!GMINI[id].course&&GMINI[id].need());
+const gmCourseId=()=>BS.find(id=>GMINI[id].need());
+GMINI.bs3.pages=GMINI.perm.pages;GMINI.bs3.qs=GMINI.perm.qs;
 const gmKokuId=()=>Object.keys(GMINI).find(id=>GMINI[id].koku&&GMINI[id].need());
 /* ========== 苦手モンスター全滅のお祝い ========== */
 function zenmetsu(){if(S.zenDate===today()||document.querySelector('.okr'))return;S.zenDate=today();S.zenN=(S.zenN||0)+1;dlog().zen=1;const g=gcS();g.tk+=3;save();
@@ -1583,9 +1669,9 @@ function miniPage(){const M=MINI,v=$('view');
 function menu(L,sk,mathBtn){
   const m=Math.floor((L.secM||0)/60),e=Math.floor((L.secE||0)/60),kd=!!L.kDone,kn=L.kN||(L.kDone?1:0),all=allDone(L);
   const row=(ic,nm,val,pct,done,id,lab)=>`<div class="mrow"><span class="mic">${ic}</span><span class="mnm"><b>${nm}</b><span class="sub">${val}</span><span class="gbar"><i style="width:${pct}%"></i></span></span><span>${done?'✅':''}</span></div>${id?`<button class="big mbtn" id="${id}">${lab}</button>`:''}`;
-  const gmid=gmNeedId();
+  const gmid=gmNeedId(),bsid=gmCourseId();
   const kmid=gmKokuId(),aN=!gmid&&areaNeed(),dN=!gmid&&!aN&&miniNeed();
-  const mb=(kmid?(setTimeout(()=>{const b=$('kmini0');if(b)b.onclick=()=>gmini(kmid)},0),`<button class="big mbtn" id="kmini0" style="background:#d9f0ff">📖 国語ミニ授業「${esc(GMINI[kmid].lab)}」▶</button>`):'')+(gmid?(setTimeout(()=>{const b=$('gmini0');if(b)b.onclick=()=>gmini(gmid)},0),`<button class="big mbtn" id="gmini0" style="background:#ffe9a8">🎓 3分ミニ授業「${esc(GMINI[gmid].lab)}」▶</button>`):'')+(aN?(setTimeout(()=>{const b=$('amini0');if(b)b.onclick=amini},0),'<button class="big mbtn" id="amini0" style="background:#ffe9a8">🎓 3分ミニ授業「面積の公式ふっかつ」▶</button>'):'')+(dN?(setTimeout(()=>{const b=$('mini0');if(b)b.onclick=mini},0),'<button class="big mbtn" id="mini0" style="background:#ffe9a8">🎓 3分ミニ授業（今日のおすすめ）▶</button>'):'')+(mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'');
+  const mb=(bsid?(setTimeout(()=>{const b=$('bsgo0');if(b)b.onclick=()=>gmini(bsid)},0),`<button class="big mbtn" id="bsgo0" style="background:#e6dcff">📚 場合の数の教室 ${BS.indexOf(bsid)+1}/6「${esc(GMINI[bsid].lab.replace(/^レッスン\d /,''))}」▶</button>`):'')+(kmid?(setTimeout(()=>{const b=$('kmini0');if(b)b.onclick=()=>gmini(kmid)},0),`<button class="big mbtn" id="kmini0" style="background:#d9f0ff">📖 国語ミニ授業「${esc(GMINI[kmid].lab)}」▶</button>`):'')+(gmid?(setTimeout(()=>{const b=$('gmini0');if(b)b.onclick=()=>gmini(gmid)},0),`<button class="big mbtn" id="gmini0" style="background:#ffe9a8">🎓 3分ミニ授業「${esc(GMINI[gmid].lab)}」▶</button>`):'')+(aN?(setTimeout(()=>{const b=$('amini0');if(b)b.onclick=amini},0),'<button class="big mbtn" id="amini0" style="background:#ffe9a8">🎓 3分ミニ授業「面積の公式ふっかつ」▶</button>'):'')+(dN?(setTimeout(()=>{const b=$('mini0');if(b)b.onclick=mini},0),'<button class="big mbtn" id="mini0" style="background:#ffe9a8">🎓 3分ミニ授業（今日のおすすめ）▶</button>'):'')+(mathBtn?mathBtn.replace('class="big"','class="big mbtn"'):'');
   return `<div class="goal"><div class="gl"><span>今日のメニュー ${sk?`<span class="streak">🔥${sk}日連続</span>`:''}</span><span>${all?'🏆 ぜんぶたっせい':''}</span></div>
    ${isRest()?'<p class="sub" style="margin:6px 0 0">😷 今日は「おやすみの日」。むりしないでね。やらなくても連続記録はとぎれないよ。</p>':''}
    ${S.plan==='plus'?'<p class="sub" style="margin:6px 0 0">💪 しっかりモード中</p>':''}
@@ -2013,7 +2099,7 @@ function analyze(items){
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?(()=>{const ts=[...new Set(L.trapHit)].map(k=>(S.trap||{})[k]).filter(Boolean).sort((a,b)=>b.n-a.n);return `\n⚠ くり返しのまちがい（わな）${ts.length}こ：`+ts.slice(0,5).map(t=>`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`).join('、')+(ts.length>5?` ほか${ts.length-5}こ`:'')})():''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${(L.secAM||L.secPM)?`\n❄️ 冬休み：1回目 ${Math.floor((L.secAM||0)/60)}/30分${(L.secAM||0)>=1800?' ✅':''}　2回目 ${Math.floor((L.secPM||0)/60)}/30分${(L.secPM||0)>=1800?' ✅':''}`:''}${L.ta?`\n⏱ タイムアタック：${L.ta}問（自己ベスト ${(S.ta||{}).best||L.ta}問）`:''}${L.kuji?`\n🎍 おみくじ：${L.kuji}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${L.goldGot?'\n🌟 ゴールデンチケット ゲット！':''}${(L.gold||[]).length?`\n🌟 ゴールデンガチャ：${L.gold.map(id=>{const c=GC.find(x=>x[0]===id);return c?`${GRL[c[1]]}「${c[3]}」`:''}).join('、')}`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\nミニ授業（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?(()=>{const ts=[...new Set(L.trapHit)].map(k=>(S.trap||{})[k]).filter(Boolean).sort((a,b)=>b.n-a.n);return `\n⚠ くり返しのまちがい（わな）${ts.length}こ：`+ts.slice(0,5).map(t=>`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`).join('、')+(ts.length>5?` ほか${ts.length-5}こ`:'')})():''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${(L.secAM||L.secPM)?`\n❄️ 冬休み：1回目 ${Math.floor((L.secAM||0)/60)}/30分${(L.secAM||0)>=1800?' ✅':''}　2回目 ${Math.floor((L.secPM||0)/60)}/30分${(L.secPM||0)>=1800?' ✅':''}`:''}${L.ta?`\n⏱ タイムアタック：${L.ta}問（自己ベスト ${(S.ta||{}).best||L.ta}問）`:''}${L.kuji?`\n🎍 おみくじ：${L.kuji}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${L.goldGot?'\n🌟 ゴールデンチケット ゲット！':''}${(L.gold||[]).length?`\n🌟 ゴールデンガチャ：${L.gold.map(id=>{const c=GC.find(x=>x[0]===id);return c?`${GRL[c[1]]}「${c[3]}」`:''}).join('、')}`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\n${GMINI[id]&&GMINI[id].course?'📚 場合の数の教室':'ミニ授業'}（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
