@@ -257,19 +257,24 @@ const BASE2=[[3,2],[2,3],[4,3],[3,5],[5,3],[2,1],[4,1],[3,4],[5,2]];
 
 /* ========== 問題メーカー（毎回ちがう数字が出る） ========== */
 /* ========== 体積の土台：立体の絵（ななめから見た図） ========== */
-function isoSV(bl,lab,mw){const C=Math.cos(Math.PI/6);let pts=[];bl.forEach(b=>{for(const X of [b.x,b.x+b.w])for(const Y of [b.y,b.y+b.d])for(const Z of [b.z,b.z+b.h])pts.push([X,Y,Z])});
+function isoSV(bl,lab,mw,fc){const C=Math.cos(Math.PI/6);let pts=[];bl.forEach(b=>{for(const X of [b.x,b.x+b.w])for(const Y of [b.y,b.y+b.d])for(const Z of [b.z,b.z+b.h])pts.push([X,Y,Z])});(fc||[]).forEach(f=>pts.push(...f[0]));
   const pr=(x,y,z)=>[(x-y)*C,(x+y)*.5-z];const P2=pts.map(q=>pr(...q));const x0=Math.min(...P2.map(q=>q[0])),x1=Math.max(...P2.map(q=>q[0])),y0=Math.min(...P2.map(q=>q[1])),y1=Math.max(...P2.map(q=>q[1]));
   const W=220,H=150,k=Math.min(W/(x1-x0),H/(y1-y0)),ox=40-x0*k+(W-(x1-x0)*k)/2,oy=26-y0*k+(H-(y1-y0)*k)/2;
   const T=(x,y,z)=>{const [a,c]=pr(x,y,z);return [(ox+a*k).toFixed(1),(oy+c*k).toFixed(1)]},PL=(arr,fill,sw)=>`<polygon points="${arr.map(q=>T(...q).join(',')).join(' ')}" fill="${fill}" stroke="#1d1b16" stroke-width="${sw||2.5}" stroke-linejoin="round"/>`;
   const LN=(a,b)=>{const [p,q]=[T(...a),T(...b)];return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#1d1b16" stroke-width="1" opacity=".55"/>`};
-  let out='';[...bl].sort((a,b)=>(a.x+a.y+a.z)-(b.x+b.y+b.z)||(a.z-b.z)).forEach(b=>{const {x,y,z,w,d,h}=b,c=b.c||['#ffe0a3','#ffc970','#ffb347'];
+  let out='';const solid=bl.filter(b=>!b.ghost);[...solid].sort((a,b)=>(a.x+a.y+a.z)-(b.x+b.y+b.z)||(a.z-b.z)).forEach(b=>{const {x,y,z,w,d,h}=b,c=b.c||['#ffe0a3','#ffc970','#ffb347'];
    out+=PL([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],c[0])+PL([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],c[2])+PL([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],c[1]);
    if(b.hole){const q=b.hole,cx=x+w/2,cy=y+d/2;out+=PL([[cx-q/2,cy-q/2,z+h],[cx+q/2,cy-q/2,z+h],[cx+q/2,cy+q/2,z+h],[cx-q/2,cy+q/2,z+h]],'#3a3226',2)}
    if(b.g){for(let i=1;i<w;i++){out+=LN([x+i,y,z+h],[x+i,y+d,z+h])+LN([x+i,y+d,z],[x+i,y+d,z+h])}for(let j=1;j<d;j++){out+=LN([x,y+j,z+h],[x+w,y+j,z+h])+LN([x+w,y+j,z],[x+w,y+j,z+h])}for(let l=1;l<h;l++){out+=LN([x,y+d,z+l],[x+w,y+d,z+l])+LN([x+w,y,z+l],[x+w,y+d,z+l])}}});
+  (fc||[]).forEach(f=>{out+=PL(f[0],f[1])});
+  bl.filter(b=>b.ghost).forEach(b=>{const {x,y,z,w,d,h}=b,G=a=>`<polygon points="${a.map(q=>T(...q).join(',')).join(' ')}" fill="rgba(255,255,255,.25)" stroke="#e0322b" stroke-width="2" stroke-dasharray="5 4"/>`;out+=G([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]])+G([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]])+G([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]])});
   (lab||[]).forEach(([x,y,z,t,dx,dy,col])=>{const [a,c]=T(x,y,z);out+=`<text x="${(+a+(dx||0)).toFixed(1)}" y="${(+c+(dy||0)).toFixed(1)}" font-size="14" font-weight="800" text-anchor="middle" fill="${col||'#1d1b16'}" paint-order="stroke" stroke="#fffdf6" stroke-width="4">${t}</text>`});
   return `<svg viewBox="0 0 300 200" style="width:100%;max-width:${mw||300}px;display:block;margin:6px auto">${out}</svg>`}
 const boxLab=(w,d,h,u)=>[[w/2,d,0,`${w}${u||'cm'}`,-14,18],[w,d/2,0,`${d}${u||'cm'}`,22,16],[w,0,h/2,`${h}${u||'cm'}`,26,4]];
 const WATER=['#cdeeff','#9fd8f5','#79c3ea'];
+const numLine=(a,b)=>{const lo=Math.min(a,0)-1,hi=Math.max(b,0)+1,n=hi-lo,X=v=>20+(v-lo)*(260/n);let t='';for(let v=lo;v<=hi;v++){t+=`<line x1="${X(v)}" y1="70" x2="${X(v)}" y2="${v===0?60:65}" stroke="#1d1b16" stroke-width="${v===0?3:1.5}"/>`;if(v===0||v===a||v===b)t+=`<text x="${X(v)}" y="92" font-size="14" font-weight="800" text-anchor="middle" fill="${v===0?'#1d1b16':'#2f6fe0'}">${v>0?'＋'+v:v<0?'−'+(-v):'0'}</text>`}
+  const arc=(u,v,c)=>`<path d="M${X(u)},58 Q${(X(u)+X(v))/2},${58-Math.min(40,Math.abs(X(v)-X(u))*.5)} ${X(v)},58" fill="none" stroke="${c}" stroke-width="3"/><text x="${(X(u)+X(v))/2}" y="${50-Math.min(40,Math.abs(X(v)-X(u))*.5)/2}" font-size="15" font-weight="900" text-anchor="middle" fill="${c}">？</text>`;
+  return `<svg viewBox="0 0 300 100" style="width:100%;max-width:300px;display:block;margin:6px auto"><line x1="10" y1="70" x2="290" y2="70" stroke="#1d1b16" stroke-width="2"/>${t}${arc(a,0,'#e0322b')}${arc(0,b,'#16794a')}<circle cx="${X(a)}" cy="70" r="5" fill="#2f6fe0"/><circle cx="${X(b)}" cy="70" r="5" fill="#2f6fe0"/></svg>`};
 const GEN={
  w60:()=>{const x=pk([2,3,4,5,6,10,12,15,20,30]);return P(`60 ÷ ${x} ＝ ？`,60/x,'','60を同じ数ずつ分けると？',`${x}×□＝60 の□をさがそう。`,`60 ÷ ${x} ＝ ${60/x}`)},
  jik1:()=>{const m=pk(LV('jik1')>=2?[3,9,21,27,33,39,51,57]:[6,12,15,18,24,30,36,42,45,48,54]);return P(`${m}分は何時間？（小数で）`,m/60,'時間','1時間＝60分だよ。',`${m} ÷ 60 を計算しよう。`,`${m} ÷ 60 ＝ ${f(m/60)}時間`,0,[`${m} ÷ 60`,`${m} ÷ 100`,`${m} × 60`],{q:`${m}分は、1時間（60分）より…`,o:['長い','短い'],a:1,w:'1時間より短いから、答えは1より小さい数（0.○時間）になるよ'})},
@@ -305,10 +310,10 @@ const GEN={
  div3:()=>{const l=pk([0.4,0.5,0.8,0.6,1.2,2.5,1.5]),k=pk([2,3,4,5,6,1.5,2.5]),w=+(l*k).toFixed(2),big=l<1;
   return P(`${f(l)}mで${f(w)}kgの鉄のぼう。1mあたり何kg？`,k,'kg','「1mあたり」は 重さ ÷ 長さ。',`${f(w)} ÷ ${f(l)}。こわいときは両方を10倍（${f(w*10)} ÷ ${f(l*10)}）しても答えは同じ。`,`${f(w)} ÷ ${f(l)} ＝ ${f(k)}kg`,0,[`${f(w)} ÷ ${f(l)}`,`${f(l)} ÷ ${f(w)}`,`${f(w)} × ${f(l)}`],{q:`1mあたりの重さは、${f(w)}kgより…`,o:['重い','軽い'],a:big?0:1,w:big?`${f(l)}mは1mより短い。1m分にするともっと重くなる！（1より小さい数でわると大きくなる）`:`${f(l)}mは1mより長い。1m分にすると軽くなるよ`})},
  neg1:()=>{const v=ri(0,3);let p;
-  if(v===0){const a=-ri(1,9),b=ri(1,12);p=P(`朝の気温は ${sg(a)}℃、昼は ${b}℃。何℃上がった？`,b-a,'℃','数直線をかいてみよう。0℃までが何℃？ 0℃から何℃？',`${sg(a)}℃から0℃までで ${-a}℃、0℃から${b}℃までで ${b}℃。合わせると？`,`${-a} ＋ ${b} ＝ ${b-a}℃`,0,[`${b} ＋ ${-a}`,`${b} − ${-a}`,`${-a} − ${b}`])}
+  if(v===0){const a=-ri(1,9),b=ri(1,12);p=P(`朝の気温は ${sg(a)}℃、昼は ${b}℃。何℃上がった？`,b-a,'℃','数直線をかいてみよう。0℃までが何℃？ 0℃から何℃？',`${sg(a)}℃から0℃までで ${-a}℃、0℃から${b}℃までで ${b}℃。合わせると？`,`${-a} ＋ ${b} ＝ ${b-a}℃`,0,[`${b} ＋ ${-a}`,`${b} − ${-a}`,`${-a} − ${b}`]);p.pic=numLine(a,b)}
   else if(v===1){const a=ri(1,6),d=ri(a+1,a+8);p=P(`今の気温は ${a}℃。夜までに ${d}℃下がる。夜の気温は何℃？`,a-d,'℃',`0℃より下になるよ。0℃より下は「−（マイナス）」をつける。`,`${a}℃下がると0℃。あと ${d-a}℃下がると？`,`${a} − ${d} ＝ ${sg(a-d)}℃`,0,[`${a} − ${d}`,`${d} − ${a}`,`${a} ＋ ${d}`])}
   else if(v===2){const x=ri(1,8),y=ri(x+1,12);p=P(`${sg(-x)} と ${sg(-y)}。大きいほうはどっち？（その数を入れよう）`,-x,'','数直線では、右にいくほど大きい。',`0に近いのはどっち？ マイナスは、数字が小さいほうが大きいのだ。`,`${sg(-x)} のほうが0に近いから大きい`)}
-  else{const a=-ri(1,9),b=ri(1,9);p=P(`数直線で、${sg(a)} と ${b} のあいだは いくつはなれている？`,b-a,'','0をはさんでいるよ。0までがいくつ？ 0からがいくつ？',`${-a} ＋ ${b} を計算しよう。`,`${-a} ＋ ${b} ＝ ${b-a}`,0,[`${b} ＋ ${-a}`,`${b} − ${-a}`,`${-a} − ${b}`])}
+  else{const a=-ri(1,9),b=ri(1,9);p=P(`数直線で、${sg(a)} と ${b} のあいだは いくつはなれている？`,b-a,'','0をはさんでいるよ。0までがいくつ？ 0からがいくつ？',`${-a} ＋ ${b} を計算しよう。`,`${-a} ＋ ${b} ＝ ${b-a}`,0,[`${b} ＋ ${-a}`,`${b} − ${-a}`,`${-a} − ${b}`]);p.pic=numLine(a,b)}
   return {...p,neg:1}},
  neg3:()=>{const v=ri(0,3);
   if(v===0){const a=ri(1,15);return {...P(`|${sg(-a)}|（${sg(-a)} の絶対値）は？`,a,'','絶対値は「0からのきょり」。符号をとった数なのだ。',`${sg(-a)} は0から ${a} はなれている。`,`|${sg(-a)}| ＝ ${a}`),neg:1}}
@@ -349,7 +354,7 @@ const GEN={
   const a=pk([2,3,4]),b=pk([3,5]),c=pk([2,3]),cnt=a*b*c;return {pic:isoSV([{x:0,y:0,z:0,w:a,d:b,h:c,g:1}],[]),...P(`1辺1cmの立方体（1cm³）を、この図のように積んだ。全部で何cm³？（横${a}こ・たて${b}こ・${c}段）`,cnt,'cm³','1段目に何こあるか数えて、それが何段あるか考えよう。',`1段目は ${b}×${a}＝${a*b}こ。それが${c}段。`,`${a*b}×${c}＝${cnt}こ → ${cnt}cm³`,0,[`${b} × ${a} × ${c}`,`${b} ＋ ${a} ＋ ${c}`,`${b} × ${a} ＋ ${c}`])}},
  volL:()=>{const v=ri(0,2);
   if(v===0){const W=pk([8,10,12]),D=pk([6,8]),cw=pk([3,4,5]),cd=pk([2,3,4]),H=pk([3,4,5]),B=W*D-cw*cd,V=B*H;
-   return {pic:isoSV([{x:0,y:0,z:0,w:W,d:D-cd,h:H},{x:0,y:D-cd,z:0,w:W-cw,d:cd,h:H}],[[W/2,0,H,`${W}cm`,14,-8],[0,D/2,H,`${D}cm`,-20,-6],[W,0,H/2,`${H}cm`,26,4],[W-cw/2,D-cd,H,`${cw}cm`,10,-6,'#e0322b'],[W-cw,D-cd/2,0,`${cd}cm`,-18,20,'#e0322b']]),pre:{q:`底面（L字の形）の面積 ＝ □cm²`,v:B,unit:'cm²',t:'まずL字の底面の広さを出そう',note:`高さ（${H}cm）は、まだ使わないよ`,lab:'L字の底面積を出す',h:`大きい長方形 ${D}×${W} から、欠けた部分 ${cd}×${cw} をひく`,ng:[[W*D,'欠けた部分をひきわすれた',`それは欠ける前の大きい長方形なのだ！欠けた部分 ${cd}×${cw}＝${cw*cd}cm² を<b>ひく</b>のだ`],[W*D+cw*cd,'欠けた部分をたしてしまった','欠けている部分は<b>ひく</b>のだ！たしたら大きくなっちゃうのだ'],[V,'いきなり体積まで計算した',`それは体積なのだ！ここは<b>底面の広さだけ</b>`]]},...P(`たて${D}cm・横${W}cmの長方形から、角を たて${cd}cm・横${cw}cm 切り取ったL字形が底面。高さ${H}cmのこの立体の体積は何cm³？`,V,'cm³','L字の立体も「底面積×高さ」。L字の広さは、大きい長方形から欠けた部分をひくと出せるのだ。',`底面積 ${D}×${W}−${cd}×${cw}＝${B}cm²。×${H}。`,`(${D}×${W}−${cd}×${cw})×${H}＝${B}×${H}＝${V}cm³`,0,[`(${D} × ${W} − ${cd} × ${cw}) × ${H}`,`${D} × ${W} × ${H} − ${cd} × ${cw}`,`(${D} × ${W} ＋ ${cd} × ${cw}) × ${H}`])}}
+   const yy=D-cd,xx=W-cw,K=['#ffe0a3','#ffc970','#ffb347'];return {pic:isoSV([{x:xx,y:yy,z:0,w:cw,d:cd,h:H,ghost:1}],[[W/2,0,H,`${W}cm`,14,-8],[0,D/2,H,`${D}cm`,-20,-6],[W,0,H/2,`${H}cm`,26,4],[xx+cw/2,D,H,`${cw}cm`,14,-4,'#e0322b'],[W,yy+cd/2,H,`${cd}cm`,22,0,'#e0322b'],[xx+cw/2,yy+cd/2,H,'切り取った',0,-22,'#e0322b']],300,[[[[W,0,0],[W,yy,0],[W,yy,H],[W,0,H]],K[2]],[[[xx,yy,0],[W,yy,0],[W,yy,H],[xx,yy,H]],K[1]],[[[xx,yy,0],[xx,D,0],[xx,D,H],[xx,yy,H]],K[2]],[[[0,D,0],[xx,D,0],[xx,D,H],[0,D,H]],K[1]],[[[0,0,H],[W,0,H],[W,yy,H],[xx,yy,H],[xx,D,H],[0,D,H]],K[0]]]),pre:{q:`底面（L字の形）の面積 ＝ □cm²`,v:B,unit:'cm²',t:'まずL字の底面の広さを出そう',note:`高さ（${H}cm）は、まだ使わないよ`,lab:'L字の底面積を出す',h:`大きい長方形 ${D}×${W} から、欠けた部分 ${cd}×${cw} をひく`,ng:[[W*D,'欠けた部分をひきわすれた',`それは欠ける前の大きい長方形なのだ！欠けた部分 ${cd}×${cw}＝${cw*cd}cm² を<b>ひく</b>のだ`],[W*D+cw*cd,'欠けた部分をたしてしまった','欠けている部分は<b>ひく</b>のだ！たしたら大きくなっちゃうのだ'],[V,'いきなり体積まで計算した',`それは体積なのだ！ここは<b>底面の広さだけ</b>`]]},...P(`たて${D}cm・横${W}cmの長方形から、角を たて${cd}cm・横${cw}cm 切り取ったL字形が底面。高さ${H}cmのこの立体の体積は何cm³？`,V,'cm³','L字の立体も「底面積×高さ」。L字の広さは、大きい長方形から欠けた部分をひくと出せるのだ。',`底面積 ${D}×${W}−${cd}×${cw}＝${B}cm²。×${H}。`,`(${D}×${W}−${cd}×${cw})×${H}＝${B}×${H}＝${V}cm³`,0,[`(${D} × ${W} − ${cd} × ${cw}) × ${H}`,`${D} × ${W} × ${H} − ${cd} × ${cw}`,`(${D} × ${W} ＋ ${cd} × ${cw}) × ${H}`])}}
   if(v===1){let a,b,c,d;do{a=pk([6,8,10]);b=pk([4,5,6]);c=pk([2,3,4]);d=pk([2,3,4])}while(d>=b);const V1=a*b*c,V2=d*d*d,V=V1+V2;
    return {pic:isoSV([{x:0,y:0,z:0,w:a,d:b,h:c},{x:0,y:0,z:c,w:d,d:d,h:d,c:['#c9f0d4','#9fe0b3','#7ccf98']}],[...boxLab(a,b,c),[d/2,d,c+d,`${d}cm`,-16,-4,'#16794a']]),...P(`たて${b}cm・横${a}cm・高さ${c}cmの直方体の上に、1辺${d}cmの立方体をのせた。全体の体積は何cm³？`,V,'cm³','くっついた立体は「分けて、それぞれ出して、たす」のだ。',`下の直方体 ${b}×${a}×${c}＝${V1}。上の立方体 ${d}×${d}×${d}＝${V2}。`,`${V1}＋${V2}＝${V}cm³`,0,[`${b} × ${a} × ${c} ＋ ${d} × ${d} × ${d}`,`${b} × ${a} × ${c} × ${d}`,`(${b} ＋ ${a} ＋ ${c}) × ${d}`])}}
   let a,h,s2;do{a=pk([6,8,10]);s2=pk([2,3,4]);h=pk([4,5,6])}while(s2*2>=a);const V1=a*a*h,V2=s2*s2*h,V=V1-V2;
@@ -1366,6 +1371,28 @@ const GMINI={
    q.push({t:'デコボコ',pic:isoSV([{x:0,y:0,z:0,w:6,d:3,h:2},{x:0,y:0,z:2,w:3,d:3,h:2,c:['#c9f0d4','#9fe0b3','#7ccf98']}],[]),q:'こういうデコボコの立体の体積は、どうやって出す？',o:['2つの直方体に分けて、たす','見える数字を全部かける','いちばん長い辺を3回かける'],w:'下のオレンジと上のみどり、それぞれ体積を出してたすのだ'});
    q.push({t:'リットル',pic:'',q:'1L は何cm³？',o:['1000cm³','100cm³','10cm³'],w:'1辺10cmの立方体（10×10×10）が、ちょうど1Lなのだ'});
    return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
+ mul:{lab:'マイナス×マイナスはなぜプラス？',need:()=>gmOK('mul')&&(monsters().includes('neg4')||recentMis(['neg4'],()=>true,5)>=2),
+  pages:[
+   ()=>hero('doya','(−1)×(−2) がなぜ＋になるか、ワシが見せてやるのだ！')+`<div class="card" style="font-size:17px;line-height:1.9;font-family:monospace"><p style="margin:0">　3 × (−2) ＝ −6</p><p style="margin:0">　2 × (−2) ＝ −4</p><p style="margin:0">　1 × (−2) ＝ −2</p><p style="margin:0">　0 × (−2) ＝ 　0</p><p style="margin:0;color:#e0322b"><b>(−1) × (−2) ＝ ？</b></p></div><p>かける数が1へるたびに、答えは<b>2ずつふえてる</b>のだ。だから0のつぎは…</p>`,
+   ()=>hero('shock','＋2 なのだ！！')+`<div class="card" style="font-size:17px;line-height:1.9"><p style="margin:0">0 × (−2) ＝ 0</p><p style="margin:0">(−1) × (−2) ＝ <b style="color:#e0322b">＋2</b>　← 2ふえた！</p><p style="margin:0">(−2) × (−2) ＝ <b style="color:#e0322b">＋4</b></p></div><p>「マイナスは2こそろうと消える」と覚えるのだ。敵の敵は味方なのだ！</p>`,
+   ()=>hero('king','ワシの符号ルールなのだ！')+`<div class="card" style="font-size:17px;line-height:2"><p style="margin:0">① まず<b>マイナスの数を数える</b></p><p style="margin:0">　0こ・2こ（偶数）→ <b>＋</b></p><p style="margin:0">　1こ・3こ（奇数）→ <b style="color:#e0322b">−</b></p><p style="margin:0">② 符号が決まったら、数字だけ計算</p><p style="margin:0">÷（わり算）も、ルールはまったく同じ！</p></div>`],
+  qs:()=>{const sg=n=>n>0?'(＋'+n+')':'(−'+(-n)+')',q=[];const nz=()=>{let x;do{x=ri(-9,9)}while(Math.abs(x)<2);return x};
+   [[2,1,' × '],[2,2,' × '],[2,-1,' ÷ '],[3,2,' × '],[3,3,' × ']].forEach(([k,m0,op],i)=>{let xs;do{xs=[...Array(k)].map(nz)}while(m0>=0?xs.filter(x=>x<0).length!==m0:xs.every(x=>x>0));const m=xs.filter(x=>x<0).length,neg=m%2===1;
+    q.push({t:`符号${i+1}`,pic:'',q:`${xs.map(sg).join(op)}　答えの符号は？`,o:[neg?'−（マイナス）':'＋（プラス）',neg?'＋（プラス）':'−（マイナス）'],w:`マイナスは${m}こ。${neg?'奇数なので −':'偶数なので ＋'}なのだ`})});
+   {let a,b;do{a=nz();b=nz()}while(a>0||b>0||a*b===-a-b);const A=Math.abs(a),B=Math.abs(b);q.push({t:'計算',pic:'',q:`${sg(a)} × ${sg(b)} ＝ ？`,o:[`＋${A*B}`,`−${A*B}`,`−${A+B}`],w:`マイナス2こ → ＋。${A}×${B}＝${A*B} だから ＋${A*B}`})}
+   {let a,b;do{a=nz();b=nz()}while(!(a<0!==b<0));const c=a*b,A=Math.abs(a),C=Math.abs(c);q.push({t:'計算',pic:'',q:`${sg(c)} ÷ ${sg(a)} ＝ ？`,o:[`${b<0?'−':'＋'}${C/A}`,`${b<0?'＋':'−'}${C/A}`,`${b<0?'−':'＋'}${C*A}`],w:`マイナス${[c,a].filter(x=>x<0).length}こ → ${b<0?'−':'＋'}。${C}÷${A}＝${C/A}`})}
+   return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
+ per:{lab:'分数の「1あたり」は整数におきかえる',need:()=>gmOK('per')&&(monsters().includes('frd3')||recentMis(['frd3'],()=>true,7)>=2),
+  pages:[
+   ()=>hero('doya','分数が出てくると、何を何でわるのかわからなくなるのだ。そんなときは…')+`<div class="card" style="font-size:17px;line-height:2"><p style="margin:0">「<b>2m</b>で<b>6kg</b>のぼう。1mでは何kg？」</p><p style="margin:0">→ かんたん！ <b>6 ÷ 2 ＝ 3kg</b></p></div><p>整数なら、まよわないのだ。</p>`,
+   ()=>hero('king','数字を分数に入れかえるだけなのだ！')+`<div class="card" style="font-size:17px;line-height:2"><p style="margin:0">「<b>1/2 m</b>で<b>3/4 kg</b>のぼう。1mでは？」</p><p style="margin:0">2 → 1/2、6 → 3/4 に入れかえて</p><p style="margin:0">6 ÷ 2 → <b style="color:#e0322b">3/4 ÷ 1/2</b></p></div><p>式の<b>形はさっきとまったく同じ</b>なのだ！</p>`,
+   ()=>hero('king','ワシの合言葉なのだ！')+`<div class="card" style="font-size:18px;line-height:2;text-align:center"><b>「1mあたり」→ m で わる</b><br><b>「1kgあたり」→ kg で わる</b><br><span style="font-size:15px">÷ のうしろには「あたり」の単位の数が来るのだ</span></div>`],
+  qs:()=>{const q=[];const R=[[2,6],[3,12],[4,20]],F=[[[1,2],[3,4]],[[2,3],[4,5]],[[3,4],[2,3]]];
+   for(let i=0;i<3;i++){const [L,W]=R[i],[[a,b],[c,d]]=F[i];
+    q.push({t:`${i+1}問目 整数で`,pic:'',q:`${L}mで${W}kgのぼう。1mでは何kg？ 式は？`,o:[`${W} ÷ ${L}`,`${L} ÷ ${W}`,`${W} × ${L}`],w:`1mあたり → mでわる。${W}÷${L}＝${W/L}kg`});
+    q.push({t:`${i+1}問目 分数で`,pic:'',q:`${a}/${b} mで${c}/${d} kgのぼう。1mでは何kg？ 式は？`,o:[`${c}/${d} ÷ ${a}/${b}`,`${a}/${b} ÷ ${c}/${d}`,`${c}/${d} × ${a}/${b}`],w:`さっきの${W}÷${L}と同じ形。kg ÷ m なのだ`})}
+   q.push({t:'ひっかけ',pic:'',q:`3/4 kgで 1/2 m のぼう。<b>1kgでは何m</b>？ 式は？`,o:['1/2 ÷ 3/4','3/4 ÷ 1/2','1/2 × 3/4'],w:'「1kgあたり」→ kgでわる！ だから m ÷ kg ＝ 1/2 ÷ 3/4 なのだ'});
+   return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
  circ:{lab:'ピザのふちと中身',need:()=>gmOK('circ')&&(monsters().includes('vol2')||recentMis(['vol2'],m=>m.includes('円周'))>=1),
   pages:[
    ()=>hero('doya','円の「ふち」と「中身」、ごっちゃになってないのだ？ピザで考えるのだ！')+`<div class="card"><p><b>🍕 ピザのふち ＝ 円周（長さ）</b></p>${pizza('ring')}<p>まわりにぐるっとリボンをまく長さ。<br><b>直径 × 3.14</b>（＝ 半径 × 2 × 3.14）　単位は <b>cm</b></p></div>`,
@@ -1742,7 +1769,7 @@ function nextPhase(){
 /* ---- 問題（ウォームアップ・練習） ---- */
 let I;
 /* ========== わな（同じまちがいのくり返し）を止める ========== */
-const eLab=g=>String(g).startsWith('com')?'「入れかえると別？同じ？」の判断が逆':'見当が逆（×か÷かの判断）';
+const eLab=g=>String(g).startsWith('com')?'「入れかえると別？同じ？」の判断が逆':String(g).startsWith('neg')?'符号が逆（答えが＋か−かの判断）':'見当が逆（×か÷かの判断）';
 const trapKey=(g,m)=>{m=String(m);const i=m.indexOf('|');const pre=m.slice(0,i),rest=m.slice(i+1);return [g+'|'+(pre==='p'?'p:'+rest:pre),pre==='e'?eLab(g):pre==='p'?rest:`「${rest}」のような式`]};
 const trapsOf=g=>Object.entries(S.trap||{}).filter(([k,t])=>t.g===g&&t.n>=2&&dayDiff(t.last,today())<=14);
 function trapRec(p,st){if(!SKN[p.g])return;S.trap=S.trap||{};const L=dlog();const ms=[...new Set([...I.mis,...I.fw].map(m=>trapKey(p.g,m)[0]))];
