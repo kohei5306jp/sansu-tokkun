@@ -214,6 +214,9 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 @keyframes vmg{0%{transform:translate(0,0);filter:hue-rotate(0)}33%{transform:translate(-3px,2px);filter:hue-rotate(120deg) contrast(1.6)}66%{transform:translate(3px,-2px);filter:hue-rotate(240deg) saturate(3)}}
 .vmsick .bubble{font-family:monospace}
 .vmbar{display:flex;gap:4px;margin:6px 0}.vmbar i{flex:1;height:16px;border-radius:4px;background:#3a1010;border:2px solid #e0322b}.vmbar i.on{background:#2fd16d;border-color:#16794a;box-shadow:0 0 8px #2fd16d}
+.vpre1 .face{animation:vmf 9s infinite}.vpre2 .face{animation:vmf 3.5s infinite}
+@keyframes vmf{0%,90%{transform:none;filter:none}92%{transform:translate(-3px,1px);filter:hue-rotate(140deg) contrast(1.5)}95%{transform:translate(3px,-1px);filter:invert(1)}97%{transform:translate(-1px,0);filter:grayscale(1)}100%{transform:none;filter:none}}
+.vbug{position:fixed;inset:0;background:#000;color:#39ff6a;font-family:monospace;font-size:18px;line-height:1.9;padding:40px 24px;z-index:9999;white-space:pre-wrap;text-shadow:0 0 6px #39ff6a}
 .vmshake{animation:gshake .4s 2}
 .zk button.EV{border-color:#e0322b;background:#ffe9e6}.rb.EV{background:#e0322b}.gcard.EV{background:linear-gradient(160deg,#fff,#ffe2dc);box-shadow:0 0 40px #ff7a5c}
 .wtk{display:inline-block;background:#fff3c9;border-radius:6px;padding:2px 6px;margin:2px}
@@ -1637,6 +1640,15 @@ function winAct(a){if(a==='ta')return taStart();if(a==='trap')return huntStart()
 /* ---- 大みそか緊急ミッション：ガバ博士を救え（12/31） ---- */
 const VMD='2026-12-31',VMN=10,VMT=600;let VM=null;
 const vmNeed=()=>today()===VMD&&!(S.vm&&S.vm.done)&&!isRest();
+// 前ぶれ：12/29 ちょっと変 → 12/30 かなり変 → 12/31 緊急ミッション
+const vpre=()=>({'2026-12-29':1,'2026-12-30':2}[today()]||0);
+const preG=t=>{const lv=vpre();if(!lv||typeof t!=='string')return t;if(lv===1)return Math.random()<.15?t.replace('のだ','の…だ'):t;return Math.random()<.4?vmGl(t):t};
+const preHome=(L)=>{const lv=vpre();if(lv===1)return pk(['<br><span class="sub">…ん？今、ワシの中で「ピッ」って音がしたのだ。気のせいなのだ。</span>','<br><span class="sub">…あれ？ネジが1本ゆるんでる気がするのだ。まあいいのだ。</span>','<br><span class="sub">ワシ、さっき一しゅん、目の前がまっくらになったのだ。…ねぶそくなのだ？</span>']);
+  if(lv===2)return (S.vbug30?'<br><span style="font-family:monospace;color:#e0322b">…ザ…ザザッ…</span> い、今の黒い画面…なんだったのだ…？ ワシ、なにも見てないのだ…！ だ、だいじょうぶなのだ…たぶん…':'<br><span style="font-family:monospace;color:#e0322b">…ザ…ザザッ…</span> あれ？ワシ、なんだか体の調子が…。ワシの中に、知らないプログラムが…いや、なんでもないのだ！');return ''};
+const preBar=()=>{const lv=vpre(),r=Math.random();if(lv===1&&r<.08)return '<p class="sub" style="text-align:center;font-family:monospace;margin:2px 0">…ピッ…（ガバ博士の通信が一しゅん とぎれた）</p>';if(lv===2&&r<.3)return `<p style="text-align:center;font-family:monospace;color:#e0322b;margin:2px 0">${pk(['…ザ…ザザッ… ガバ博士の通信がみだれているのだ','▓▓ ……ワシの声、きこえてるのだ…？ ▓▓','…ピー…ガガッ… ワシ、ちょっと頭がいたいのだ…'])}</p>`;return ''};
+function vbugShow(){if(S.vbug30)return;S.vbug30=1;save();const d=document.createElement('div');d.className='vbug';document.body.appendChild(d);
+  const txt='▓▓▓▓▓▓▓▓▓▓▓▓\n\n……ミツケタ。\n\nワタシハ　バグラー。\n\nコノ「ガバハカセ」トイウ　プログラム……\nナカナカ　オイシソウダ。\n\nアシタ　イタダク。\n\nジャマヲ　スルナ。\n\n▓▓▓▓▓▓▓▓▓▓▓▓';let i=0;
+  const iv=setInterval(()=>{i++;d.textContent=txt.slice(0,i);if(i>=txt.length){clearInterval(iv);d.textContent+='\n\n（タップでとじる）';d.onclick=()=>{d.remove();home()}}},70)}
 const vmGl=t=>t.replace(/のだ/g,()=>Math.random()<.5?'の…ダ':'のだ').replace(/。/g,()=>pk(['…ザザッ…','。','…ピー…']));
 const vmFace=(ok,txt)=>`<div class="${ok<VMN-2?'vmsick':''}" style="filter:grayscale(${Math.max(0,1-ok/VMN).toFixed(2)})">${hero(ok>=VMN-2?'doya':'shock',ok<VMN-2?vmGl(txt):txt)}</div>`;
 function vmPool(){const ex=['vol0','volU','neg2','neg3','frd1','rat2'].filter(x=>GEN[x]&&!(S.sk&&S.sk[x]&&S.sk[x].state==='weak'));return [...new Set(taPool().concat(ex))]}
@@ -1854,8 +1866,8 @@ function home(){MINI=null;TA=null;if(vmNeed()){VM=null;return vmIntro()}setTimeo
   if(!S.ch3){S.ch3=1;save();setTimeout(()=>party('🥋 第3章「応用の道場」が出現した！体積と「何通り」の応用なのだ'),1500)}
   if(S.days[10]&&S.days[10].done&&!S.ch2){S.ch2=1;save();setTimeout(()=>party('🌀 第2章「さかさまの迷宮」が出現した！'),900)}
   if(isWin()&&!sess&&!S.test){const LL=(S.log||{})[today()]||{},one=(LL.secAM||0)>=1800,cur=one?(LL.secPM||0):(LL.secAM||0),d=WEVD[wEv()]||[],brk=one&&(LL.secPM||0)<1800?wBreakLeft(LL):0;if(brk)say=`1回目、おつかれさまなのだ！いまは休けいタイムなのだ。あと${brk}分休んだら、2回目がはじめられるのだ（休けい中は時間に入らないのだ）`;else if(cur<120&&(LL.secPM||0)<1800)say=`❄️ 冬休みスペシャル、${one?'2回目':'1回目'}なのだ！30分いっしょにがんばるのだ。今日のイベントは「${d[1]||''}」なのだ！`}
-  if(today()==='2026-12-30')say+='<br><span style="font-family:monospace;color:#e0322b">…ザ…ザザッ…</span> あれ？ワシ、なんだか体の調子が…。いや、なんでもないのだ。';
-  $('view').innerHTML=hero(s==='all'?'shock':'doya',say)+winCard((S.log||{})[today()]||{})+lvCard()+gachaBtn()+gang()+goal+btn+
+  {const lv=vpre(),Lh=(S.log||{})[today()]||{};if(lv)say+=preHome(Lh);if(lv===2&&!S.vbug30&&((Lh.secAM||0)>=1800||(Lh.secM||0)>=600))setTimeout(vbugShow,2500)}
+  $('view').innerHTML=(vpre()?`<div class="vpre${vpre()}">`:'<div>')+hero(s==='all'?'shock':'doya',say)+'</div>'+winCard((S.log||{})[today()]||{})+lvCard()+gachaBtn()+gang()+goal+btn+
    `<div class="floors">${DAYS.map((d,i)=>{const k=i+1,st=state(k),r=S.days[k],ch=k===1?'<div class="chap">第1章 ガバ博士の地下ダンジョン</div>':k===11?'<div class="chap c2">第2章 さかさまの迷宮 🌀</div>':k===CH4?'<div class="chap c4">第4章 中学への扉 🚪 <small style="font-weight:600">（中1の先取り：正負の数・文字と式）</small></div>':k===DOJO?'<div class="chap c3">第3章 応用の道場 🥋 <small style="font-weight:600">（第2章といっしょに進められる）</small></div>':'';
      const lab=st==='done'?'⭐'.repeat(r.stars||1):st==='today'?'<span class="chip c1">今日はここ</span>':st==='wait'?'<span class="chip c2">明日ひらく</span>':st==='sync'?'<span class="chip c2">確認中</span>':'🔒';
      return ch+`<button class="fl ${st==='today'?'today':''} ${st==='lock'||st==='wait'?'lock':''}" data-k="${k}" ${st==='done'||st==='today'?'':'disabled'}><span class="no">B${k}F</span><span class="nm">${esc(d.t)}<small>${esc(d.s)}</small></span><span class="st">${lab}</span></button>`}).join('')}</div>
@@ -1961,7 +1973,7 @@ function item(){
   const slips=(((S.log||{})[today()]||{}).it||[]).filter(x=>x.g===p.g&&x.st==='slip').length;
   const meet=slips>=3&&SKN[p.g]?`<div class="fb ng" style="margin-top:0"><b>🧠 作戦会議なのだ！</b> 「${esc(SKN[p.g][2])}」で、見当や式のまちがいが今日${slips}回。あせらず、問題文を1文ずつ読もう。<br>💡 ${esc(SKN[p.g][3])}</div>`:'';
   const trapMsg=traps.length?`<div class="fb ng" style="margin-top:0;border:3px solid #e0322b"><b>⚠ わなに注意なのだ！</b> この問題で、きみは前に${traps.map(([k,t])=>`<b>${esc(t.lab)}</b>（${t.n}回）`).join('、')}のまちがいをしているのだ。<br>💡 ${esc(SKN[p.g][3])}<br><small>このわなを3回つづけてよけたら「わな卒業」なのだ！（いま ${Math.min(...traps.map(([k,t])=>t.ok))}/3）</small></div>`:'';
-  $('view').innerHTML=stepsBar()+meet+trapMsg+`<div class="card"><div class="qtag"><span>${p.flip&&!p.twin?`🔄 ひっくり返し特訓 ${p.flip}/${FLIPN}　`:''}${p.vb&&!p.twin?`🧱 体積の土台 ${p.vb}/${VBN}　`:''}${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div>${p.pic||''}</div>
+  $('view').innerHTML=stepsBar()+preBar()+meet+trapMsg+`<div class="card"><div class="qtag"><span>${p.flip&&!p.twin?`🔄 ひっくり返し特訓 ${p.flip}/${FLIPN}　`:''}${p.vb&&!p.twin?`🧱 体積の土台 ${p.vb}/${VBN}　`:''}${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div>${p.pic||''}</div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
    ${pneed?`<div class="fstep" id="prebox"><p>🪜 ステップ1：${esc(p.pre.t||'まず時間になおそう')}${p.pre.note?`<br><small style="color:#e0322b;font-weight:800">⚠ ${esc(p.pre.note)}</small>`:''}</p><div class="qtxt" style="font-size:19px">${fr(p.pre.q)}</div></div>`:''}
    ${eneed?`<div class="fstep ${pneed?'hide':''}" id="estep"><p>🔍 見当チェック：${esc(p.E.q)}</p><div class="fopts" style="grid-template-columns:1fr 1fr">${shuffle(p.E.o.map((t,v)=>[v,t])).map(([v,t])=>`<button data-e="${v}">${esc(t)}</button>`).join('')}</div><div id="emsg"></div></div>`:''}
@@ -2114,7 +2126,7 @@ function boss(){
   const s=S.sess,b=BOSS[DAYS[s.day-1].b];
   const lines=(mark)=>b[1].map((l,k)=>`<button class="ln${mark&&k===b[2]?' bad':''}${mark&&k===s.pickLine&&k!==b[2]?' badpick':''}" data-l="${k}"><span class="no">${k+1}</span><span>${fr(l[0])}${l[1]?`<span class="say">博士「${esc(l[1])}」</span>`:''}</span></button>`).join('');
   const render=(sayM,say,ctrl,mark,stamp)=>{
-    $('view').innerHTML=stepsBar()+hero(sayM,say)+`<div class="sheet ${s.bstage==='line'?'pick':''}"><span class="stamp ${stamp?'on':''}">${b[2]<0?'⭕':'❌'}</span><div class="qtag"><span>ボス：博士の答案</span></div><div class="qtxt" style="font-size:18px;padding-right:56px">${fr(b[0])}</div><div id="lines" style="margin-top:8px">${lines(mark)}</div></div><div id="ctrl">${ctrl}</div>`;
+    $('view').innerHTML=stepsBar()+(vpre()?`<div class="vpre${vpre()}">`:'<div>')+hero(sayM,preG(say))+'</div>'+`<div class="sheet ${s.bstage==='line'?'pick':''}"><span class="stamp ${stamp?'on':''}">${b[2]<0?'⭕':'❌'}</span><div class="qtag"><span>ボス：博士の答案</span></div><div class="qtxt" style="font-size:18px;padding-right:56px">${fr(b[0])}</div><div id="lines" style="margin-top:8px">${lines(mark)}</div></div><div id="ctrl">${ctrl}</div>`;
     window.scrollTo(0,0);
   };
   const js=TOMO.filter(t=>joined(t)&&!away(t)),buddy=js.length?pk(js):null;
