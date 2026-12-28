@@ -214,6 +214,14 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 @keyframes vmg{0%{transform:translate(0,0);filter:hue-rotate(0)}33%{transform:translate(-3px,2px);filter:hue-rotate(120deg) contrast(1.6)}66%{transform:translate(3px,-2px);filter:hue-rotate(240deg) saturate(3)}}
 .vmsick .bubble{font-family:monospace}
 .vmbar{display:flex;gap:4px;margin:6px 0}.vmbar i{flex:1;height:16px;border-radius:4px;background:#3a1010;border:2px solid #e0322b}.vmbar i.on{background:#2fd16d;border-color:#16794a;box-shadow:0 0 8px #2fd16d}
+body.vmdark{background:#120606}body.vmdark::after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,0,0,.05) 0 2px,transparent 2px 4px);animation:vscan 4s steps(8) infinite;z-index:50}
+@keyframes vscan{0%,85%{opacity:.6}88%{opacity:1;transform:translateY(3px)}92%{opacity:.3}100%{opacity:.6}}
+body.vmdark #ttl{color:#ff4d4d}body.vmdark .unit{color:#fff}body.vmdark .hero .bubble{background:#fff;}
+.vmcard{border:3px solid #e0322b;background:#fff8f6}
+.vgreen{background:#000;color:#39ff6a;font-family:monospace;text-align:center;padding:8px;border-radius:10px;margin:8px 0;text-shadow:0 0 6px #39ff6a;letter-spacing:1px}
+.vtaunt{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#000;color:#39ff6a;font-family:monospace;font-size:18px;padding:12px 18px;border:2px solid #39ff6a;border-radius:8px;z-index:9998;text-shadow:0 0 8px #39ff6a;animation:vtin 3.2s forwards;white-space:nowrap;pointer-events:none}
+@keyframes vtin{0%{opacity:0}10%{opacity:1}20%{opacity:.4}25%,85%{opacity:1}100%{opacity:0}}
+.vmgoal{border:3px solid #e0322b}.vmlow{animation:vmlow 1s infinite}@keyframes vmlow{50%{background:#ffd9d4;box-shadow:0 0 18px #e0322b}}
 .vpre1 .face{animation:vmf 9s infinite}.vpre2 .face{animation:vmf 3.5s infinite}
 @keyframes vmf{0%,90%{transform:none;filter:none}92%{transform:translate(-3px,1px);filter:hue-rotate(140deg) contrast(1.5)}95%{transform:translate(3px,-1px);filter:invert(1)}97%{transform:translate(-1px,0);filter:grayscale(1)}100%{transform:none;filter:none}}
 .vbug{position:fixed;inset:0;background:#000;color:#39ff6a;font-family:monospace;font-size:18px;line-height:1.9;padding:40px 24px;z-index:9999;white-space:pre-wrap;text-shadow:0 0 6px #39ff6a}
@@ -759,7 +767,7 @@ function gacha(msg){const g=gcS();MODE=null;$('ttl').textContent='ガバガチ�
   $('groll').onclick=()=>roll(false);if($('ggold'))$('ggold').onclick=()=>roll(true);
 }
 function gCard(c,isNew){return `<div class="gcard ${c[1]}">${isNew?'<span class="gnew">NEW!</span>':''}<span class="rb ${c[1]}">${GRL[c[1]]}</span><div class="ge">${c[2]}</div><div class="gn">${esc(c[3])}</div><div class="gs">${esc(c[4])}</div></div>`}
-function gSnd(k){try{const A=new (window.AudioContext||window.webkitAudioContext)();const seq={roll:[330,0,330,0,392,0,392],up:[523,659,784,1047],N:[523,659],R:[523,659,784],SR:[523,659,784,1047,784,1047],UR:[523,659,784,1047,1319,1568,1319,1568],SEC:[523,659,784,1047,1319,1568,2093,1568,2093,2637],W:[784,988,1175,1568,1175,1568,1976]}[k]||[];
+function gSnd(k){try{const A=window.__AC||(window.__AC=new (window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume();const seq={roll:[330,0,330,0,392,0,392],up:[523,659,784,1047],N:[523,659],R:[523,659,784],SR:[523,659,784,1047,784,1047],UR:[523,659,784,1047,1319,1568,1319,1568],SEC:[523,659,784,1047,1319,1568,2093,1568,2093,2637],W:[784,988,1175,1568,1175,1568,1976],vmalarm:[880,0,660,0,880,0,660,0,880,0,660],vmbad:[220,165,110],vmbeat:[98,0,98]}[k]||[];
   seq.forEach((f,j)=>{if(!f)return;const o=A.createOscillator(),g=A.createGain();o.type=k==='roll'?'triangle':'square';o.frequency.value=f;const t=A.currentTime+j*.11;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+.11)})}catch(_){}}
 function gainXP(n,why){n=Math.round(n||0);if(n<=0)return;
   const a=lvOf(S.xp)[0];S.xp=(S.xp||0)+n;const L=dlog();L.xp=(L.xp||0)+n;save();
@@ -1637,55 +1645,69 @@ function winCard(L){if(!isWin())return '';const e=wEv(),d=WEVD[e],am=Math.floor(
    <p class="sub" style="margin:0 0 8px">1日2回、30分ずつ。算数・国語・英単語、なにをやっても時間に入るよ。1回目のあとは30分以上休けいしてから2回目（休けい中は時間に入らないよ）。国語は1日1題。</p>
    ${d?`<div style="background:#fff;border-radius:12px;padding:10px;border:2px dashed #3d8bff"><b>${d[0]} 今日のイベント：${esc(d[1])}</b><p style="margin:4px 0 8px">${esc(d[2])}</p>${d[3]?`<button class="big" id="wgo">${d[3]}</button>`:''}${(S.ta&&S.ta.best)?`<p class="sub" style="margin:6px 0 0">⏱ タイムアタック自己ベスト：${S.ta.best}問</p>`:''}</div>`:''}</div>`}
 function winAct(a){if(a==='ta')return taStart();if(a==='trap')return huntStart();if(a==='year')return yearView();if(a==='kuji')return omikuji();if(a==='final'){S.testOpen=today();save();return testStart()}}
-/* ---- 大みそか緊急ミッション：ガバ博士を救え（12/31） ---- */
+/* ---- 大みそか緊急ミッション：ガバ博士を救え（12/31）— 小6向け「少しこわい」版 ---- */
 const VMD='2026-12-31',VMN=10,VMT=600;let VM=null;
 const vmNeed=()=>today()===VMD&&!(S.vm&&S.vm.done)&&!isRest();
-// 前ぶれ：12/29 ちょっと変 → 12/30 かなり変 → 12/31 緊急ミッション
+// 前ぶれ：12/29 なにかがおかしい → 12/30 侵入される → 12/31 緊急ミッション
 const vpre=()=>({'2026-12-29':1,'2026-12-30':2}[today()]||0);
-const preG=t=>{const lv=vpre();if(!lv||typeof t!=='string')return t;if(lv===1)return Math.random()<.15?t.replace('のだ','の…だ'):t;return Math.random()<.4?vmGl(t):t};
-const preHome=(L)=>{const lv=vpre();if(lv===1)return pk(['<br><span class="sub">…ん？今、ワシの中で「ピッ」って音がしたのだ。気のせいなのだ。</span>','<br><span class="sub">…あれ？ネジが1本ゆるんでる気がするのだ。まあいいのだ。</span>','<br><span class="sub">ワシ、さっき一しゅん、目の前がまっくらになったのだ。…ねぶそくなのだ？</span>']);
-  if(lv===2)return (S.vbug30?'<br><span style="font-family:monospace;color:#e0322b">…ザ…ザザッ…</span> い、今の黒い画面…なんだったのだ…？ ワシ、なにも見てないのだ…！ だ、だいじょうぶなのだ…たぶん…':'<br><span style="font-family:monospace;color:#e0322b">…ザ…ザザッ…</span> あれ？ワシ、なんだか体の調子が…。ワシの中に、知らないプログラムが…いや、なんでもないのだ！');return ''};
-const preBar=()=>{const lv=vpre(),r=Math.random();if(lv===1&&r<.08)return '<p class="sub" style="text-align:center;font-family:monospace;margin:2px 0">…ピッ…（ガバ博士の通信が一しゅん とぎれた）</p>';if(lv===2&&r<.3)return `<p style="text-align:center;font-family:monospace;color:#e0322b;margin:2px 0">${pk(['…ザ…ザザッ… ガバ博士の通信がみだれているのだ','▓▓ ……ワシの声、きこえてるのだ…？ ▓▓','…ピー…ガガッ… ワシ、ちょっと頭がいたいのだ…'])}</p>`;return ''};
-function vbugShow(){if(S.vbug30)return;S.vbug30=1;save();const d=document.createElement('div');d.className='vbug';document.body.appendChild(d);
-  const txt='▓▓▓▓▓▓▓▓▓▓▓▓\n\n……ミツケタ。\n\nワタシハ　バグラー。\n\nコノ「ガバハカセ」トイウ　プログラム……\nナカナカ　オイシソウダ。\n\nアシタ　イタダク。\n\nジャマヲ　スルナ。\n\n▓▓▓▓▓▓▓▓▓▓▓▓';let i=0;
-  const iv=setInterval(()=>{i++;d.textContent=txt.slice(0,i);if(i>=txt.length){clearInterval(iv);d.textContent+='\n\n（タップでとじる）';d.onclick=()=>{d.remove();home()}}},70)}
-const vmGl=t=>t.replace(/のだ/g,()=>Math.random()<.5?'の…ダ':'のだ').replace(/。/g,()=>pk(['…ザザッ…','。','…ピー…']));
-const vmFace=(ok,txt)=>`<div class="${ok<VMN-2?'vmsick':''}" style="filter:grayscale(${Math.max(0,1-ok/VMN).toFixed(2)})">${hero(ok>=VMN-2?'doya':'shock',ok<VMN-2?vmGl(txt):txt)}</div>`;
+const preG=t=>{const lv=vpre();if(!lv||typeof t!=='string')return t;if(lv===1)return Math.random()<.2?t.replace('のだ','の…だ'):t;return Math.random()<.45?vmGl(t):t};
+const preHome=(L)=>{const lv=vpre();
+  if(lv===1)return pk(['<br><span class="sub">…ん？ さっきから、ワシのメモリの中で だれかの足音みたいな音がするのだ。…気のせいなのだ。</span>','<br><span class="sub">…へんなのだ。きのうの記憶の一部が、読めなくなってるのだ。こわれたファイルが1こ…いや、3こ…ふえてるのだ。</span>','<br><span class="sub">…今、画面のむこうで だれかが ワシを見てた気がするのだ。…きみじゃないのだ？</span>']);
+  if(lv===2)return S.vbug30?'<br><span style="font-family:monospace;color:#e0322b">…ザ…ザザッ…</span> <b>…見たのだ？ さっきの黒い画面。</b> あいつは ワシの中にいるのだ。ワシの記憶を、少しずつ食べてるのだ…。<b>あした、もしワシの様子がおかしかったら…たのむのだ。</b>'
+    :'<br><span style="font-family:monospace;color:#e0322b">…ザ…ザザッ…</span> ワシの中に、ワシのものじゃないプログラムが ふえてるのだ。けしても、けしても、もどってくるのだ…。<b>…だいじょうぶ。きみは なにも心配しなくていいのだ。</b>';return ''};
+const preBar=()=>{const lv=vpre(),r=Math.random();if(lv===1&&r<.1)return '<p class="sub" style="text-align:center;font-family:monospace;margin:2px 0">…ピッ…（ガバ博士の通信が一しゅん とぎれた）</p>';
+  if(lv===2&&r<.35)return `<p style="text-align:center;font-family:monospace;color:#e0322b;margin:2px 0">${pk(['…ザ…ザザッ… ガバ博士の通信がみだれている','▓▓ ……きみ、まだそこにいるのだ…？ ▓▓','…ピー…ガガッ… ワシの頭の中で、だれかがわらってるのだ…','▓▓ ミツケタ ミツケタ ミツケタ ▓▓','…ザザッ… ワシの名前…なんだったのだ…？ …あ、ガバ博士なのだ。だいじょうぶなのだ…'])}</p>`;return ''};
+function vbugShow(){if(S.vbug30)return;S.vbug30=1;save();const d=document.createElement('div');d.className='vbug';document.body.appendChild(d);gSnd('vmalarm');
+  const txt='▓▓▓▓▓▓▓▓▓▓▓▓\n\n……ミツケタ。\n\nワタシハ　バグラー。\nプログラムヲ　タベル　ウイルス。\n\nコノ「ガバハカセ」トイウ　プログラム……\nキオクヲ　スコシ　タベタ。\nナカナカ　ウマイ。\n\nアシタ　ノコリヲ　ゼンブ　タベル。\nソウシタラ　コイツハ　キエル。\nモウ　ニドト　モドラナイ。\n\nジャマヲ　スルナ。\n\n…………オマエ　ガ　「デシ」カ。\n\n▓▓▓▓▓▓▓▓▓▓▓▓';let i=0;
+  const iv=setInterval(()=>{i++;d.textContent=txt.slice(0,i);if(i>=txt.length){clearInterval(iv);d.textContent+='\n\n（タップでとじる）';d.onclick=()=>{d.remove();home()}}},75)}
+const vmGl=t=>t.replace(/のだ/g,()=>Math.random()<.5?'の…ダ':'のだ').replace(/。/g,()=>pk(['…ザザッ…','。','…ピー…','…']));
+const vmFace=(ok,txt)=>`<div class="${ok<VMN-2?'vmsick':''}" style="filter:grayscale(${Math.max(0,1-ok/VMN).toFixed(2)}) ${ok<3?'brightness(.8)':''}">${hero(ok>=VMN-2?'doya':'shock',ok<VMN-2?vmGl(txt):txt)}</div>`;
 function vmPool(){const ex=['vol0','volU','neg2','neg3','frd1','rat2'].filter(x=>GEN[x]&&!(S.sk&&S.sk[x]&&S.sk[x].state==='weak'));return [...new Set(taPool().concat(ex))]}
-function vmIntro(){MODE=null;VM=null;$('ttl').textContent='⚠ 緊急事態';$('timer').classList.add('hide');$('homeBtn').classList.add('hide');const v=S.vm||{};
-  $('view').innerHTML=`<div class="vmw">⚠ WARNING ⚠ ウイルス感染 ⚠</div>`+vmFace(v.ok||0,'き、きみ…か…。ワシは今、ウイルス「バグラー」に…やられてしまったのだ。')+
-   `<div class="card" style="border:3px solid #e0322b"><p style="margin:0 0 6px">ワシのプログラムが、どんどん こわされていくのだ…。<b>あと${Math.ceil((v.left??VMT)/60)}分で、ワシは消えて、二度ともどってこれなくなる</b>のだ…。</p>
-   <p style="margin:0 0 6px">でも…きみが<b>算数の問題を${VMN}問正解</b>すると、その答えが<b>ワクチン</b>になるのだ…！</p><p style="margin:0"><b>たのむ…ワシを…たすけてほしいのだ…</b></p></div>
+const vmDark=on=>document.body.classList.toggle('vmdark',!!on);
+let vmTauntT=0;
+function vmTaunt(t){const el=document.createElement('div');el.className='vtaunt';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
+function vmIntro(){MODE=null;VM=null;vmDark(1);$('ttl').textContent='⚠ 緊急事態';$('timer').classList.add('hide');$('homeBtn').classList.add('hide');const v=S.vm||{};
+  $('view').innerHTML=`<div class="vmw">⚠ WARNING ⚠ システム侵食 ${v.left!=null?Math.round(100-v.left/VMT*100):37}% ⚠</div>`+vmFace(v.ok||0,'……きみ……か。……よかった……来てくれたのだ。')+
+   `<div class="card vmcard"><p style="margin:0 0 8px">ワシは今……<b>ウイルス「バグラー」に、中から食べられている</b>のだ。</p>
+   <p style="margin:0 0 8px">記憶が……どんどん消えていくのだ。きみと最初に会った日のことも……もう、半分しか思い出せないのだ。</p>
+   <p style="margin:0 0 8px"><b>あと${Math.ceil((v.left??VMT)/60)}分で、ワシは全部食べられて……消える。二度と、もどってこれない。</b></p>
+   <p style="margin:0 0 8px">でも……きみが<b>算数を${VMN}問正解</b>すれば、その答えがワクチンになるのだ。ワシには、もう自分で計算する力がのこってないのだ……。</p>
+   <p style="margin:0;font-size:17px"><b>……おねがいなのだ。ワシを、たすけてくれ。</b></p></div>
+   <div class="vgreen">▓ ムダダ。コドモ ニ ナニガ デキル。▓</div>
    <div class="card"><p class="sub" style="margin:0;line-height:1.8">🛡 ${VMN}問正解でワクチン完成<br>⏱ 制限時間 ${VMT/60}分（アプリをとじると時間は止まる）<br>☠ まちがえるとウイルスがふえて −15秒<br>⏭ わからない問題はパスしてOK</p></div>
-   <button class="big" id="vmgo" style="background:#e0322b;color:#fff;border-color:#7a0f0b">🛡 ${v.left!=null?'つづきから！ガバ博士を助ける':'ガバ博士を助ける！'}</button>`;
+   <button class="big" id="vmgo" style="background:#e0322b;color:#fff;border-color:#7a0f0b">🛡 ${v.left!=null?'もどってきた！ つづきから助ける':'ガバ博士を助ける'}</button>`;
   $('vmgo').onclick=vmStart;window.scrollTo(0,0)}
-function vmStart(){S.vm=S.vm||{left:VMT,ok:0,ng:0,ext:0};save();MODE='math';VM={pool:vmPool(),p:null,buf:''};MINI=VM;$('timer').classList.remove('hide');lastAct=Date.now();tick();vmNext()}
+function vmStart(){vmDark(1);S.vm=S.vm||{left:VMT,ok:0,ng:0,ext:0};save();MODE='math';VM={pool:vmPool(),p:null,buf:''};MINI=VM;$('timer').classList.remove('hide');$('homeBtn').classList.add('hide');lastAct=Date.now();tick();vmTauntT=0;vmNext()}
 function vmNext(){if(!VM)return;const g=pk(VM.pool);VM.p={g,...GEN[g]()};VM.buf='';vmDraw()}
-function vmDraw(fb,shake){const p=VM.p,v=S.vm;const lines=['たのむ…のだ…。','ザザッ…まだ…がんばれるのだ…','少し…体が…うごくのだ…！','少し…体が…うごくのだ…！','力が…もどってきたのだ！','力が…もどってきたのだ！','いいぞ！ウイルスがよわってるのだ！','いいぞ！ウイルスがよわってるのだ！','あと少しなのだ！！がんばるのだ！！','あと1問なのだ！！たのむのだ！！'];
+const VML=['……体が……つめたいのだ……。','……きみの声……とおくに きこえるのだ……。','……少し……あたたかくなってきたのだ……。','……そうだ……ワシは……ガバ博士なのだ……思い出してきたのだ……！','……記憶が……もどってきてるのだ……！','きみと会った日のこと……思い出したのだ！ がんばるのだ！','バグラーが……あせってるのだ！ もう少しなのだ！','いいぞ！ ワシの力が もどってきたのだ！','あと2問！！ たのむのだ！！','あと1問なのだ！！ きみなら できるのだ！！'];
+function vmDraw(fb,shake){const p=VM.p,v=S.vm;
   $('ttl').textContent='🛡 ガバ博士を救え';
-  $('view').innerHTML=`<div class="goal" style="border:3px solid #e0322b"><div class="gl"><span>☠ ワシが消えるまで <b style="font-size:24px;color:#e0322b" id="vml">${mmss(v.left)}</b></span><span>🛡 <b style="font-size:22px">${v.ok}</b>/${VMN}</span></div><div class="vmbar">${[...Array(VMN)].map((_,i)=>`<i class="${i<v.ok?'on':''}"></i>`).join('')}</div></div>`+
-   vmFace(v.ok,lines[Math.min(v.ok,9)])+`<div class="card ${shake?'vmshake':''}"><div class="qtxt">${fr(p.q)}</div></div>${fb||''}
+  $('view').innerHTML=`<div class="goal vmgoal ${v.left<=120?'vmlow':''}"><div class="gl"><span>☠ ガバ博士が消えるまで <b style="font-size:24px;color:#e0322b" id="vml">${mmss(v.left)}</b></span><span>🛡 <b style="font-size:22px">${v.ok}</b>/${VMN}</span></div><div class="vmbar">${[...Array(VMN)].map((_,i)=>`<i class="${i<v.ok?'on':''}"></i>`).join('')}</div></div>`+
+   vmFace(v.ok,VML[Math.min(v.ok,9)])+`<div class="card ${shake?'vmshake':''}"><div class="qtxt">${fr(p.q)}</div></div>${fb||''}
    <div class="ansrow"><div class="disp empty" id="vmd">ここに答え</div><span class="unit">${esc(p.unit||'')}</span></div>
    <div class="pad" id="vmp">${PADK(p).map(k=>`<button class="${'⌫/:.−'.includes(k)?'fn':''}" data-k="${k}">${k}</button>`).join('')}<button class="go" data-k="ok">こたえる</button></div>
    <button class="wide" id="vmsp" style="margin-top:8px;background:#fff">⏭ パス（この問題をとばす）</button>`;
   $('vmp').onclick=e=>{const b=e.target.closest('button');if(!b||!VM)return;lastAct=Date.now();const k=b.dataset.k;
     if(k==='ok'){if(!VM.buf)return;const u=parse(VM.buf);let ok=false;if(u){if(p.ans.t==='ratio')ok=u.t==='ratio'&&u.v[0]===p.ans.v[0]&&u.v[1]===p.ans.v[1];else ok=u.t==='num'&&Math.abs(u.v-p.ans.v)<1e-6}
-      if(ok){v.ok++;save();gSnd('R');if(v.ok>=VMN)return vmWin();vmNext()}
-      else{v.ng++;v.left=Math.max(1,v.left-15);save();const ans=p.ans.t==='ratio'?p.ans.v.join(':'):f(p.ans.v);VM.buf='';const g=p.g;VM.p={g,...GEN[g]()};vmDraw(`<div class="fb ng" style="margin:6px 0"><b>☠ ウイルスがふえた！ −15秒</b><br>さっきの答えは ${esc(ans)}${esc(p.unit||'')}</div>`,1)}return}
+      if(ok){v.ok++;save();gSnd('R');if(v.ok>=VMN)return vmWin();if(v.ok===5)vmTaunt('▓ ナゼダ……ナゼ　ジャマヲ　スル ▓');if(v.ok===8)vmTaunt('▓ ヤメロ……ヤメロ……！ ▓');vmNext()}
+      else{v.ng++;v.left=Math.max(1,v.left-15);save();gSnd('vmbad');vmTaunt(pk(['▓ ヒヒヒ……マチガエタ ▓','▓ ウイルス　ゾウショク ▓','▓ イタダキマス…… ▓']));const ans=p.ans.t==='ratio'?p.ans.v.join(':'):f(p.ans.v);VM.buf='';const g=p.g;VM.p={g,...GEN[g]()};vmDraw(`<div class="fb ng" style="margin:6px 0"><b>☠ ウイルスがふえた −15秒</b><br>さっきの答えは ${esc(ans)}${esc(p.unit||'')}</div>`,1)}return}
     if(k==='⌫')VM.buf=VM.buf.slice(0,-1);else if(VM.buf.length<12)VM.buf+=k;const d=$('vmd');d.className='disp'+(VM.buf?'':' empty');d.textContent=VM.buf||'ここに答え'};
   $('vmsp').onclick=()=>{lastAct=Date.now();vmNext()};window.scrollTo(0,0)}
-setInterval(()=>{if(!VM||!S.vm||document.visibilityState==='hidden')return;S.vm.left--;const e=$('vml');if(e)e.textContent=mmss(Math.max(0,S.vm.left));if(S.vm.left%5===0)save();if(S.vm.left<=0)vmOut()},1000);
+setInterval(()=>{if(!VM||!S.vm||document.visibilityState==='hidden')return;S.vm.left--;vmTauntT++;const e=$('vml');if(e)e.textContent=mmss(Math.max(0,S.vm.left));if(S.vm.left%5===0)save();
+  if(vmTauntT%40===0)vmTaunt(pk(['▓ アト '+Math.ceil(S.vm.left/60)+'プン…… ▓','▓ キオク　オイシイ ▓','▓ ムダダ　ムダダ ▓','▓ モウスグ　キエル ▓']));
+  if(S.vm.left<=60&&S.vm.left%2===0)gSnd('vmbeat');if(S.vm.left===120){const g=document.querySelector('.vmgoal');if(g)g.classList.add('vmlow')}
+  if(S.vm.left<=0)vmOut()},1000);
 function vmOut(){const v=S.vm;VM=null;MINI=null;
-  if(!v.ext){v.ext=1;v.left=300;save();MODE=null;$('view').innerHTML=`<div class="vmw">☠ 時間切れ… ☠</div>`+vmFace(0,'…ワシの…さいごの力で…5分だけ…時間をかせいだのだ…。これが…ほんとうに…さいごなのだ…')+
-    `<button class="big" id="vmc" style="background:#e0322b;color:#fff">🛡 まだあきらめない！</button>`;$('vmc').onclick=vmStart;return}
-  MODE=null;$('view').innerHTML=`<div class="card" style="background:#000;color:#fff;text-align:center;min-height:200px;display:flex;align-items:center;justify-content:center;font-size:22px">………</div>`;
-  setTimeout(()=>vmWin(1),3500)}
-function vmWin(late){const v=S.vm;VM=null;MINI=null;MODE=null;v.done=1;const g=gcS();const isNew=!g.own.ev1;g.own.ev1=(g.own.ev1||0)+1;g.gold=(g.gold||0)+1;const L=dlog();L.vm={ok:v.ok,ng:v.ng,left:Math.max(0,v.left),ext:v.ext,late:!!late};save();gainXP(100,'ガバ博士救出');
+  if(!v.ext){v.ext=1;v.left=300;save();MODE=null;$('view').innerHTML=`<div class="vmw">☠ 時間切れ ☠</div>`+vmFace(0,'……ワシの……のこりの力を……ぜんぶ使って……5分だけ……時間をつくったのだ……。もう……声も……出ないのだ……。……でも……きみを……信じてるのだ……。')+
+    `<div class="vgreen">▓ シブトイ　ヤツダ ▓</div><button class="big" id="vmc" style="background:#e0322b;color:#fff">🛡 まだあきらめない</button>`;$('vmc').onclick=vmStart;return}
+  MODE=null;$('view').innerHTML=`<div class="card" style="background:#000;color:#fff;text-align:center;min-height:240px;display:flex;align-items:center;justify-content:center;font-size:20px;border-color:#000" id="vmblk">……………</div>`;
+  setTimeout(()=>{const b=$('vmblk');if(b)b.textContent='……………ピッ'},2500);setTimeout(()=>vmWin(1),5000)}
+function vmWin(late){const v=S.vm;VM=null;MINI=null;MODE=null;v.done=1;vmDark(0);const g=gcS();const isNew=!g.own.ev1;g.own.ev1=(g.own.ev1||0)+1;g.gold=(g.gold||0)+1;const L=dlog();L.vm={ok:v.ok,ng:v.ng,left:Math.max(0,v.left),ext:v.ext,late:!!late};save();gainXP(100,'ガバ博士救出');
   $('ttl').textContent='🛡 ミッション完了';$('timer').classList.add('hide');$('homeBtn').classList.remove('hide');
-  $('view').innerHTML=hero('king',late?'……きこえる……きみの声が……。きみが さいごまで あきらめずに といた答えが……ワシのバックアップに とどいていたのだ……！ ワシは……もどってこれたのだ！！':'……ここは……？ ワシ……消えてないのだ……！ きみが……助けてくれたのか……！！')+
-   `<div class="card" style="line-height:1.9"><p style="margin:0">ありがとうなのだ。きみが いっしょうけんめい といてくれた答えが、ぜんぶワクチンになって、ウイルスをやっつけてくれたのだ。</p><p style="margin:8px 0 0">ワシは、きみみたいな<b>やさしい弟子</b>をもって、しあわせ者なのだ。来年も、いっしょにがんばるのだ！</p></div>`+
+  $('view').innerHTML=`<div class="vgreen" style="opacity:.8">▓ バカナ…… コドモ ニ…… ▓ ……（バグラーは消えた）</div>`+hero('king',late?'……きこえる……きみの声が……。ワシの中に、きみが さいごまで といた答えが のこっていたのだ。それが ワクチンになったのだ……。ワシは……もどってこれたのだ……！':'……ここは……？ ……ワシ……消えてない……。記憶も……ぜんぶ もどってるのだ……。きみが……助けてくれたのか……！！')+
+   `<div class="card" style="line-height:1.9"><p style="margin:0">……ほんとうに、こわかったのだ。だんだん記憶が消えていって、きみの顔も思い出せなくなりそうだったのだ。</p><p style="margin:8px 0 0">でも、きみが1問とくたびに、あったかい光が入ってきたのだ。<b>きみの答えが、ワシの命をつないでくれたのだ。</b></p><p style="margin:8px 0 0">……ありがとうなのだ。ワシは、きみの先生だけど……今日は、きみがワシのヒーローなのだ。来年も、いっしょにがんばるのだ。</p></div>`+
    gCard(GC.find(c=>c[0]==='ev1'),isNew)+`<p style="text-align:center;font-weight:800">🌟 ゴールデンチケット +1 ／ +100 EXP</p><button class="big" id="vmh">ホームへ（今年さいごのイベントへ）</button>`;
-  $('vmh').onclick=home;setTimeout(()=>party('🛡 ガバ博士 ふっかつ！！'),400);gSnd('UR')}
+  $('vmh').onclick=home;setTimeout(()=>party('🛡 ガバ博士 ふっかつ！！'),600);gSnd('UR')}
 /* ---- タイムアタック（3分） ---- */
 let TA=null;
 function taPool(){const Q=['w60','jik1','jik2','spd1','spd2','spd3','rat1','rat4','neg1'];const ok=Q.filter(x=>GEN[x]&&!(S.sk&&S.sk[x]&&S.sk[x].state==='weak'));return ok.length>=3?ok:Q.filter(x=>GEN[x])}
