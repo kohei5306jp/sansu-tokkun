@@ -21,6 +21,7 @@ button:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
 .sm{background:#fff;border-radius:23px;min-height:46px;padding:0 18px;font-weight:900;flex:none}
 .btn{background:var(--red);color:#fff;border-radius:20px;min-height:62px;padding:8px 22px;font:400 23px/1.2 var(--T);box-shadow:0 6px 0 #99001f}
 .btn.k{background:var(--ink);box-shadow:0 6px 0 #6b5660}.btn.w{background:#fff;color:var(--ink);box-shadow:0 6px 0 #f3a3bc}
+.ln{display:grid;place-items:center;text-decoration:none;font-size:18px;min-height:52px}
 .btn:active{transform:translateY(5px);box-shadow:0 1px 0 #0004}
 .btn:disabled{opacity:.4}
 .say{display:flex;align-items:center;gap:10px;flex:none}.say>svg{width:74px;flex:none}
@@ -81,6 +82,8 @@ button:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
 textarea,input{font:inherit;font-size:18px;width:100%;border:3px solid var(--hot);border-radius:14px;padding:10px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 .big{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:400 clamp(40px,11vmin,84px)/1 var(--T);color:var(--red);-webkit-text-stroke:10px #fff;paint-order:stroke fill;animation:bg .9s forwards;z-index:9}
 @keyframes bg{0%{transform:scale(.3)}30%{transform:scale(1.15)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@media(max-height:740px) and (orientation:portrait){.fg svg.f{inset:4px 76px 4px 4px;width:calc(100% - 80px);height:calc(100% - 8px)}.fg .tl{left:auto;right:5px;top:5px;bottom:5px;width:70px;flex-direction:column;gap:4px;justify-content:center}.tl button{min-height:0;flex:0 1 38px;padding:0 4px;font-size:13px}.fg .nt{inset:0 76px 0 0}}
+@media(max-height:640px) and (orientation:portrait){.q{padding:8px 12px;font-size:17px;line-height:1.4}.kp button{min-height:42px}.box output{height:44px;font-size:30px}.fb{padding:4px 8px;font-size:15px;line-height:1.4}.fb .say>svg{width:42px}.fb .btn{min-height:46px}.ch button{min-height:52px}.ch.one button{min-height:42px;font-size:16px}#app{gap:7px}.qz{gap:7px}.btn{min-height:52px}}
 @media(orientation:landscape) and (min-width:640px){
  .qz{grid-template:auto minmax(0,1fr)/minmax(0,1.5fr) minmax(250px,1fr);grid-template-areas:"q a" "f a"}.an{justify-content:center}
  .bd2 .tag{position:absolute;left:0;top:0}
@@ -312,7 +315,7 @@ function finish(v){const s=S.ses,m=s.r.filter(x=>x.g===s.g&&!x.gb&&!x.re),ok=m.f
  S.les.push({d:day(),g:s.g,lv:s.lv,ok,n:m.length,all:s.r.filter(x=>x.f).length,t:s.r.length,s:s.sec,sg:S.sign.r});const fan=S.fan-s.fan0;S.ses=null;
  const left=IT.filter(i=>!owned().includes(i[0])),td=S.les.filter(x=>x.d===day()).length;save();sfx('win');
  const mv=MV[Math.min(MV.length,4+S.les.length)-1],newM=4+S.les.length<=MV.length;
- A.innerHTML=`<div class="hm grow"><div class="stage">${show(S.o,'wink')}</div><div class="side"><div style="text-align:center"><h1 style="font:400 28px/1.3 var(--T)">レッスン おわり！</h1><p>ファンが <b>${fan}人</b> ふえた！<br>サインは「${S.sign.r}」！${up?`<br>${up}`:''}${newM?`<br>あたらしい ダンス「${mv[0]}」を おぼえた！`:''}</p><div>${stars(k.c)}</div></div><button class="btn" id="n">${left.length&&td<=2?'ごほうびの いしょうを えらぶ':'ライブを する'}</button><button class="sm" id="h">おわる</button></div></div>`;
+ A.innerHTML=`<div class="hm grow"><div class="stage">${show(S.o,'wink')}</div><div class="side"><div style="text-align:center"><h1 style="font:400 28px/1.3 var(--T)">レッスン おわり！</h1><p>ファンが <b>${fan}人</b> ふえた！<br>サインは「${S.sign.r}」！${up?`<br>${up}`:''}${newM?`<br>あたらしい ダンス「${mv[0]}」を おぼえた！`:''}</p><div>${stars(k.c)}</div></div><button class="btn" id="n">${left.length&&td<=2?'ごほうびの いしょうを えらぶ':'ライブを する'}</button><a class="btn w ln" target="_blank" rel="noopener" href="${toLine(kekka(up))}">おうちの人に LINEで おくる</a><button class="sm" id="h">おわる</button></div></div>`;
  $('h').onclick=home;$('n').onclick=()=>left.length&&td<=2?gift(left):choreo()}
 function gift(left){const c=mix(left).slice(0,3);A.innerHTML=`<div class="top"><h1>どれか 1つ、プレゼント！</h1></div>${say('','ワシの えらんだ いしょう なのだ！ どれが すき？')}<div class="grow row" style="align-items:center">${c.map(i=>`<button class="cd" data-i="${i[0]}" style="padding:14px 4px;font-size:16px"><div class="stage" style="aspect-ratio:3/4;border-radius:14px;margin-bottom:8px">${show({...S.o,[i[1]]:i[0]})}</div>${i[2]}</button>`).join('')}</div>`;
  A.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=ITM[b.dataset.i];S.own.push(i[0]);S.o[i[1]]=i[0];save();sfx('win');A.innerHTML=`<div class="stage grow">${show(S.o,'wink')}<div class="tag"><b>${i[2]}</b><br>を もらった！</div></div><div class="row"><button class="btn w" id="h">ホーム</button><button class="btn" id="l">これで ライブ！</button></div>`;$('h').onclick=home;$('l').onclick=choreo})}
@@ -360,6 +363,15 @@ function live(){stopLive();const s=SONGS[S.song]||SONGS[0],sp=60/s.bpm,TOT=68;co
  stopLive=()=>{cancelAnimationFrame(raf);clearInterval(tm);stopLive=()=>{}};$('ed').onclick=choreo}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&AC)AC.suspend();else if(AC)AC.resume()});
 
+/* ===== LINE ===== */
+const toLine=t=>'https://line.me/R/share?text='+encodeURIComponent(t);
+function kekka(up){const x=S.les[S.les.length-1];return `🎤 ガバPのアイドルレッスン\n${S.name}、レッスンおわったよ！\n「${skn(x.g)}」レベル${x.lv}：一発正解 ${x.ok}/${x.n}\nサイン：${x.sg}\nファン：${S.fan}人\n${up?up.replace(/ /g,'')+'\n':''}\n${report()}`}
+const enc=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const base=()=>/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://kohei5306jp.github.io/sansu-tokkun/idol/';
+function remote(){document.title='ガバPに伝言をたのむ';A.innerHTML=`<div class="top"><h1>ガバPに 伝言をたのむ</h1></div><div class="grow scr"><div class="pa">${say('','おうちの人からの伝言を、ワシがとどけるのだ！')}<p style="margin:12px 0 6px">伝言（60字まで・ひらがながおすすめ）</p><textarea id="mt" rows="3" maxlength="60"></textarea><div class="row" style="flex-wrap:wrap;margin:8px 0">${['きょうも がんばったね！','サイン、とっても きれいだったよ！','こんど ライブを みせてね！'].map(t=>`<button class="sm" data-p="1" style="background:var(--pk);flex:none">${t}</button>`).join('')}</div><button class="btn" id="mk" style="width:100%">LINEで送る準備をする</button><div id="mo" style="margin-top:12px"></div></div></div>`;
+ A.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('mt').value=b.textContent});$('mk').onclick=()=>{const t=$('mt').value.trim();if(!t){$('mo').textContent='伝言を入れてください';return}$('mo').innerHTML=`<a class="btn ln" target="_blank" rel="noopener" href="${toLine('🎤 ガバPから おてがみ なのだ！ タップしてね\n'+base()+'?openExternalBrowser=1#m-'+enc(t))}">LINEで送る</a><p style="margin-top:10px">子どもがリンクをタップすると、アプリでガバPが伝えます。</p>`}}
+function letter(t){A.innerHTML=`<div class="mid grow"><h2>おてがみが とどいたのだ！</h2><div style="width:120px">${gaba('')}</div><div class="pa" style="font-size:24px;width:min(100%,520px)">${esc(t)}</div><button class="btn" id="ok">よんだよ！</button></div>`;$('ok').onclick=()=>{sfx('win');S.name?home():nameP()}}
+
 /* ===== おうちの人 ===== */
 function gate(){const a=ri(12,19),b=ri(3,8);top_('おうちの人へ');add(`<div class="mid grow"><h2>${a} × ${b} ＝ ？</h2><input id="ga" inputmode="numeric" style="max-width:200px;text-align:center" autocomplete="off"><button class="btn" id="gk">ひらく</button></div>`);$('gk').onclick=()=>{if(+$('ga').value===a*b)papa();else $('ga').value=''}}
 function stat(g){const L=S.log.filter(x=>x.g===g).slice(-20);return {n:L.length,ok:L.filter(x=>x.ok).length,tr:L.filter(x=>x.tr).length}}
@@ -371,7 +383,8 @@ function papa(){top_('おうちの人へ');const all=SK.map(s=>s[0]).concat(['m1
  <div class="pa"><h3>なまえの変更</h3><input id="n2" maxlength="8" value="${nm()}" style="margin:6px 0"><button class="sm" id="ns" style="background:var(--pk)">変更する</button></div></div>`);
  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('rp').value)}catch(e){$('rp').select();try{document.execCommand('copy')}catch(_){}}$('cm').textContent='コピーしました'};$('ns').onclick=()=>{S.name=$('n2').value.trim()||'アイドル';save();home()}}
 window.__t={G,CALC,MV,S,mk,quiz,live,sign,IT};
-S.name?home():nameP();
+function boot(){const h=location.hash;if(h==='#papa')return remote();if(h.startsWith('#m-')){let t='';try{t=dec(h.slice(3)).slice(0,60)}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}if(t)return letter(t)}S.name?home():nameP()}
+addEventListener('hashchange',()=>{if(/^#(papa|m-)/.test(location.hash)){stopLive();save();boot()}});boot();
 }
 </script>
 </body>
