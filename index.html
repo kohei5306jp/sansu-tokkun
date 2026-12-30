@@ -957,7 +957,7 @@ function eGateView(){const L=dlog();$('view').innerHTML=eHead()+hero('doya',`英
   $('egm').onclick=()=>{MODE=null;home()};$('egh').onclick=home}
 function eStart(){
   MODE='eng';const ses=S.eses&&S.eses.date===today()?S.eses:{date:today(),q:dueWords().slice(0,40),intro:[],log:[]};
-  if(!S.eses||S.eses.date!==today()){const nd=E().nd[today()]||0;if(nd<ENEW)ses.intro=nextNew(ENEW-nd);const ph=shuffle(EPH.map((x,i)=>'#ph:'+i)).slice(0,3).concat(shuffle(WOI.map(i=>'#wo:'+i)).slice(0,2));ph.forEach((id,k)=>ses.q.splice(Math.min(ses.q.length,3+k*5),0,id))}
+  if(!S.eses||S.eses.date!==today()){const nd=E().nd[today()]||0;if(nd<ENEW)ses.intro=nextNew(ENEW-nd);const ph=shuffle(EPH.map((x,i)=>'#ph:'+i)).slice(0,3).concat(shuffle(WOI.map(i=>'#wo:'+i)).slice(0,2)).concat(SPOK?shuffle(SPI.map(i=>'#sp:'+i)).slice(0,2):[]);ph.forEach((id,k)=>ses.q.splice(Math.min(ses.q.length,3+k*5),0,id))}
   S.eses=ses;save();eNext();
 }
 function eHead(){const L=dlog(),sec=L.secE||0;return `<div class="goal"><div class="gl"><span>今日の英単語</span><span><span class="gnow">${Math.floor(sec/60)}</span> / ${GE/60}分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,sec/GE*100)}%"></i></div></div>`}
@@ -974,9 +974,11 @@ function eNext(){
    ${more?'<button class="big" id="emore">🆕 新しい単語をもう5こ</button>':''}
    <button class="wide" id="eph" style="margin-top:8px">🎧 リスニングチャレンジ（フレーズ10問）</button>
    <button class="wide" id="ewo" style="margin-top:8px">🧩 ならべかえチャレンジ（文を5問）</button>
+   ${SPOK?'<button class="wide" id="esp" style="margin-top:8px">🎤 スピーキング道場（5文）</button>':''}
    <button class="wide" id="erev" style="margin-top:8px">🔁 おさらい（覚えた単語からランダム）</button>
    <button class="wide" id="ehome" style="margin-top:8px">ホームへ</button>`;
   if($('emore'))$('emore').onclick=()=>{ses.intro=nextNew(5);save();eNext()};
+  if($('esp'))$('esp').onclick=()=>{const B=S.spBest||{};ses.q=shuffle(SPI.map(i=>'#sp:'+i)).sort((a,b)=>(B[+a.slice(4)]||0)-(B[+b.slice(4)]||0)).slice(0,5);ses.rev=true;save();eNext()};
   $('ewo').onclick=()=>{ses.q=shuffle(WOI.map(i=>'#wo:'+i)).slice(0,5);ses.rev=true;save();eNext()};
   $('eph').onclick=()=>{ses.q=shuffle(EPH.map((x,i)=>'#ph:'+i)).slice(0,10);ses.rev=true;save();eNext()};
   $('erev').onclick=()=>{const pool=Object.keys(E().w);ses.q=shuffle(pool).slice(0,10);ses.rev=true;save();eNext()};
@@ -1012,6 +1014,40 @@ function eWo(id){const i=+id.slice(4),[en,ja]=EPH[i],tok=en.replace(/[.?!,]/g,''
     $('efb').innerHTML=`<div class="fb ${first?'ok':'ng'}"><b>${first?'せいかい！':ok?'せいかい！（2回目）':'こうなるのだ！'}</b><br><span style="font-size:20px;font-weight:800">${esc(en)}</span><br><button id="esay" style="margin-top:6px">🔊 もう一回</button></div><button class="big" id="enx">つぎへ →</button>`;
     $('esay').onclick=()=>speak(en);$('enx').onclick=eNext};
   window.scrollTo(0,0)}
+/* ---- 🎤 スピーキング道場（12/30）：ブラウザの音声認識で、英語として聞きとれた単語の数で採点。カタカナ発音・小声だと点が出にくい ---- */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SPOK=!!SRC;
+const SPI=EPH.map((x,i)=>i).filter(i=>EPH[i][0].split(' ').length>=2);
+const spNorm=t=>' '+String(t).toLowerCase().replace(/[’`]/g,"'").replace(/[.?!,]/g,' ')+' ';
+const SPMAP=[["what's",'what is'],["i'm",'i am'],["it's",'it is'],["he's",'he is'],["don't",'do not'],["let's",'let us'],["you're",'you are'],["o'clock",'oclock'],['o clock','oclock'],[' 12 ',' twelve '],[' 7 ',' seven '],[' 2 ',' two '],[' 5th ',' fifth '],[' 5 ',' fifth '],[' to ',' to ']];
+const spWords=t=>{let x=spNorm(t);SPMAP.forEach(([a,b])=>{x=x.split(a).join(b)});return x.trim().split(/\s+/).filter(Boolean)};
+function spLCS(a,b){const m=a.length,n=b.length,d=[...Array(m+1)].map(()=>Array(n+1).fill(0));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);
+  const hit=Array(m).fill(false);let i=m,j=n;while(i&&j){if(a[i-1]===b[j-1]){hit[i-1]=true;i--;j--}else if(d[i-1][j]>=d[i][j-1])i--;else j--}return {k:d[m][n],hit}}
+function spScore(target,alts){const T=spWords(target);let best={sc:0,hit:T.map(()=>false),said:''};
+  alts.forEach(({t,c})=>{const W=spWords(t),{k,hit}=spLCS(T,W),extra=Math.max(0,W.length-T.length);let r=k/T.length-extra*.08;const cf=(c&&c>0)?(.55+.45*c):.8;const sc=Math.max(0,Math.round(100*r*cf));if(sc>best.sc)best={sc,hit,said:t}});return best}
+const spRank=sc=>sc>=90?['S','ネイティブ級なのだ！！ワシ、しびれたのだ！']:sc>=75?['A','うまいのだ！あと少しでネイティブなのだ！']:sc>=55?['B','おしい！もっと口を大きく、はっきりなのだ！']:sc>=30?['C','カタカナ英語になってるのだ！お手本をよく聞いて、まねするのだ！']:['D','ぜんぜん聞こえないのだ！はずかしがらずに、大きな声で！'];
+let SPR=null;
+function eSp(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'sp',t0:Date.now(),tries:0,best:0};
+  if(!SPOK){S.eses.q.shift();save();return eNext()}
+  const draw=(res)=>{const r=res&&spRank(res.sc);const T=en.replace(/[.?!,]/g,'').split(' ');
+   $('view').innerHTML=eHead()+`<div class="card" style="text-align:center"><div class="qtag"><span>🎤 スピーキング</span><span>${I.tries}/3回</span></div>
+    <div style="font-size:24px;font-weight:800;margin:10px 0 2px">${res?(()=>{let q=0;return T.map(w=>{const n=spWords(w).length||1,ok=res.hit.slice(q,q+n).every(Boolean);q+=n;return `<span style="color:${ok?'#16794a':'#e0322b'}">${esc(w)}</span>`}).join(' ')})():esc(en)}</div><div class="sub">${esc(ja)}</div>
+    <div style="margin:8px 0"><button id="esay" style="margin:4px;min-width:120px">🔊 お手本</button><button id="eslow" style="margin:4px;min-width:120px">🐢 ゆっくり</button></div>
+    ${res?`<div style="font-size:44px;font-weight:900;color:${res.sc>=75?'#16794a':res.sc>=55?'#c98a00':'#e0322b'}">${r[0]} <span style="font-size:28px">${res.sc}点</span></div><div style="font-weight:800">${r[1]}</div><div class="sub" style="margin-top:4px">聞こえた英語：「${esc(res.said||'（聞こえなかった）')}」</div>`:`<p class="sub" style="margin:6px 0">お手本を聞いて、<b>大げさなくらいマネして</b>読むのだ！<br>カタカナ読み・小さい声だと、英語として聞きとってもらえないのだ。</p>`}</div>
+    ${I.tries<3&&I.best<90?`<button class="big" id="emic" style="background:#e0322b;color:#fff">🎤 ${I.tries?'もう一回いう':'タップして英語でいう'}</button>`:''}
+    ${I.tries?`<button class="${I.tries>=3||I.best>=90?'big':'wide'}" id="enx" style="margin-top:8px">つぎへ →（ベスト ${I.best}点）</button>`:'<button class="wide" id="eskip" style="margin-top:8px">🔇 今は声を出せない（とばす）</button>'}
+    <p class="sub" style="text-align:center;margin-top:6px">${I.tries?'':'💡 コツ：口を大きく動かす／ th は舌を歯ではさむ／ r は舌をどこにもつけない'}</p>`;
+   $('esay').onclick=()=>speak(en);$('eslow').onclick=()=>speak(en,1);
+   if($('emic'))$('emic').onclick=listen;if($('enx'))$('enx').onclick=done;if($('eskip'))$('eskip').onclick=()=>{S.eses.q.shift();save();eNext()}};
+  const listen=()=>{if(SPR)return;try{speechSynthesis.cancel()}catch(_){}const R=new SRC();SPR=R;R.lang='en-US';R.interimResults=false;R.maxAlternatives=5;R.continuous=false;let got=false;
+   $('emic').textContent='🔴 きいてるのだ…（話しおわったら少し待つ）';$('emic').disabled=true;
+   R.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>({t:a.transcript,c:a.confidence}));const res=spScore(en,alts);I.tries++;I.best=Math.max(I.best,res.sc);lastAct=Date.now();if(res.sc>=90)gSnd('SR');draw(res)};
+   R.onerror=e=>{SPR=null;if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('view').insertAdjacentHTML('beforeend','<div class="fb ng">マイクが使えないのだ。スマホの設定でマイクを「許可」にしてほしいのだ（今日はとばしてOK）。</div>');const b=$('emic');if(b){b.disabled=false;b.textContent='🎤 もう一回ためす'}return}};
+   R.onend=()=>{SPR=null;if(!got){I.tries++;draw({sc:0,hit:en.split(' ').map(()=>false),said:''})}};
+   try{R.start()}catch(_){SPR=null}};
+  const done=()=>{const L=dlog();L.enSp=L.enSp||{n:0,sum:0,s:0};L.enSp.n++;L.enSp.sum+=I.best;if(I.best>=90){L.enSp.s++;gainXP(5,'スピーキングS')}else if(I.best>=75)gainXP(3,'スピーキング');
+   const B=(S.spBest=S.spBest||{});B[i]=Math.max(B[i]||0,I.best);S.eses.q.shift();save();eNext()};
+  draw(null);window.scrollTo(0,0)}
 const EKIND=b=>b<=1?'ej':b===2?'listen':b===3?'je':b===4?'lpick':b===5?'spell':'dict';
 function ePh(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'ph',t0:Date.now()};
   const opts=shuffle([ja,...shuffle(EPH.filter((x,j)=>j!==i).map(x=>x[1])).slice(0,3)]);
@@ -1028,6 +1064,7 @@ function ePh(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'ph',t0:Date.
 function eAsk(en){
   if(String(en).startsWith('#ph:'))return ePh(en);
   if(String(en).startsWith('#wo:'))return eWo(en);
+  if(String(en).startsWith('#sp:'))return eSp(en);
   const w=WMAP[en],x=ew(en)||{b:1},kind=S.eses.rev?pk(['ej','je','listen','listen','lpick','spell','dict']):EKIND(x.b);
   I={en,kind,t0:Date.now(),buf:[],miss:0};
   const others=shuffle(WORDS.filter(o=>o.en!==en&&o.ja!==w.ja)).slice(0,3);
@@ -2293,7 +2330,7 @@ function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
-  return `\n■ 国語\n${kk||'・まだ'}\n■ 英単語\n・${Math.floor((L.secE||0)/60)}分 といた問題${en.n}問（1回で正解${en.ok}）・新しく習った${L.enNew||0}語・覚えた単語の合計${learnedN()}語${L.enPh?`\n・🎧 フレーズ聞きとり：${L.enPh.ok}/${L.enPh.n}`:''}${L.enWo?`\n・🧩 ならべかえ：${L.enWo.ok}/${L.enWo.n}（1回で正解）`:''}${miss.length?`\n・まちがえた単語：${miss.join(', ')}`:''}${(L.msgs||[]).length?'\n■ 伝言への返事\n'+L.msgs.map(m=>`・「${m.t.slice(0,20)}${m.t.length>20?'…':''}」→ ${m.r}`).join('\n'):''}`}
+  return `\n■ 国語\n${kk||'・まだ'}\n■ 英単語\n・${Math.floor((L.secE||0)/60)}分 といた問題${en.n}問（1回で正解${en.ok}）・新しく習った${L.enNew||0}語・覚えた単語の合計${learnedN()}語${L.enPh?`\n・🎧 フレーズ聞きとり：${L.enPh.ok}/${L.enPh.n}`:''}${L.enWo?`\n・🧩 ならべかえ：${L.enWo.ok}/${L.enWo.n}（1回で正解）`:''}${L.enSp&&L.enSp.n?`\n・🎤 スピーキング：${L.enSp.n}文 平均${Math.round(L.enSp.sum/L.enSp.n)}点（ネイティブ級S ${L.enSp.s}回）`:''}${miss.length?`\n・まちがえた単語：${miss.join(', ')}`:''}${(L.msgs||[]).length?'\n■ 伝言への返事\n'+L.msgs.map(m=>`・「${m.t.slice(0,20)}${m.t.length>20?'…':''}」→ ${m.r}`).join('\n'):''}`}
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
