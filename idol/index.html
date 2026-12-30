@@ -22,6 +22,9 @@ button:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
 .btn{background:var(--red);color:#fff;border-radius:20px;min-height:62px;padding:8px 22px;font:400 23px/1.2 var(--T);box-shadow:0 6px 0 #99001f}
 .btn.k{background:var(--ink);box-shadow:0 6px 0 #6b5660}.btn.w{background:#fff;color:var(--ink);box-shadow:0 6px 0 #f3a3bc}
 .ln{display:grid;place-items:center;text-decoration:none;font-size:18px;min-height:52px}
+.btn.gf{background:#ffd44a;color:var(--ink);box-shadow:0 6px 0 #c99a10}
+.hm .side{overflow-y:auto;padding-bottom:7px}.hm .side>*{flex:none}
+@media(max-height:480px){.hm .side{justify-content:flex-start!important}}
 .btn:active{transform:translateY(5px);box-shadow:0 1px 0 #0004}
 .btn:disabled{opacity:.4}
 .say{display:flex;align-items:center;gap:10px;flex:none}.say>svg{width:74px;flex:none}
@@ -145,6 +148,7 @@ const IT=[ // id, 種類, なまえ, かたち, 色1, 色2
 ['p1','prop','マイク','mic','#1b1116','#c9c2c6'],['p2','prop','ハートの ステッキ','hw','#ff6f9f','#ffd44a'],['p3','prop','あかい ペンライト','pl','#ff2b56','#1b1116'],['p4','prop','きんの マイク','mic','#ffc62e','#fff0b5'],['p5','prop','ほしの ステッキ','sw','#ffd44a','#e2002f'],
 ['g1','stage','けいこば','','#7a1230','#c2456a'],['g2','stage','くろ×あか ステージ','','#1b1116','#e2002f'],['g3','stage','ピンクの おしろ','','#f07ea3','#ffc3d6'],['g4','stage','よるの ドーム','','#221a4a','#7a5fd6'],['g5','stage','ゆきの ステージ','','#3f74b8','#cfe6ff']];
 const ITM=Object.fromEntries(IT.map(i=>[i[0],i])),STARTER=['a1','d1','s1','p1','g1'],owned=()=>STARTER.concat(S.own);
+const leftIt=()=>IT.filter(i=>!owned().includes(i[0])),gifts=()=>Math.min(leftIt().length,Math.max(0,S.les.length-S.own.length));
 const SKIN='#ffe0cd';
 const heart=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 8C-14-4-7-13 0-5C7-13 14-4 0 8z" fill="${c}"/>`;
 const star=(x,y,r,c)=>`<polygon fill="${c}" points="${[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;return (x+q*Math.cos(a)).toFixed(1)+','+(y+q*Math.sin(a)).toFixed(1)}).join(' ')}"/>`;
@@ -245,14 +249,14 @@ const top_=(t,b,fn)=>{A.innerHTML=`<div class="top"><button class="sm" id="bk">$
 const add=h=>A.insertAdjacentHTML('beforeend',h);
 const BOKE=['きょうの ばんごはんは、ねじの からあげ なのだ！','ワシの ダンス、ロボットみたいって いわれたのだ。…ロボットなのだ！','サインの れんしゅうを したら、つくえに かいて しまったのだ！','メガネを さがして いたら、もともと かけて いなかったのだ！','じゅうでんしながら おどったら、コードで ぐるぐるまきなのだ！'];
 let stopLive=()=>{};
-function home(){stopLive();const n=nextR(),g=S.ses?S.ses.g:rec(),td=S.les.filter(x=>x.d===day()).length;
+function home(){stopLive();const gf=gifts();const n=nextR(),g=S.ses?S.ses.g:rec(),td=S.les.filter(x=>x.d===day()).length;
  A.innerHTML=`<div class="top"><h1>ガバPの アイドルレッスン</h1><button class="sm" id="mu">${S.mute?'おと なし':'おと あり'}</button></div>
  <div class="hm grow"><div class="stage">${show()}<div class="tag">${nm()}<br>ファン <b>${S.fan}人</b><br><small>${rank()}</small></div></div>
- <div class="side">${say(td?'':'',td>=2?`きょうは ${td}かいも レッスンしたのだ！ あとは おしゃれと ライブで あそぶのだ！`:n?`あと <b>${n[0]-S.fan}人</b>で「${n[1]}」なのだ！<br><small>${pk(BOKE)}</small>`:pk(BOKE))}
- <button class="btn" id="go">${S.ses?'レッスンの つづき':'レッスンする'}<br><small style="font-size:15px">${skn(g)}</small></button>
+ <div class="side">${say('',gf?'ごほうびが とどいて いるのだ！ きいろい ボタンを おすのだ！':leftIt().length&&S.ses?'つづきを さいごまで やると、ごほうびが もらえるのだ！':td>=2?`きょうは ${td}かいも レッスンしたのだ！ すごいのだ！`:n?`あと <b>${n[0]-S.fan}人</b>で「${n[1]}」なのだ！<br><small>${pk(BOKE)}</small>`:pk(BOKE))}
+ ${gf?`<button class="btn gf" id="gf">ごほうび ${gf}こ もらえるよ！</button>`:''}<button class="btn" id="go">${S.ses?'レッスンの つづき':'レッスンする'}<br><small style="font-size:15px">${skn(g)}</small></button>
  <div class="row"><button class="btn k" id="dr">おしゃれ</button><button class="btn k" id="lv">ライブ</button></div>
  <div class="row"><button class="sm" id="ls">レッスンを えらぶ</button><button class="sm" id="pa" style="flex:none;font-size:14px">おうちの人</button></div></div></div>`;
- $('mu').onclick=()=>{S.mute=S.mute?0:1;save();home()};$('go').onclick=()=>{ac();S.ses?quiz():intro(g)};$('dr').onclick=()=>closet();$('lv').onclick=choreo;$('ls').onclick=list;$('pa').onclick=gate}
+ if(gf)$('gf').onclick=()=>{ac();gift()};$('mu').onclick=()=>{S.mute=S.mute?0:1;save();home()};$('go').onclick=()=>{ac();S.ses?quiz():intro(g)};$('dr').onclick=()=>closet();$('lv').onclick=choreo;$('ls').onclick=list;$('pa').onclick=gate}
 function list(){top_('レッスンを えらぶ');const r=rec();add(`<div class="les grow scr">${SK.map(s=>`<button data-g="${s[0]}" class="${s[0]===r?'rc':''}"><span>${s[1]}<small>${s[0]===r?'きょうの おすすめ':'レベル '+sk(s[0]).lv}</small></span>${stars(sk(s[0]).c)}</button>`).join('')}</div>`);A.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(b.dataset.g))}
 function nameP(){A.innerHTML=`<div class="mid grow"><h2>ガバPの アイドルレッスン</h2><div style="width:min(100%,460px)">${say('','ワシは プロデューサーの ガバPなのだ！ きみを アイドルに するのだ！ でも ワシ、さんすうが ちょっと ガバガバなのだ…。たすけてほしいのだ！')}</div><input id="nm" maxlength="8" placeholder="アイドルの なまえ" style="max-width:320px;text-align:center" autocomplete="off"><button class="btn" id="ok">けってい！</button></div>`;$('ok').onclick=()=>{S.name=$('nm').value.trim()||'アイドル';save();closet(1)}}
 
@@ -313,12 +317,12 @@ const inkSvg=(st,x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/400})" fi
 function finish(v){const s=S.ses,m=s.r.filter(x=>x.g===s.g&&!x.gb&&!x.re),ok=m.filter(x=>x.f).length,k=sk(s.g);let up='';
  if(ok>=3){if(s.lv>k.c){k.c=s.lv;up=`「${skn(s.g)}」の ほしが ${k.c}こに なった！`}if(k.lv<3&&s.lv===k.lv)k.lv++}else if(ok<=1&&k.lv>1)k.lv--;
  S.les.push({d:day(),g:s.g,lv:s.lv,ok,n:m.length,all:s.r.filter(x=>x.f).length,t:s.r.length,s:s.sec,sg:S.sign.r});const fan=S.fan-s.fan0;S.ses=null;
- const left=IT.filter(i=>!owned().includes(i[0])),td=S.les.filter(x=>x.d===day()).length;save();sfx('win');
+ const gf=gifts();save();sfx('win');
  const mv=MV[Math.min(MV.length,4+S.les.length)-1],newM=4+S.les.length<=MV.length;
- A.innerHTML=`<div class="hm grow"><div class="stage">${show(S.o,'wink')}</div><div class="side"><div style="text-align:center"><h1 style="font:400 28px/1.3 var(--T)">レッスン おわり！</h1><p>ファンが <b>${fan}人</b> ふえた！<br>サインは「${S.sign.r}」！${up?`<br>${up}`:''}${newM?`<br>あたらしい ダンス「${mv[0]}」を おぼえた！`:''}</p><div>${stars(k.c)}</div></div><button class="btn" id="n">${left.length&&td<=2?'ごほうびの いしょうを えらぶ':'ライブを する'}</button><a class="btn w ln" target="_blank" rel="noopener" href="${toLine(kekka(up))}">おうちの人に LINEで おくる</a><button class="sm" id="h">おわる</button></div></div>`;
- $('h').onclick=home;$('n').onclick=()=>left.length&&td<=2?gift(left):choreo()}
-function gift(left){const c=mix(left).slice(0,3);A.innerHTML=`<div class="top"><h1>どれか 1つ、プレゼント！</h1></div>${say('','ワシの えらんだ いしょう なのだ！ どれが すき？')}<div class="grow row" style="align-items:center">${c.map(i=>`<button class="cd" data-i="${i[0]}" style="padding:14px 4px;font-size:16px"><div class="stage" style="aspect-ratio:3/4;border-radius:14px;margin-bottom:8px">${show({...S.o,[i[1]]:i[0]})}</div>${i[2]}</button>`).join('')}</div>`;
- A.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=ITM[b.dataset.i];S.own.push(i[0]);S.o[i[1]]=i[0];save();sfx('win');A.innerHTML=`<div class="stage grow">${show(S.o,'wink')}<div class="tag"><b>${i[2]}</b><br>を もらった！</div></div><div class="row"><button class="btn w" id="h">ホーム</button><button class="btn" id="l">これで ライブ！</button></div>`;$('h').onclick=home;$('l').onclick=choreo})}
+ A.innerHTML=`<div class="hm grow"><div class="stage">${show(S.o,'wink')}</div><div class="side"><div style="text-align:center"><h1 style="font:400 28px/1.3 var(--T)">レッスン おわり！</h1><p>ファンが <b>${fan}人</b> ふえた！<br>サインは「${S.sign.r}」！${up?`<br>${up}`:''}${newM?`<br>あたらしい ダンス「${mv[0]}」を おぼえた！`:''}</p><div>${stars(k.c)}</div></div><button class="btn" id="n">${gf?'ごほうびを もらう！':'ライブを する'}</button><a class="btn w ln" target="_blank" rel="noopener" href="${toLine(kekka(up))}">おうちの人に LINEで おくる</a><button class="sm" id="h">おわる</button></div></div>`;
+ $('h').onclick=home;$('n').onclick=()=>gf?gift():choreo()}
+function gift(){const c=mix(leftIt()).slice(0,3);if(!c.length||!gifts())return home();A.innerHTML=`<div class="top"><h1>どれか 1つ、プレゼント！</h1></div>${say('','ワシの えらんだ いしょう なのだ！ どれが すき？')}<div class="grow row" style="align-items:center">${c.map(i=>`<button class="cd" data-i="${i[0]}" style="padding:14px 4px;font-size:16px">${i[1]==='stage'?`<div class="stage" style="height:min(46vw,200px);border-radius:14px;margin-bottom:8px">${show({...S.o,stage:i[0]})}</div>`:idol({...S.o,[i[1]]:i[0]}).replace('<svg ','<svg style="height:min(46vw,45vh,260px);max-width:100%" ')}${i[2]}</button>`).join('')}</div>`;
+ A.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=ITM[b.dataset.i];if(S.own.includes(i[0]))return;S.own.push(i[0]);S.o[i[1]]=i[0];save();sfx('win');A.innerHTML=`<div class="stage grow">${show(S.o,'wink')}<div class="tag"><b>${i[2]}</b><br>を もらった！</div></div><div class="row"><button class="btn w" id="h">ホーム</button><button class="btn" id="l">${gifts()?'もう1つ もらう！':'これで ライブ！'}</button></div>`;$('h').onclick=home;$('l').onclick=gifts()?gift:choreo})}
 
 /* ===== おしゃれ ===== */
 let tab='hair';
@@ -379,7 +383,7 @@ function report(){const d=day(),T=S.les.filter(x=>x.d===d),L=S.log.filter(x=>x.d
 function papa(){top_('おうちの人へ');const all=SK.map(s=>s[0]).concat(['m10','add','sub']);
  add(`<div class="grow scr"><div class="pa"><h3>単元ごとの一発正解率（直近20問）</h3>${all.map(g=>{const s=stat(g),p=s.n?Math.round(s.ok/s.n*100):0;return `<div class="bar"><span>${skn(g)}</span><div><i style="width:${p}%"></i></div><span>${s.n?p+'%（'+s.n+'問）':'まだ'}</span></div>`}).join('')}</div>
  <div class="pa"><h3>今日の報告</h3><p style="margin:6px 0">コピーしてClaudeに貼ると、つまずきを分析できます。</p><textarea id="rp" rows="9" readonly>${esc(report())}</textarea><button class="btn" id="cp" style="margin-top:10px;font-size:18px">コピーする</button> <span id="cm"></span></div>
- <div class="pa"><h3>しくみ</h3><p>1回8問、約10分です。レベル1は図つき、レベル2からは自分で○をかいて考えます。まちがえた問題は、数字をかえて同じ回にもう一度出ます。4問中3問が一発正解なら次のレベルに進みます。</p><p style="margin-top:6px">衣装は1日2回のレッスンまでもらえます。記録はこの端末の中だけに残ります。</p></div>
+ <div class="pa"><h3>しくみ</h3><p>1回8問、約10分です。レベル1は図つき、レベル2からは自分で○をかいて考えます。まちがえた問題は、数字をかえて同じ回にもう一度出ます。4問中3問が一発正解なら次のレベルに進みます。</p><p style="margin-top:6px">レッスンを1回終えるごとに、衣装を1つもらえます。受け取り忘れた分はホーム画面に残ります。記録はこの端末の中だけに残ります。</p></div>
  <div class="pa"><h3>なまえの変更</h3><input id="n2" maxlength="8" value="${nm()}" style="margin:6px 0"><button class="sm" id="ns" style="background:var(--pk)">変更する</button></div></div>`);
  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('rp').value)}catch(e){$('rp').select();try{document.execCommand('copy')}catch(_){}}$('cm').textContent='コピーしました'};$('ns').onclick=()=>{S.name=$('n2').value.trim()||'アイドル';save();home()}}
 window.__t={G,CALC,MV,S,mk,quiz,live,sign,IT};
