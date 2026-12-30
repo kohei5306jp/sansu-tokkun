@@ -955,16 +955,25 @@ const eGate=()=>{const L=dlog();return (L.secE||0)>=GE&&mSec(L)<MGOAL()};
 function eGateView(){const L=dlog();$('view').innerHTML=eHead()+hero('doya',`英語、がんばってるのだ！でも、つづきは<b>算数のあと</b>なのだ。算数${Math.floor(mSec(L)/60)}/${MGOAL()/60}分。算数をおわらせたら、英語は何分でもやってOKなのだ！`)+
   `<button class="big" id="egm">🔢 算数をやりに行く ▶</button><button class="wide" id="egh" style="margin-top:8px">ホームへ</button>`;
   $('egm').onclick=()=>{MODE=null;home()};$('egh').onclick=home}
-function eStart(){
+function eStart(sp){sp=sp===true;
   MODE='eng';const ses=S.eses&&S.eses.date===today()?S.eses:{date:today(),q:dueWords().slice(0,40),intro:[],log:[]};
   if(!S.eses||S.eses.date!==today()){const nd=E().nd[today()]||0;if(nd<ENEW)ses.intro=nextNew(ENEW-nd);const ph=shuffle(EPH.map((x,i)=>'#ph:'+i)).slice(0,3).concat(shuffle(WOI.map(i=>'#wo:'+i)).slice(0,2)).concat(SPOK?shuffle(SPI.map(i=>'#sp:'+i)).slice(0,2):[]);ph.forEach((id,k)=>ses.q.splice(Math.min(ses.q.length,3+k*5),0,id))}
-  S.eses=ses;save();eNext();
+  ses.spq=sp?spPick():[];ses.spr=[];S.eses=ses;save();eNext();
 }
+// 🎤 ホームから直接スピーキング道場へ（12/30）：単語の残りはそのまま取っておく。点の低い文・まだの文から5つ
+function spPick(){const B=S.spBest||{};return shuffle(SPI.map(i=>'#sp:'+i)).sort((a,b)=>(B[+a.slice(4)]||0)-(B[+b.slice(4)]||0)).slice(0,5)}
+function spShift(sc){const ses=S.eses;if(ses.spq&&ses.spq.length){ses.spq.shift();if(sc!=null)(ses.spr=ses.spr||[]).push(sc);if(!ses.spq.length)ses.spEnd=true}else ses.q.shift()}
+function spEndView(){const ses=S.eses,a=ses.spr||[],av=a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;ses.spEnd=false;ses.spr=[];save();
+  $('view').innerHTML=eHead()+hero('doya',a.length?`スピーキング道場、おわりなのだ！${a.length}文の平均は<b>${av}点（${spRank(av)[0]}）</b>なのだ！`:'今日は声が出せなかったのだ。また今度ちょうせんなのだ！')+
+   `<button class="big" id="spag">🎤 もう5文やる ▶</button><button class="wide" id="spwd" style="margin-top:8px">🔤 英単語をやる</button><button class="wide" id="sphm" style="margin-top:8px">ホームへ</button>`;
+  $('spag').onclick=()=>eStart(true);$('spwd').onclick=()=>eStart();$('sphm').onclick=home}
 function eHead(){const L=dlog(),sec=L.secE||0;return `<div class="goal"><div class="gl"><span>今日の英単語</span><span><span class="gnow">${Math.floor(sec/60)}</span> / ${GE/60}分</span></div><div class="gbar"><i class="gfill" style="width:${Math.min(100,sec/GE*100)}%"></i></div></div>`}
 function eShell(){$('timer').classList.remove('hide');$('homeBtn').classList.remove('hide');$('ttl').textContent='英単語';lastAct=Date.now();tick();$('view').onclick=null}
 function eNext(){
   const ses=S.eses;eShell();
+  if(ses.spEnd)return spEndView();
   if(eGate()){MODE=null;return eGateView()}
+  if(ses.spq&&ses.spq.length)return eSp(ses.spq[0]);
   if(ses.intro.length)return eIntro(ses.intro[0]);
   if(ses.q.length)return eAsk(ses.q[0]);
   // その日の分はおわり
@@ -980,7 +989,7 @@ function eNext(){
    <button class="wide" id="ehome" style="margin-top:8px">ホームへ</button>`;
   if($('emore'))$('emore').onclick=()=>{ses.intro=nextNew(5);save();eNext()};
   if($('espd2'))$('espd2').onclick=()=>spDiag();
-  if($('esp'))$('esp').onclick=()=>{const B=S.spBest||{};ses.q=shuffle(SPI.map(i=>'#sp:'+i)).sort((a,b)=>(B[+a.slice(4)]||0)-(B[+b.slice(4)]||0)).slice(0,5);ses.rev=true;save();eNext()};
+  if($('esp'))$('esp').onclick=()=>eStart(true);
   $('ewo').onclick=()=>{ses.q=shuffle(WOI.map(i=>'#wo:'+i)).slice(0,5);ses.rev=true;save();eNext()};
   $('eph').onclick=()=>{ses.q=shuffle(EPH.map((x,i)=>'#ph:'+i)).slice(0,10);ses.rev=true;save();eNext()};
   $('erev').onclick=()=>{const pool=Object.keys(E().w);ses.q=shuffle(pool).slice(0,10);ses.rev=true;save();eNext()};
@@ -1062,7 +1071,7 @@ function spDiag(){const back=()=>eNext();
    spListen(alts=>{$('sdgo').disabled=false;$('sdres').innerHTML='⭕ 聞きとれたのだ！<br>「'+esc(alts[0].t)+'」'+(alts[0].c?`（自信度 ${Math.round(alts[0].c*100)}%）`:'')+'<br><span class="sub">スピーキングは使えるのだ。</span>'},
     err=>{$('sdgo').disabled=false;$('sdres').innerHTML='❌ '+(err&&err!=='no-speech'&&err!=='timeout'&&err!=='aborted'?spErrMsg(err):'聞こえなかったのだ。ボタンを押してすぐに言ってね。')+`<br><span class="sub">（コード：${esc(err||'なし')}）</span>`})}}
 function eSp(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'sp',t0:Date.now(),tries:0,best:0};
-  if(!SPOK){S.eses.q.shift();save();return eNext()}
+  if(!SPOK){spShift();save();return eNext()}
   const draw=(res)=>{const r=res&&spRank(res.sc);const T=en.replace(/[.?!,]/g,'').split(' ');
    $('view').innerHTML=eHead()+`<div class="card" style="text-align:center"><div class="qtag"><span>🎤 スピーキング</span><span>${I.tries}/3回</span></div>
     <div style="font-size:24px;font-weight:800;margin:10px 0 2px">${res?(()=>{let q=0;return T.map(w=>{const n=spWords(w).length||1,ok=res.hit.slice(q,q+n).every(Boolean);q+=n;return `<span style="color:${ok?'#16794a':'#e0322b'}">${esc(w)}</span>`}).join(' ')})():esc(en)}</div><div class="sub">${esc(ja)}</div>
@@ -1074,13 +1083,13 @@ function eSp(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'sp',t0:Date.
     ${(I.nomic||I.noh)?'<p style="text-align:center"><button id="espd" style="font-size:13px">🔧 マイクのテスト（うまくいかないとき）</button></p>':''}
     <p class="sub" style="text-align:center;margin-top:6px">${I.tries?'':'💡 コツ：口を大きく動かす／ th は舌を歯ではさむ／ r は舌をどこにもつけない'}</p>`;
    $('esay').onclick=()=>speak(en);$('eslow').onclick=()=>speak(en,1);
-   if($('emic'))$('emic').onclick=listen;if($('enx'))$('enx').onclick=done;if($('eskip'))$('eskip').onclick=()=>{spAbort();S.eses.q.shift();save();eNext()};if($('espd'))$('espd').onclick=()=>{spAbort();spDiag()}};
+   if($('emic'))$('emic').onclick=listen;if($('enx'))$('enx').onclick=done;if($('eskip'))$('eskip').onclick=()=>{spAbort();spShift();save();eNext()};if($('espd'))$('espd').onclick=()=>{spAbort();spDiag()}};
   const listen=()=>{if(SPR)return;const b=$('emic');if(b){b.textContent='🔴 きいてるのだ…（すぐに言う！言いおわったら少し待つ）';b.disabled=true}
    spListen(alts=>{const res=spScore(en,alts);I.tries++;I.best=Math.max(I.best,res.sc);lastAct=Date.now();if(res.sc>=90)gSnd('SR');draw(res)},
     err=>{if(!err||err==='no-speech'||err==='aborted'||err==='timeout'){I.noh=(I.noh||0)+1;draw(null);$('view').insertAdjacentHTML('beforeend','<div class="fb ng"><b>聞こえなかったのだ！</b> ボタンを押してから、<b>すぐに大きな声で</b>言うのだ。</div>');return}
      I.nomic=(I.nomic||0)+1;draw(null);$('view').insertAdjacentHTML('beforeend',`<div class="fb ng">${spErrMsg(err)}<br>今日はとばしてOKなのだ。点数には入れないのだ。</div>`)})};
   const done=()=>{const L=dlog();L.enSp=L.enSp||{n:0,sum:0,s:0};L.enSp.n++;L.enSp.sum+=I.best;if(I.best>=90){L.enSp.s++;gainXP(5,'スピーキングS')}else if(I.best>=75)gainXP(3,'スピーキング');
-   spAbort();const B=(S.spBest=S.spBest||{});B[i]=Math.max(B[i]||0,I.best);S.eses.q.shift();save();eNext()};
+   spAbort();const B=(S.spBest=S.spBest||{});B[i]=Math.max(B[i]||0,I.best);spShift(I.best);save();eNext()};
   draw(null);window.scrollTo(0,0)}
 const EKIND=b=>b<=1?'ej':b===2?'listen':b===3?'je':b===4?'lpick':b===5?'spell':'dict';
 function ePh(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'ph',t0:Date.now()};
@@ -1894,6 +1903,7 @@ function menu(L,sk,mathBtn){
    ${row('🔢','算数',`${m} / ${GM/60}分`,Math.min(100,(L.secM||0)/GM*100),(L.secM||0)>=GM,null)}${mb}
    ${row('📖','国語',kd?`今日の${GK}題 クリア`:`今日の文章 ${kn} / ${GK}題`,Math.min(100,kn/GK*100),kd,kd?null:'kgo0',S.kses&&S.kses.date===today()&&!S.kses.saved?'📖 国語のつづき ▶':'📖 国語をはじめる ▶')}
    ${row('🔤','英単語',`${e} / ${GE/60}分（覚えた単語 ${learnedN()}語）`,Math.min(100,(L.secE||0)/GE*100),(L.secE||0)>=GE,'ego0',eGate()?'🔒 英単語のつづきは算数のあと':(L.secE||0)>=GE?'🔤 英単語をつづける ▶':'🔤 英単語をはじめる ▶')}
+   ${SPOK&&!eGate()?'<button class="big mbtn" id="spgo0" style="background:#ffd9d6">🎤 スピーキング道場（5文）▶</button>':''}
    ${all?'<button class="big mbtn" id="rpt">📤 今日の報告をおうちの人に送る</button>':''}</div>`;
 }
 
@@ -1999,7 +2009,7 @@ function home(){MINI=null;TA=null;if(vmNeed()){VM=null;return vmIntro()}setTimeo
   if($('dgo'))$('dgo').onclick=()=>areaNeed()&&[21,22].includes(dojoFloor())?amini():startDay(dojoFloor());
   if($('gcha'))$('gcha').onclick=()=>gacha();
   if($('tgo'))$('tgo').onclick=()=>S.test?testItem():testStart();
-  if($('kgo0'))$('kgo0').onclick=kStart;if($('ego0'))$('ego0').onclick=eStart;
+  if($('kgo0'))$('kgo0').onclick=kStart;if($('ego0'))$('ego0').onclick=()=>eStart();if($('spgo0'))$('spgo0').onclick=()=>eStart(true);
   if($('rpt'))$('rpt').onclick=()=>shareT(signed(dayText()));
   $('view').querySelector('.floors').onclick=e=>{const b=e.target.closest('.fl');if(!b||b.disabled)return;const k=+b.dataset.k;if(due&&!(S.days[k]&&S.days[k].done)){toast('先に博士の挑戦状を受けよう！');return}if(S.sess&&S.sess.day===0){S.sess=null}if(S.sess&&S.sess.day!==k){toast(`B${S.sess.day}Fのとちゅうだよ。先にそっちを終わらせよう`);return}S.sess?resume():startDay(k)};
   $('getc').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(_){}if(!/c=|\./.test(t||''))t=prompt('LINEで届いたリンクを長押ししてコピーし、ここに貼りつけてね')||'';if(!t.trim())return;const r=useCode(t);home();setTimeout(()=>codeResult(r),300)};
