@@ -2025,7 +2025,9 @@ function home(){MINI=null;TA=null;if(vmNeed()){VM=null;return vmIntro()}setTimeo
    <h2 style="margin-top:4px">苦手モンスター ${ms.length?`<span class="sub">のこり${ms.length}体</span>`:''}</h2>${monList()}
    ${zukan()}
    <h2 style="margin-top:4px">バッジ</h2><div class="badges">${BADGES.map(b=>`<div class="bd ${(S.badges||[]).includes(b[0])?'':'off'}"><i>${b[1]}</i>${esc(b[2])}</div>`).join('')}</div>
-   <button class="wide" id="parent">おうちの人へ（結果を見る）</button><button class="wide" id="getc" style="margin-top:8px;background:#fff">📮 おうちの人からのリンクを受け取る</button>`;
+   <button class="wide" id="parent">おうちの人へ（結果を見る）</button><button class="wide" id="getc" style="margin-top:8px;background:#fff">📮 おうちの人からのリンクを受け取る</button><button class="wide" id="mvgo" style="margin-top:8px;background:#fff">🚚 記録の引っこし</button>`;
+  if(STANDALONE&&S.mvOut)$('view').insertAdjacentHTML('afterbegin','<div class="card" style="margin-bottom:12px">🚚 <b>Safariへの引っこしがおわっていたら、つづきはSafariでやるのだ！</b><br><span class="sub">ここでやった分は、Safariの記録には入らないよ。まだ受け取っていなければ、ここで続けてOK。</span></div>');
+  $('mvgo').onclick=movePage;
   if($('go'))$('go').onclick=()=>sess?resume():s==='today'?startDay(n):startExtra();
   if($('dgo'))$('dgo').onclick=()=>areaNeed()&&[21,22].includes(dojoFloor())?amini():startDay(dojoFloor());
   if($('gcha'))$('gcha').onclick=()=>gacha();
@@ -2554,6 +2556,36 @@ function papaPage(){const K='gaba-papa';let ph=null;try{ph=localStorage.getItem(
   $('pair').onclick=()=>send(b64e({t:'pair',ph})+'.0','🔗 特訓アプリとおうちの人のスマホをつなぐリンクです。タップしてね');
   $('preset').onclick=()=>{try{localStorage.removeItem(K)}catch(_){}papaPage()};
 }
+/* ---- 🚚 記録の引っこし（12/30）：iPhoneはホーム画面のアイコンとSafariで記録が別。アイコン側ではマイクが使えないので、記録をまるごと移す ----
+   受け取れるのは「今ある記録より勉強時間が長い記録」だけ（新しい記録を古い記録で消さない・ガチャの引き直しに使えない）。元の記録は消さない */
+const mvSec=o=>Object.values(o&&o.log||{}).reduce((a,L)=>a+(+L.sec||0),0),mvDone=o=>Object.values(o&&o.days||{}).filter(d=>d&&d.done).length;
+const mvLine=o=>`Lv${lvOf(o.xp)[0]}・クリア${mvDone(o)}フロア・勉強${Math.floor(mvSec(o)/60)}分`;
+async function mvPack(){const c={...S};delete c.mvOut;const j=JSON.stringify(c);let u=new TextEncoder().encode(j),z='0';
+  if(window.CompressionStream&&window.DecompressionStream){try{u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());z='1'}catch(_){}}
+  let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));b=btoa(b);return `GABA${z}.${sig(b)}.${b}`}
+async function mvOpen(t){t=String(t||'').replace(/\s/g,'');const m=t.match(/^GABA([01])\.([0-9A-Z]{6})\.([A-Za-z0-9+/=]+)$/);if(!m||sig(m[3])!==m[2])return null;
+  try{let u=Uint8Array.from(atob(m[3]),c=>c.charCodeAt(0));if(m[1]==='1')u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const o=JSON.parse(new TextDecoder().decode(u));return o&&typeof o==='object'&&o.days&&typeof o.days==='object'?o:null}catch(_){return null}}
+function movePage(){MODE=null;const ic=STANDALONE;let pack='';
+  const A=`<div class="card"><h3 style="margin:0 0 6px">📤 この記録を送り出す</h3><p class="sub" style="margin:0 0 8px">${mvLine(S)}</p><button class="big" id="mvc" disabled>じゅんび中…</button><div id="mvn"></div></div>`,
+   B=`<div class="card"><h3 style="margin:0 0 6px">📥 ここで受け取る</h3><p class="sub" style="margin:0 0 8px">コピーしてからボタンを押して、「ペースト」が出たらタップするのだ。</p><button class="big" id="mvr">📥 受け取る</button><div id="mvp"></div></div>`;
+  $('view').innerHTML=hero('doya',ic?'ワシといっしょに、Safariへお引っこしなのだ！ここの記録は消えないから安心なのだ。':'アイコンの方の記録を、ここへ持ってくるのだ！')+(ic?A+B:B+A)+'<button class="wide" id="mvh">ホームへ</button>';window.scrollTo(0,0);
+  $('mvh').onclick=home;
+  mvPack().then(x=>{pack=x;const b=$('mvc');if(b){b.disabled=false;b.textContent='📋 記録をコピーする'}});
+  $('mvc').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(pack)}catch(_){ok=false}
+    if(!$('mvn'))return;if(!ok){$('mvn').innerHTML='<div class="fb ng">コピーできなかったのだ。もう一回押してみるのだ。</div>';return}
+    if(ic){S.mvOut=today();save()}
+    $('mvn').innerHTML='<div class="fb ok"><b>コピーできたのだ！</b><br>'+(ic?'①ほかのものはコピーしないで、<b>Safari</b>でガバ博士を開く<br>②ホームのいちばん下「🚚 記録の引っこし」を押す<br>③「📥 受け取る」を押す':'引っこし先で「📥 受け取る」を押すのだ。')+'</div>'};
+  const take=async t=>{const o=await mvOpen(t),P=$('mvp');if(!P)return;
+    if(!o){P.innerHTML='<div class="fb ng"><b>引っこしの記録が見つからないのだ。</b>もう一回「📋 記録をコピーする」からやるか、下に貼りつけるのだ。</div><textarea id="mvt" rows="3" style="width:100%;font-size:16px;margin-top:8px" placeholder="ここに長押しでペースト"></textarea><button class="wide" id="mvg">これを受け取る</button>';$('mvg').onclick=()=>take($('mvt').value);return}
+    if(mvSec(o)<=mvSec(S)){P.innerHTML=`<div class="fb ng"><b>ここの記録の方が進んでいるのだ。</b>消さないように、受け取るのはやめておくのだ。<br>とどいた記録：${mvLine(o)}<br>ここの記録：${mvLine(S)}</div>`;return}
+    P.innerHTML=`<div class="fb ok"><b>とどいたのだ！</b><br>${mvLine(o)}<br><span class="sub">いまここにある記録（${mvLine(S)}）と入れかわるのだ。</span></div><button class="big" id="mvy">🚚 この記録で続ける</button>`;
+    $('mvy').onclick=()=>{const old=JSON.stringify(S);delete o.mvOut;
+      try{localStorage.setItem(KEY,JSON.stringify(o))}catch(_){P.innerHTML='<div class="fb ng">保存できなかったのだ。記録はもとのままなのだ。</div>';return}
+      try{localStorage.setItem(KEY+'-bak',old)}catch(_){}
+      S=o;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+      $('view').innerHTML=hero('king','お引っこし、かんりょうなのだ！これからは<b>ここ</b>で続けるのだ！')+'<button class="big" id="mvz">▶ スタート</button>';$('mvz').onclick=()=>location.reload()}};
+  $('mvr').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(_){}take(t)}}
 const QP=new URLSearchParams(location.search);
 if(QP.has('papa')){papaPage()}
 else{
