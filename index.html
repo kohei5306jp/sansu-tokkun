@@ -1123,7 +1123,7 @@ function spDiag(){const back=()=>eNext();
   $('sdbk').onclick=back;
   $('sdgo').onclick=()=>{if(!SPOK){$('sdres').textContent='このブラウザでは使えないのだ。Safari（iPhone）かChrome（Android）で開いてね。';return}$('sdres').textContent='⏳ マイクじゅんび中…（まだ言わない）';$('sdgo').disabled=true;
    spListen(alts=>{$('sdgo').disabled=false;$('sdres').innerHTML='⭕ 聞きとれたのだ！<br>「'+esc(alts[0].t)+'」'+(alts[0].c?`（自信度 ${Math.round(alts[0].c*100)}%）`:'')+'<br><span class="sub">スピーキングは使えるのだ。</span>'},
-    err=>{$('sdgo').disabled=false;$('sdres').innerHTML='❌ '+(err&&err!=='no-speech'&&err!=='timeout'&&err!=='aborted'?spErrMsg(err):spNoHear())+`<br><span class="sub">（コード：${esc(err||'なし')}・マイク${SPI_INFO.mic?'⭕':'❌'}・音${SPI_INFO.snd?'⭕':'❌'}）</span>`},
+    err=>{$('sdgo').disabled=false;$('sdres').innerHTML='❌ '+(err&&err!=='no-speech'&&err!=='timeout'&&err!=='aborted'&&err!=='empty'?spErrMsg(err):spNoHear())+`<br><span class="sub">（コード：${esc(err||'なし')}・マイク${SPI_INFO.mic?'⭕':'❌'}・音${SPI_INFO.snd?'⭕':'❌'}）</span>`},
     t=>{$('sdres').textContent=t?'👂 '+t:'🔴 今だ！「Hello, how are you?」'})}}
 function eSp(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'sp',t0:Date.now(),tries:0,best:0};
   if(!SPOK){spShift();save();return eNext()}
@@ -1141,7 +1141,7 @@ function eSp(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'sp',t0:Date.
    if($('emic'))$('emic').onclick=listen;if($('enx'))$('enx').onclick=done;if($('eskip'))$('eskip').onclick=()=>{spAbort();spShift();save();eNext()};if($('espd'))$('espd').onclick=()=>{spAbort();spDiag()}};
   const listen=()=>{if(SPR)return;const b=$('emic');if(b){b.textContent='⏳ マイクじゅんび中…（まだ言わない）';b.disabled=true}
    spListen(alts=>{const res=spScore(en,alts);I.tries++;if(!I.hit||res.sc>I.best)I.hit=res.hit;I.best=Math.max(I.best,res.sc);lastAct=Date.now();if(res.sc>=90)gSnd('SR');draw(res)},
-    err=>{if(!err||err==='no-speech'||err==='aborted'||err==='timeout'){I.noh=(I.noh||0)+1;draw(null);$('view').insertAdjacentHTML('beforeend',`<div class="fb ng">${spNoHear()}<br><span class="sub">（コード：${esc(err||'なし')}）</span></div>`);return}
+    err=>{if(!err||err==='no-speech'||err==='aborted'||err==='timeout'||err==='empty'){I.noh=(I.noh||0)+1;draw(null);$('view').insertAdjacentHTML('beforeend',`<div class="fb ng">${spNoHear()}<br><span class="sub">（コード：${esc(err||'なし')}）</span></div>`);return}
      I.nomic=(I.nomic||0)+1;draw(null);$('view').insertAdjacentHTML('beforeend',`<div class="fb ng">${spErrMsg(err)}<br>今日はとばしてOKなのだ。点数には入れないのだ。</div>`)},
     t=>{const b=$('emic');if(b)b.textContent=t?'👂 '+t:'🔴 今だ！英語で言うのだ！'})};
   const done=()=>{if(I.hit)spNote(en,I.hit);const L=dlog();L.enSp=L.enSp||{n:0,sum:0,s:0};L.enSp.n++;L.enSp.sum+=I.best;if(I.best>=90){L.enSp.s++;gainXP(5,'スピーキングS')}else if(I.best>=75)gainXP(3,'スピーキング');
