@@ -1048,17 +1048,36 @@ function spErrMsg(err){if(err==='not-allowed'||err==='service-not-allowed'){
   if(err==='audio-capture')return 'マイクが見つからないのだ。ほかのアプリがマイクを使ってないか見てほしいのだ。';
   if(err==='start')return '音声認識をスタートできなかったのだ。ページを読みこみ直して、もう一回ためしてほしいのだ。';
   return '音声認識がうまく動かないのだ（'+esc(err)+'）。'}
-// 1回分の聞きとり。iPhoneで結果が来ないまま止まることがあるので、8秒で stop、12秒で打ち切る
-function spListen(onRes,onFail){if(SPR)return;try{speechSynthesis.cancel()}catch(_){}
+// 1回分の聞きとり（12/30 作り直し）。途中の結果も受けとる：iPhoneは「最終結果」を返さないまま終わることがあるため。
+// 時間はマイクが本当に動きだしてから数える（許可の画面が出ている間に時間切れにならないように）。onLive(文字|null)：null=マイクが動きだした
+let SPI_INFO={};
+function spListen(onRes,onFail,onLive){if(SPR)return;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(_){}
   let R;try{R=new SRC()}catch(e){spLogErr('start');return onFail('start')}
-  SPR=R;R.lang='en-US';R.interimResults=false;R.maxAlternatives=5;R.continuous=false;let got=false,err='',fin=false;
-  const finish=()=>{if(fin)return;fin=true;clearTimeout(t1);clearTimeout(t2);if(SPR===R)SPR=null;if(!got)onFail(err)};
-  R.onresult=e=>{if(got||fin)return;try{const r0=e.results[e.resultIndex||0]||e.results[0],alts=[];for(let k=0;k<r0.length;k++)alts.push({t:r0[k].transcript,c:r0[k].confidence});
-    if(!alts.some(a=>a.t&&a.t.trim()))return;got=true;fin=true;clearTimeout(t1);clearTimeout(t2);if(SPR===R)SPR=null;try{R.abort()}catch(_){}onRes(alts)}catch(x){err='result';spLogErr('result')}};
-  R.onerror=e=>{err=e.error||'error';spLogErr(err)};
+  const F=SPI_INFO={mic:false,snd:false};let last=null,err='',fin=false,ts=[],tq=0,on=false;
+  SPR=R;R.lang='en-US';R.interimResults=true;R.maxAlternatives=5;R.continuous=false;
+  const T=(f,ms)=>{const t=setTimeout(f,ms);ts.push(t);return t};
+  const finish=()=>{if(fin)return;fin=true;ts.forEach(clearTimeout);if(SPR===R)SPR=null;
+    if(last)return onRes(last);
+    if(!err)err='empty';spLogErr(err+(F.mic?F.snd?'(音あり)':'(音なし)':'(マイク動かず)'));onFail(err)};
+  const stop=()=>{try{R.stop()}catch(_){}T(()=>{finish();try{R.abort()}catch(_){}},1500)};
+  const live=()=>{if(on||fin)return;on=true;F.mic=true;if(onLive)onLive(null);T(stop,9000)};
+  R.onstart=live;R.onaudiostart=live;
+  R.onsoundstart=R.onspeechstart=()=>{F.snd=true};
+  R.onresult=e=>{if(fin)return;live();try{const rs=e.results,n=rs.length;if(!n)return;const a=[],z=rs[n-1];
+      for(let k=0;k<z.length;k++)a.push({t:z[k].transcript,c:z.isFinal?z[k].confidence:0});
+      if(n>1){let all='';for(let k=0;k<n;k++)all+=' '+rs[k][0].transcript;a.unshift({t:all.trim(),c:0})}
+      const ok=a.filter(x=>x.t&&x.t.trim());if(!ok.length)return;
+      F.snd=true;last=ok;if(onLive)onLive(ok[0].t);
+      clearTimeout(tq);if(z.isFinal){tq=T(()=>{finish();try{R.stop()}catch(_){}},250)}else tq=T(stop,1800)}catch(x){err='result'}};
+  R.onerror=e=>{err=e.error||'error';if(err!=='no-speech'&&err!=='aborted')T(finish,300)};
   R.onend=finish;
-  const t1=setTimeout(()=>{try{R.stop()}catch(_){}},8000),t2=setTimeout(()=>{try{R.abort()}catch(_){}if(!err)err='timeout',spLogErr('timeout');finish()},12000);
-  try{R.start()}catch(e){err='start';spLogErr('start');finish()}}
+  T(()=>{if(!on){err=err||'timeout';finish();try{R.abort()}catch(_){}}},25000);
+  try{R.start()}catch(e){err='start';finish()}}
+// 「聞こえない」の理由べつの案内
+function spNoHear(){const F=SPI_INFO;
+  if(!F.mic)return '<b>マイクが動きださなかったのだ。</b>ページを読みこみ直して、もう一回ためすのだ。ほかのアプリがマイクを使っていたら、とじるのだ。';
+  if(!F.snd)return '<b>マイクは動いたけど、声がとどいてないのだ。</b>「今だ！」が出てから言うのだ。イヤホン（Bluetooth）をつけていたら、はずしてみるのだ。';
+  return '<b>音は聞こえたけど、英語として聞きとれなかったのだ。</b>口をスマホに近づけて、もう少しゆっくり、はっきり言うのだ。'}
 function spLogErr(k){const L=dlog();(L.enSpErr=L.enSpErr||{})[k]=(L.enSpErr[k]||0)+1;save()}
 // 🔧 マイクのテスト（パパ用の確認画面）
 function spDiag(){const back=()=>eNext();
@@ -1067,9 +1086,10 @@ function spDiag(){const back=()=>eNext();
    <p class="sub" style="margin:8px 0 0">ボタンを押して「<b>Hello, how are you?</b>」と言ってみてね。</p><div id="sdres" style="min-height:48px;margin-top:8px;font-weight:800"></div></div>
    <button class="big" id="sdgo">🎤 テストする</button><button class="wide" id="sdbk" style="margin-top:8px">← もどる</button>`;
   $('sdbk').onclick=back;
-  $('sdgo').onclick=()=>{if(!SPOK){$('sdres').textContent='このブラウザでは使えないのだ。Safari（iPhone）かChrome（Android）で開いてね。';return}$('sdres').textContent='🔴 きいてるのだ…';$('sdgo').disabled=true;
+  $('sdgo').onclick=()=>{if(!SPOK){$('sdres').textContent='このブラウザでは使えないのだ。Safari（iPhone）かChrome（Android）で開いてね。';return}$('sdres').textContent='⏳ マイクじゅんび中…（まだ言わない）';$('sdgo').disabled=true;
    spListen(alts=>{$('sdgo').disabled=false;$('sdres').innerHTML='⭕ 聞きとれたのだ！<br>「'+esc(alts[0].t)+'」'+(alts[0].c?`（自信度 ${Math.round(alts[0].c*100)}%）`:'')+'<br><span class="sub">スピーキングは使えるのだ。</span>'},
-    err=>{$('sdgo').disabled=false;$('sdres').innerHTML='❌ '+(err&&err!=='no-speech'&&err!=='timeout'&&err!=='aborted'?spErrMsg(err):'聞こえなかったのだ。ボタンを押してすぐに言ってね。')+`<br><span class="sub">（コード：${esc(err||'なし')}）</span>`})}}
+    err=>{$('sdgo').disabled=false;$('sdres').innerHTML='❌ '+(err&&err!=='no-speech'&&err!=='timeout'&&err!=='aborted'?spErrMsg(err):spNoHear())+`<br><span class="sub">（コード：${esc(err||'なし')}・マイク${SPI_INFO.mic?'⭕':'❌'}・音${SPI_INFO.snd?'⭕':'❌'}）</span>`},
+    t=>{$('sdres').textContent=t?'👂 '+t:'🔴 今だ！「Hello, how are you?」'})}}
 function eSp(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'sp',t0:Date.now(),tries:0,best:0};
   if(!SPOK){spShift();save();return eNext()}
   const draw=(res)=>{const r=res&&spRank(res.sc);const T=en.replace(/[.?!,]/g,'').split(' ');
@@ -1084,10 +1104,11 @@ function eSp(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'sp',t0:Date.
     <p class="sub" style="text-align:center;margin-top:6px">${I.tries?'':'💡 コツ：口を大きく動かす／ th は舌を歯ではさむ／ r は舌をどこにもつけない'}</p>`;
    $('esay').onclick=()=>speak(en);$('eslow').onclick=()=>speak(en,1);
    if($('emic'))$('emic').onclick=listen;if($('enx'))$('enx').onclick=done;if($('eskip'))$('eskip').onclick=()=>{spAbort();spShift();save();eNext()};if($('espd'))$('espd').onclick=()=>{spAbort();spDiag()}};
-  const listen=()=>{if(SPR)return;const b=$('emic');if(b){b.textContent='🔴 きいてるのだ…（すぐに言う！言いおわったら少し待つ）';b.disabled=true}
+  const listen=()=>{if(SPR)return;const b=$('emic');if(b){b.textContent='⏳ マイクじゅんび中…（まだ言わない）';b.disabled=true}
    spListen(alts=>{const res=spScore(en,alts);I.tries++;I.best=Math.max(I.best,res.sc);lastAct=Date.now();if(res.sc>=90)gSnd('SR');draw(res)},
-    err=>{if(!err||err==='no-speech'||err==='aborted'||err==='timeout'){I.noh=(I.noh||0)+1;draw(null);$('view').insertAdjacentHTML('beforeend','<div class="fb ng"><b>聞こえなかったのだ！</b> ボタンを押してから、<b>すぐに大きな声で</b>言うのだ。</div>');return}
-     I.nomic=(I.nomic||0)+1;draw(null);$('view').insertAdjacentHTML('beforeend',`<div class="fb ng">${spErrMsg(err)}<br>今日はとばしてOKなのだ。点数には入れないのだ。</div>`)})};
+    err=>{if(!err||err==='no-speech'||err==='aborted'||err==='timeout'){I.noh=(I.noh||0)+1;draw(null);$('view').insertAdjacentHTML('beforeend',`<div class="fb ng">${spNoHear()}<br><span class="sub">（コード：${esc(err||'なし')}）</span></div>`);return}
+     I.nomic=(I.nomic||0)+1;draw(null);$('view').insertAdjacentHTML('beforeend',`<div class="fb ng">${spErrMsg(err)}<br>今日はとばしてOKなのだ。点数には入れないのだ。</div>`)},
+    t=>{const b=$('emic');if(b)b.textContent=t?'👂 '+t:'🔴 今だ！英語で言うのだ！'})};
   const done=()=>{const L=dlog();L.enSp=L.enSp||{n:0,sum:0,s:0};L.enSp.n++;L.enSp.sum+=I.best;if(I.best>=90){L.enSp.s++;gainXP(5,'スピーキングS')}else if(I.best>=75)gainXP(3,'スピーキング');
    spAbort();const B=(S.spBest=S.spBest||{});B[i]=Math.max(B[i]||0,I.best);spShift(I.best);save();eNext()};
   draw(null);window.scrollTo(0,0)}
