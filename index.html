@@ -328,7 +328,9 @@ const GEN={
  rat4:()=>{const L2=LV('rat4')>=2,[p,q]=pk((L2?BASE2_L2:BASE2).filter(([a,b])=>a>1&&b>1)),k=L2?ri(8,25):ri(3,9),T=(p+q)*k,it=pk(['カード','あめ','シール','ちくわ']),me=Math.random()<.5,x=me?p:q;return P(`${it}${T}こを、きみと友だちで ${p}:${q} に分ける。${me?'きみ':'友だち'}は何こ？`,x*k,'こ',`全部で ${p}＋${q}＝${p+q} つ分に分けるよ。線分図をかいてみよう。`,`1つ分は ${T}÷${p+q}。そのあと「${x}つ分」にする（×${x}）のを忘れずに！`,`1つ分 ${T}÷${p+q}＝${k}、${k}×${x}＝${x*k}こ`,0,[`${T} ÷ ${p+q} × ${x}`,`${T} ÷ ${p+q}`,`${T} ÷ ${x}`])},
  rat5:()=>{const L2=LV('rat5')>=2,[p,q]=pk(L2?BASE2_L2:BASE2),k=L2?ri(6,20):ri(2,9);return P(`きみと弟のカードの枚数の比は ${p}:${q}。きみが${p*k}枚なら、弟は何枚？`,q*k,'枚',`きみの${p*k}枚は「${p}つ分」。1つ分は何枚？`,`1つ分＝${p*k}÷${p}。弟は${q}つ分だから×${q}。`,`${p*k}÷${p}＝${k}、${k}×${q}＝${q*k}枚`,0,[`${p*k} ÷ ${p} × ${q}`,`${p*k} × ${q}`,`${p*k} ÷ ${q}`])},
  rat6:()=>{const L2=LV('rat6')>=2,[p,q]=pk(L2?BASE2_L2:BASE2),k=L2?ri(5,15):ri(2,8),df=Math.abs(p-q),D=df*k;return P(`赤玉と白玉の数の比は ${p}:${q}。赤と白のちがいは${D}こ。全部で何こ？`,(p+q)*k,'こ',`ちがいの${D}こは「${df}つ分」だよ。`,`1つ分＝${D}÷${df}。全部は${p+q}つ分。`,`1つ分 ${D}÷${df}＝${k}こ、${k}×${p+q}＝${(p+q)*k}こ`,0,(df===1?[`${D} × ${p+q}`,`${D} ÷ ${p+q}`,`${D} × ${p}`]:[`${D} ÷ ${df} × ${p+q}`,`${D} × ${p+q}`,`${D} ÷ ${df}`]))},
- div1:()=>{const k=pk([2,3,4,5,6,7,8,9,12,15]),n=pk([2,3,4,5,6,8]),T=k*n,v=ri(0,2);
+ div1:()=>{const k=pk([2,3,4,5,6,7,8,9,12,15]),n=pk([2,3,4,5,6,8]),T=k*n,v=ri(0,3);
+  // 1/1 追加：重さのほうが小さい問題（小さい数÷大きい数が正解）。「小さい数÷大きい数」のくせを見分けるため
+  if(v===3){const [L,W]=pk([[5,2],[4,3],[5,4],[8,2],[10,3],[4,1],[8,6],[10,4]]),a=W/L;return P(`${L}mで${W}kgのロープ。1mあたり何kg？`,a,'kg','「1mあたり」は 重さ ÷ 長さ。数の大きさではなく、単位で決めるのだ。',`重さ（${W}kg）÷ 長さ（${L}m）。小さい数÷大きい数でもOK。`,`${W} ÷ ${L} ＝ ${f(a)}kg`,0,[`${W} ÷ ${L}`,`${L} ÷ ${W}`,`${W} × ${L}`],{q:`1mあたりの重さは、${W}kgより…`,o:['重い','軽い'],a:1,w:`${L}mで${W}kgだから、1m分はそれより軽い。だから わり算（${W}÷${L}）なのだ`})}
   if(v===0)return P(`${n}mで${T}kgのパイプ。1mあたり何kg？`,k,'kg','「1mあたり」は、1mずつに分けること。何を何こに分ける？',`${T}kgを${n}こ（${n}m分）に分ける → ${T} ÷ ${n}`,`${T} ÷ ${n} ＝ ${k}kg`,0,[`${T} ÷ ${n}`,`${n} ÷ ${T}`,`${T} × ${n}`],{q:`1mあたりの重さは、${T}kgより…`,o:['重い','軽い'],a:1,w:`${n}mで${T}kgだから、1m分はそれより軽い。だから わり算（${T}÷${n}）なのだ`});
   if(v===1)return P(`ロープ${n}kgで${T}mある。1kgあたり何m？`,k,'m','「1kgあたり」だから、何でわる？',`${T}mを${n}こ（${n}kg分）に分ける → ${T} ÷ ${n}`,`${T} ÷ ${n} ＝ ${k}m`,0,[`${T} ÷ ${n}`,`${n} ÷ ${T}`,`${T} × ${n}`],{q:`1kgあたりの長さは、${T}mより…`,o:['長い','短い'],a:1,w:`${n}kgで${T}mだから、1kg分はそれより短い。だから ${T}÷${n} なのだ`});
   const y=k*10;return P(`ジュース${n}本で${y*n}円。1本あたり何円？`,y,'円','「1本あたり」だから、本数でわる。',`${y*n} ÷ ${n} を計算しよう。`,`${y*n} ÷ ${n} ＝ ${y}円`,0,[`${y*n} ÷ ${n}`,`${n} ÷ ${y*n}`,`${y*n} × ${n}`])},
@@ -421,7 +423,7 @@ const GEN={
   return P(q,a,'通り','まず「入れかえると別のものになるか」を考えよう。',ord?`入れかえると別 → 並べ方。${Fs[0]}`:`入れかえても同じ → 組み合わせ。ならべ方を数えて÷2。${Fs[0]}`,`${why}${Fs[0]}＝${a}通り`,0,Fs,{q:'2つを入れかえると…',o:['別のものになる','同じものになる'],a:ord?0:1,w:why+(ord?'だから÷2はしないのだ':'だからダブりを消す（÷2）のだ')})},
  frd1:()=>{let d,n;do{d=pk([2,3,4,6,8]);n=ri(2,6)}while(n%d===0);const [a,b]=red(n,d);return P(`${a}/${b} Lのジュースを 1/${d} Lずつコップに入れる。何杯できる？`,n,'杯',`${a}/${b}を、分母が${d}の分数になおしてみよう。`,`${a}/${b}＝${n}/${d}。1/${d}が何こ分？`,`${a}/${b}÷1/${d}＝${a}/${b}×${d}/1＝${n}杯`,0,[`${a}/${b} ÷ 1/${d}`,`${a}/${b} × 1/${d}`,`1/${d} ÷ ${a}/${b}`])},
  frd2:()=>{let a,b,c,d;do{b=ri(2,6);a=ri(1,b-1);d=ri(2,6);c=ri(1,d-1)}while(gcd(a,b)!==1||gcd(c,d)!==1||a*d===b*c);return P(`${a}/${b} ÷ ${c}/${d} ＝ ？`,(a*d)/(b*c),'',`わる数（${c}/${d}）をひっくり返して、かけ算にしよう。`,`${a}/${b} × ${d}/${c} を計算して約分。分数は「/」で入れてね。`,`${a}/${b}×${d}/${c}＝${fs(a*d,b*c)}`,0,[`${a}/${b} × ${d}/${c}`,`${a}/${b} × ${c}/${d}`,`${b}/${a} × ${c}/${d}`])},
- frd3:()=>{let l1,l2,w1,w2;do{[l1,l2]=pk([[2,3],[3,4],[1,2],[3,5]]);[w1,w2]=pk([[4,5],[3,4],[2,3],[5,6]])}while(l1*w2===l2*w1);return P(`${l1}/${l2} mで ${w1}/${w2} kgのぼう。1mでは何kg？`,(w1/w2)/(l1/l2),'kg','「1mあたり」は 重さ ÷ 長さ だよ。',`${w1}/${w2} ÷ ${l1}/${l2} ＝ ${w1}/${w2} × ${l2}/${l1}。仮分数のまま入れてOK。`,`${w1}/${w2}×${l2}/${l1}＝${fs(w1*l2,w2*l1)}kg`,0,[`${w1}/${w2} ÷ ${l1}/${l2}`,`${l1}/${l2} ÷ ${w1}/${w2}`,`${w1}/${w2} × ${l1}/${l2}`],{q:`1mあたりの重さは、${w1}/${w2}kgより…`,o:['重い','軽い'],a:0,w:`${l1}/${l2}mは1mより短い。1m分にするともっと重くなる（1より小さい数でわると、答えは大きくなるのだ）`})}
+ frd3:()=>{let l1,l2,w1,w2;do{[l1,l2]=pk([[2,3],[3,4],[1,2],[3,5]]);[w1,w2]=pk([[4,5],[3,4],[2,3],[5,6]]);if(Math.random()<.5){[l1,l2,w1,w2]=[w1,w2,l1,l2]}}while(l1*w2===l2*w1);return P(`${l1}/${l2} mで ${w1}/${w2} kgのぼう。1mでは何kg？`,(w1/w2)/(l1/l2),'kg','「1mあたり」は 重さ ÷ 長さ だよ。',`${w1}/${w2} ÷ ${l1}/${l2} ＝ ${w1}/${w2} × ${l2}/${l1}。仮分数のまま入れてOK。`,`${w1}/${w2}×${l2}/${l1}＝${fs(w1*l2,w2*l1)}kg`,0,[`${w1}/${w2} ÷ ${l1}/${l2}`,`${l1}/${l2} ÷ ${w1}/${w2}`,`${w1}/${w2} × ${l1}/${l2}`],{q:`1mあたりの重さは、${w1}/${w2}kgより…`,o:['重い','軽い'],a:0,w:`${l1}/${l2}mは1mより短い。1m分にするともっと重くなる（1より小さい数でわると、答えは大きくなるのだ）`})}
 };
 
 /* ========== 10日分のメニュー ========== */
@@ -1751,6 +1753,21 @@ const GMINI={
    q.push({t:'デコボコ',pic:isoSV([{x:0,y:0,z:0,w:6,d:3,h:2},{x:0,y:0,z:2,w:3,d:3,h:2,c:['#c9f0d4','#9fe0b3','#7ccf98']}],[]),q:'こういうデコボコの立体の体積は、どうやって出す？',o:['2つの直方体に分けて、たす','見える数字を全部かける','いちばん長い辺を3回かける'],w:'下のオレンジと上のみどり、それぞれ体積を出してたすのだ'});
    q.push({t:'リットル',pic:'',q:'1L は何cm³？',o:['1000cm³','100cm³','10cm³'],w:'1辺10cmの立方体（10×10×10）が、ちょうど1Lなのだ'});
    return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
+ tani:{lab:'わる順番は「単位」で決める（数の大きさで決めない）',need:()=>gmOK('tani')&&recentMis(['frd3','div1','div3','frd1','div2'],()=>true,5)>=3,
+  pages:[
+   ()=>hero('shock','きみのまちがいの「くせ」を、ワシは見つけたのだ…！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0">まちがえた式を ならべると…</p><p style="margin:0;font-size:18px"><b style="color:#e0322b">1/6 ÷ 5/6</b>　<b style="color:#e0322b">2/3 ÷ 4/5</b>　<b style="color:#e0322b">2 ÷ 6</b></p><p style="margin:0">ぜんぶ「<b>小さい数 ÷ 大きい数</b>」になってるのだ！</p></div><p>わる順番を、<b>数の大きさ</b>で決めてないか？ それがワナの正体なのだ。</p>`,
+   ()=>hero('king','わる順番は「単位」で決めるのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0"><b>1mあたりの重さ ＝ 重さ(kg) ÷ 長さ(m)</b></p><p style="margin:0">・2mで6kg → <b>6 ÷ 2</b>（大÷小）＝ 3kg</p><p style="margin:0">・6mで2kg → <b>2 ÷ 6</b>（小÷大）＝ 1/3kg</p><p style="margin:0">どっちも「<b>kg ÷ m</b>」。数の大きさは関係ないのだ！</p></div>`,
+   ()=>hero('king','「いくつ分」も同じなのだ！')+`<div class="card" style="font-size:16px;line-height:2"><p style="margin:0"><b>いくつ分 ＝ 全部 ÷ 1つ分</b></p><p style="margin:0">5/6 L を 1/6 L ずつ → <b>5/6 ÷ 1/6</b> ＝ 5杯</p><p style="margin:0">「あたり」「ずつ」の単位のほうが ÷ のうしろなのだ。</p></div><p class="sub">迷ったら「○○あたり」の○○を見る！</p>`],
+  qs:()=>{const q=[];const mk=(t,txt,a,b,w)=>q.push({t,pic:'',q:txt,o:[a,b],w});
+   mk('単位','「1mあたりの重さ」を出す式。÷ の前にくるのは？','重さ（kg）','長さ（m）','1mあたり → m でわる。だから kg ÷ m なのだ');
+   mk('大÷小','3mで12kgのぼう。1mあたり何kg？','12 ÷ 3','3 ÷ 12','kg ÷ m → 12 ÷ 3 ＝ 4kg');
+   mk('小÷大','8mで2kgのロープ。1mあたり何kg？','2 ÷ 8','8 ÷ 2','kg ÷ m → 2 ÷ 8 ＝ 0.25kg。小さい数÷大きい数が正解のこともあるのだ！');
+   mk('分数 大÷小','2/3 mで 4/5 kgのぼう。1mあたり何kg？','4/5 ÷ 2/3','2/3 ÷ 4/5','kg ÷ m → 4/5 ÷ 2/3。数の大きさではなく単位で決めるのだ');
+   mk('分数 小÷大','5/6 mで 1/2 kgのぼう。1mあたり何kg？','1/2 ÷ 5/6','5/6 ÷ 1/2','kg ÷ m → 1/2 ÷ 5/6。今度は小÷大が正解なのだ');
+   mk('逆むき','4kgで 10mのロープ。1kgあたり何m？','10 ÷ 4','4 ÷ 10','「1kgあたり」→ kg でわる。m ÷ kg ＝ 10 ÷ 4 なのだ');
+   mk('いくつ分','3/4 Lを 1/8 Lずつ分ける。何杯？','3/4 ÷ 1/8','1/8 ÷ 3/4','全部 ÷ 1つ分。1つ分（ずつ）のほうが ÷ のうしろなのだ');
+   mk('小数','0.5mで 2kgのぼう。1mあたり何kg？','2 ÷ 0.5','0.5 ÷ 2','kg ÷ m → 2 ÷ 0.5 ＝ 4kg。1mは0.5mより長いから重くなるのだ');
+   return q.map(x=>({...x,a:x.o[0],o:shuffle(x.o)}))}},
  mul:{lab:'マイナス×マイナスはなぜプラス？',need:()=>gmOK('mul')&&(monsters().includes('neg4')||recentMis(['neg4'],()=>true,5)>=2),
   pages:[
    ()=>hero('doya','(−1)×(−2) がなぜ＋になるか、ワシが見せてやるのだ！')+`<div class="card" style="font-size:17px;line-height:1.9;font-family:monospace"><p style="margin:0">　3 × (−2) ＝ −6</p><p style="margin:0">　2 × (−2) ＝ −4</p><p style="margin:0">　1 × (−2) ＝ −2</p><p style="margin:0">　0 × (−2) ＝ 　0</p><p style="margin:0;color:#e0322b"><b>(−1) × (−2) ＝ ？</b></p></div><p>かける数が1へるたびに、答えは<b>2ずつふえてる</b>のだ。だから0のつぎは…</p>`,
@@ -1847,7 +1864,7 @@ function gminiPage(){const M=GMS,C=GMINI[M.id],v=$('view');
       else{if(!M.miss)M.ms.push(x.t);M.miss=true;b.classList.add('x');const bs=$('mop').querySelectorAll('button');bs.forEach(z=>z.disabled=true);
         $('mfb').innerHTML=`<div class="fb ng"><b>ちがうのだ！</b> さっきのルールを思い出して、もう一回考えてみて。</div>`;setTimeout(()=>bs.forEach(z=>{if(!z.classList.contains('x'))z.disabled=false}),2000)}};
     return}
-  const CC=GMINI[M.id]||{},n=M.qs.length,pass=M.ok>=n-((CC.course&&!CC.reward)?2:1);S.mini=S.mini||{};S.mini[M.id]={date:today(),sc:M.ok,n,pass};const L=dlog();(L.gmini=L.gmini||{})[M.id]={sc:M.ok,n,ms:M.ms};save();GMS=null;MINI=null;MODE=null;
+  const CC=GMINI[M.id]||{},n=M.qs.length,prevT=((S.mini||{})[M.id]||{}).tries||(((S.mini||{})[M.id])?2:0),tries=prevT+1,pass=M.ok>=n-((CC.course&&!CC.reward)?(tries>=3?Math.floor(n/2):2):1);S.mini=S.mini||{};S.mini[M.id]={date:today(),sc:M.ok,n,pass,tries};const L=dlog();(L.gmini=L.gmini||{})[M.id]={sc:M.ok,n,ms:M.ms};save();GMS=null;MINI=null;MODE=null;
   v.innerHTML=hero(pass?'king':'doya',pass?`${M.ok} / ${n}問！「${C.lab}」、マスターなのだ！`:`${M.ok} / ${n}問。おしい！ルールをもう一回見ておくのだ。また今度ちょうせんなのだ。`)+`<button class="big" id="mhm">ホームへ ▶</button>`;
   if(pass&&C.reward){const g=gcS();g.tk+=C.reward;save()}
   if(pass)party(C.course?`📚 ${C.lab} クリア！${C.reward?`（ガチャチケット${C.reward}枚）`:''}`:`🎓 ミニ授業「${C.lab}」クリア！`);$('mhm').onclick=home}
