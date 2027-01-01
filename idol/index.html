@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>ガバPのアイドルレッスン</title>
-<meta name="claude:search" content="小学1年生向けの算数学習ゲーム。ロボットのガバ博士がポンコツなプロデューサーになり、子どもはアイドルのたまごとして文章題のレッスンを受ける。正解するとファンが増え、衣装を選んで着せかえ、ふりつけを組んでフォンク風の曲でライブができる。赤・黒・ピンクの舞台のような見た目。">
+<meta name="claude:search" content="小学1年生向けの算数・国語の学習ゲーム。ロボットのガバ博士がポンコツなプロデューサーになり、子どもはアイドルのたまごとして算数の文章題や、漢字・ことば・読みとりのレッスンを受ける。正解するとファンが増え、衣装を選んで着せかえ、ふりつけを組んでフォンク風の曲でライブができる。赤・黒・ピンクの舞台のような見た目。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1b1116">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@700;900&display=swap">
@@ -25,6 +25,12 @@ button:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
 .btn.gf{background:#ffd44a;color:var(--ink);box-shadow:0 6px 0 #c99a10}
 .hm .side{overflow-y:auto;padding-bottom:7px}.hm .side>*{flex:none}
 @media(max-height:480px){.hm .side{justify-content:flex-start!important}}
+.sj{padding:8px 6px}.sj small{font-size:14px;display:block}.sh{font:400 19px/1.3 var(--T);margin:6px 4px 8px}.les+.sh{margin-top:18px}
+.kf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;font:600 clamp(25px,6.4vmin,46px)/1.6 "Klee One","Hiragino Maru Gothic ProN",sans-serif}.kf,.kk .ch button{word-break:keep-all;overflow-wrap:anywhere}.kf small{font-size:15px;color:#8a4a5f}.kf em{font-style:normal;color:var(--red)}.kf rt{color:var(--red);font-size:.5em}
+.bk{display:inline-block;width:1.7em;height:1.25em;border:3px dashed var(--red);border-radius:10px;vertical-align:-.25em}.kf u{text-decoration:none;background:var(--pk);border-radius:10px;padding:0 8px;white-space:nowrap}
+.o2{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:16px}.o2 u{text-decoration:none;background:var(--pk);border-radius:8px;padding:2px 6px}
+.ps{position:absolute;inset:0;overflow-y:auto;padding:12px 16px;font-size:clamp(17px,2.9vmin,24px);line-height:1.75;touch-action:pan-y}.ps b{color:var(--red)}mark{background:#ffe37a;color:inherit;border-radius:5px}
+.kk .ch button{font-size:clamp(16px,2.8vmin,22px);line-height:1.3}.ot{display:flex;flex-wrap:wrap;justify-content:center}.ot button{min-height:50px;padding:4px 14px}.ot button:disabled{opacity:.25}.kk .tl{left:auto!important;right:8px;bottom:6px;top:auto!important}.yo .ps{padding-bottom:46px}.yo .q,.kk .q{padding-block:8px}
 .btn:active{transform:translateY(5px);box-shadow:0 1px 0 #0004}
 .btn:disabled{opacity:.4}
 .say{display:flex;align-items:center;gap:10px;flex:none}.say>svg{width:74px;flex:none}
@@ -144,6 +150,7 @@ const HS={twin:'ツインテール',bob:'ボブ',long:'ロング',pony:'ポニ�
 const IT=[ // id, 種類, なまえ, かたち, 色1, 色2
 ['a1','acc','あかい リボン','rib','#e2002f','#99001f'],['a2','acc','くろい リボン','rib','#1b1116','#e2002f'],['a3','acc','ねこみみ','cat','#1b1116','#ff8fb5'],['a4','acc','ティアラ','tia','#ffd44a','#e2002f'],['a5','acc','ヘッドホン','hp','#e2002f','#1b1116'],['a6','acc','いなずまピン','bolt','#ffd44a','#1b1116'],['a7','acc','ベレーぼう','ber','#e2002f','#1b1116'],['a8','acc','はなかんむり','flo','#ff8fb5','#ffffff'],['a9','acc','うさみみ','bun','#ffffff','#ff8fb5'],
 ['d1','dress','けんしゅうせいワンピ','fl','#ff8fb5','#ffffff'],['d2','dress','あか×くろ フリル','fl','#e2002f','#1b1116'],['d3','dress','チェックの せいふく','pl','#1b1116','#e2002f'],['d4','dress','ふわふわチュチュ','tu','#ffb3cb','#ffffff'],['d5','dress','ストリートパーカー','st','#1b1116','#e2002f'],['d6','dress','バラの ドレス','go','#c40029','#ff8fb5'],['d7','dress','ゴスロリ ワンピ','fl','#1b1116','#ffffff'],['d8','dress','いちごチュチュ','tu','#f23a5e','#7ecb6b'],['d9','dress','ほしぞらドレス','go','#33225c','#ffd44a'],['d10','dress','ピンクパーカー','st','#ff8fb5','#1b1116'],['d11','dress','まっかな せいふく','pl','#e2002f','#ffffff'],['d12','dress','ゆきの ドレス','go','#e8f3ff','#8fc4f0'],
+['a10','acc','ピンクの ねこみみ','cat','#ff8fb5','#ffffff'],['a11','acc','すみれの かんむり','flo','#a583dc','#fff0b5'],['d13','dress','ミントチュチュ','tu','#7fd8c4','#ffffff'],['d14','dress','まっくろ ドレス','go','#1b1116','#e2002f'],['d15','dress','ラベンダー フリル','fl','#a583dc','#ffffff'],['d16','dress','いなずま パーカー','st','#e2002f','#ffd44a'],['s7','shoes','すみれの くつ','sn','#a583dc','#ffffff'],['p6','prop','むらさき ペンライト','pl','#a05cff','#1b1116'],['g6','stage','すみれの よぞら','','#3d2466','#b48be8'],
 ['s1','shoes','しろい くつ','sn','#ffffff','#ff8fb5'],['s2','shoes','まっかな スニーカー','sn','#e2002f','#ffffff'],['s3','shoes','くろの ロングブーツ','bt','#1b1116','#e2002f'],['s4','shoes','ピンクブーツ','bt','#ff6f9f','#ffffff'],['s5','shoes','リボンシューズ','sn','#1b1116','#ff8fb5'],['s6','shoes','いなずまブーツ','bt','#ffd44a','#1b1116'],
 ['p1','prop','マイク','mic','#1b1116','#c9c2c6'],['p2','prop','ハートの ステッキ','hw','#ff6f9f','#ffd44a'],['p3','prop','あかい ペンライト','pl','#ff2b56','#1b1116'],['p4','prop','きんの マイク','mic','#ffc62e','#fff0b5'],['p5','prop','ほしの ステッキ','sw','#ffd44a','#e2002f'],
 ['g1','stage','けいこば','','#7a1230','#c2456a'],['g2','stage','くろ×あか ステージ','','#1b1116','#e2002f'],['g3','stage','ピンクの おしろ','','#f07ea3','#ffc3d6'],['g4','stage','よるの ドーム','','#221a4a','#7a5fd6'],['g5','stage','ゆきの ステージ','','#3f74b8','#cfe6ff']];
@@ -237,9 +244,106 @@ const CALC={ // ウォームアップ
 m10(){const a=ri(2,8);return {q:`<b>${a}</b>と あと いくつで <b>10</b>？`,a:10-a,u:'',f:frame(marks(a,0)),f2:frame(marks(a,10-a)),h1:'あいて いる ますを かぞえよう。',h2:'くろい まるの かずだよ。',ex:`${a}と ${10-a}で 10！`,eq:`${a}＋${10-a}＝10`}},
 add(){const a=ri(6,9),b=ri(11-a,9);return {q:`<b>${a}＋${b}</b> は いくつ？`,a:a+b,u:'',f:frame(marks(a,b)),f2:frame(marks(a,b)),h1:`${a}に あと ${10-a}で 10に なるよ。`,h2:`ひだりの わくは 10こ。みぎに ${a+b-10}こ。`,ex:`${a}と ${10-a}で 10。のこり ${a+b-10}で ${a+b}！`,eq:`${a}＋${b}＝${a+b}`}},
 sub(){const b=ri(3,9),a=ri(11,Math.min(18,b+9)),k=a-10;return {q:`<b>${a}−${b}</b> は いくつ？`,a:a-b,u:'',f:frame(marks(a,0)),f2:frame([...Array(20)].map((_,i)=>i<b?'x':i<a?'r':'')),h1:`${a}は 10と ${k}。10の ほうから ${b}を とろう。`,h2:`10から ${b}を とって ${10-b}。のこりの ${k}と あわせると？`,ex:`${10-b}と ${k}で ${a-b}！`,eq:`${a}−${b}＝${a-b}`}}};
+/* ===== こくご（文章はすべてこのアプリ用のオリジナル） =====
+ kk:1＝国語の問題。k＝おぼえ具合を見るためのキー（まちがえたものは、あとでまた出す） */
+const NO2=['もんだいを とばした','ねむくて まちがえた'];
+const pkK=(g,A,key)=>{const L=S.log.filter(z=>z.g===g&&z.k),last={};L.forEach(z=>last[z.k]=z.ok);const bad=A.filter(a=>last[key(a)]===0),rc=L.slice(-Math.min(12,A.length>>1)).map(z=>z.k),fr=A.filter(a=>!rc.includes(key(a)));return Math.random()<.4&&bad.length?pk(bad):pk(fr.length?fr:A)};
+const big=(h,s='')=>`<div class="kf"><div>${h}</div>${s?`<small>${s}</small>`:''}</div>`,BK='<i class="bk"></i>';
+const ch=(q,f,f2,a,ng,k,o)=>({kk:1,t:'ch',q,f,f2,a,k,o:mix([a,...ng]).map(v=>({v,h:v})),...o});
+const KJ=[`【山】に のぼる|やま|かわ,もり,いし
+【川】で あそぶ|かわ|やま,みず,うみ
+【犬】が はしる|いぬ|おお,うし,とり
+【花】が さく|はな|くさ,はね,むし
+【手】を あらう|て|あし,め,みみ
+【雨】が ふる|あめ|ゆき,くも,みず
+【耳】を すます|みみ|め,くち,はな
+【月】が きれい|つき|ひ,ほし,そら
+【虫】を みつける|むし|かい,いぬ,さかな
+【車】に のる|くるま|ふね,うま,みち
+【石】を ひろう|いし|みぎ,かい,すな
+【貝】を ひろう|かい|め,いし,むし
+【空】を みる|そら|ほし,くも,あめ
+【糸】を きる|いと|かみ,くさ,ぬの
+【赤】い くつ|あか|あお,しろ,くろ
+【目】を とじる|め|て,かい,くち`,
+`【大】きい こえ|おお|だい,ちい,ふと
+【小】さい リボン|ちい|しょう,おお,こ
+【学校】に いく|がっこう|がくこう,かっこう,がっこ
+【先生】に きく|せんせい|せんなま,せいせん,がくせい
+【右手】を あげる|みぎて|ひだりて,いして,みぎあし
+【左】に まがる|ひだり|みぎ,うえ,した
+【青】い そら|あお|あか,きいろ,しろ
+うちで 【休】む|やす|き,からだ,あそ
+【早】く おきる|はや|くさ,おそ,あさ
+【正】しい こたえ|ただ|せい,うれ,たの
+へやに 【入】る|はい|ひと,で,のぼ
+【草】を ぬく|くさ|はや,はな,き
+【森】を あるく|もり|はやし,き,やま
+【名】まえを かく|な|めい,ゆう,くち
+【夕】がたに なる|ゆう|た,あさ,よる
+【音】を きく|おと|おん,うた,こえ
+【竹】を きる|たけ|くさ,き,はな
+【村】の まつり|むら|はやし,まち,もり`,
+`【一人】で うたう|ひとり|いちにん,ひとつ,いちり
+【二人】で おどる|ふたり|ににん,ふたつ,ふたひと
+【十日】に あう|とおか|じゅうにち,じゅうか,とうひ
+【水玉】の ふく|みずたま|すいたま,みずいし,みずおう
+【花火】を みる|はなび|はなひ,かじ,ひばな
+【一年生】に なる|いちねんせい|ひとねんせい,いちねんなま,いちとしせい
+かいだんを 【下】りる|お|した,うえ,くだ
+こえを 【出】す|だ|で,い,やま
+【空気】を すう|くうき|そらき,くき,からき
+【大人】に なる|おとな|おおひと,だいじん,こども
+【上手】に おどる|じょうず|じょうて,うえて,へた
+あかちゃんが 【生】まれる|う|い,せい,なま
+【正月】が くる|しょうがつ|せいげつ,しょうげつ,まさつき
+【王子】さまに あう|おうじ|おうこ,たまご,おうし
+【見学】に いく|けんがく|みがく,けんこう,みまな
+【天気】が いい|てんき|てんけ,でんき,そらき`].map(t=>t.split('\n').map(l=>{const [s,a,n]=l.split('|');return {s,a,n:n.split(','),j:s.match(/【(.+?)】/)[1]}}));
+const OPP='おおきい|ちいさい|ながい,たかい|ひくい|みじかい,ながい|みじかい|ちいさい,あかるい|くらい|くろい,はやい|おそい|よわい,おもい|かるい|ちいさい,つよい|よわい|ちいさい,ふとい|ほそい|ながい,あたらしい|ふるい|よわい,あさい|ふかい|たかい,ちかい|とおい|ひろい,すき|きらい|こわい'.split(',').map(x=>x.split('|'));
+const GRP='りんご・みかん・バナナ|くだもの|やさい,いぬ・ねこ・うさぎ|どうぶつ|むし,ズボン・シャツ・スカート|ふく|くつ,えんぴつ・けしゴム・ノート|ぶんぼうぐ|おもちゃ,あか・くろ・ピンク|いろ|かたち,バス・でんしゃ・ひこうき|のりもの|どうろ,ピアノ・たいこ・ギター|がっき|おもちゃ,チューリップ・ひまわり・ばら|はな|くだもの,はる・なつ・ふゆ|きせつ|てんき,はれ・あめ・くもり|てんき|きせつ,かぶとむし・せみ・ちょう|むし|とり,にんじん・キャベツ・ピーマン|やさい|くだもの'.split(',').map(x=>x.split('|'));
+const ONO='いぬが □と ほえる|わんわん|ぺこぺこ,ほしが □と ひかる|きらきら|ざあざあ,あめが □と ふる|ざあざあ|きらきら,あかちゃんが □と ねむる|すやすや|どきどき,こおりの みちで □と すべる|つるつる|とんとん,ふうせんが □と うかぶ|ふわふわ|ぺこぺこ,むねが □して ライブを まつ|どきどき|ぺこぺこ,おなかが □だ|ぺこぺこ|どきどき,ドアを □と たたく|とんとん|すやすや,おばあちゃんが □と わらう|にこにこ|とんとん'.split(',').map(x=>x.split('|'));
+const KZ='えんぴつ|ほん|まい,かみ|まい|ほん,えほん|さつ|ほん,くるま|だい|こ,いぬ|ひき|にん,こども|にん|ひき,おさら|まい|ほん,ピアノ|だい|ほん,ねこ|ひき|にん,シール|まい|さつ,かさ|ほん|だい,ずかん|さつ|だい'.split(',').map(x=>x.split('|'));
+const KZ2='とり|わ|だい,くつ|そく|まい,ぞう|とう|だい,いえ|けん|さつ,バナナ|ほん|まい,コップの ジュース|はい|ほん,ドレス|ちゃく|ほん,きんぎょ|ひき|にん,うし|とう|にん,くつした|そく|ほん,テレビ|だい|さつ,おちゃわんの ごはん|はい|ほん'.split(',').map(x=>x.split('|'));
+const KZ3='えんぴつ 3本|さんぼん|さんほん|さんぽん|みっほん,ねこ 1ぴき|いっぴき|いちひき|いちぴき|ひとひき,かさ 6本|ろっぽん|ろくほん|ろくぼん|ろっぼん,いぬ 3びき|さんびき|さんひき|さんぴき|みっひき,ねこ 8ぴき|はっぴき|はちびき|はつひき|はっびき,こども 4人|よにん|よんにん|しにん|よんひと,えほん 1さつ|いっさつ|いちさつ|ひとさつ|いさつ,ペン 1本|いっぽん|いちほん|いちぼん|ひとほん,ジュース 3ばい|さんばい|さんはい|さんぱい|みっはい,うさぎ 6ぴき|ろっぴき|ろくひき|ろくびき|ろっびき'.split(',').map(x=>x.split('|'));
+const JO='わたし□ アイドルです|は,きょう□ ライブの ひです|は,いもうと□ ねて います|は,これ□ わたしの マイクです|は,ゆき□ しろいです|は,りんご□ たべます|を,うた□ うたいます|を,くつ□ はきます|を,て□ あらいます|を,ほん□ よみます|を,こうえん□ いきます|へ,うち□ かえります|へ,ステージ□ あがります|へ,がっこう□ むかいます|へ'.split(',').map(x=>x.split('|')),JW={は:'わ',を:'お',へ:'え'};
+const SP=['おとうさん|おとおさん|おとさん|おとうさあん,おねえさん|おねいさん|おねさん|おねえさ,とけい|とけえ|とけ|とうけい,こおり|こうり|こり|こおおり,がっこう|がこう|がつこう|がっこお,しゃしん|しやしん|さしん|しゃっしん,きって|きつて|きて|ぎって,ぎゅうにゅう|ぎゆうにゆう|ぎゅにゅ|ぎゅうにう,せんせい|せんせえ|せんせ|せいせん,おおかみ|おうかみ|おかみ|おおがみ,ひこうき|ひこおき|ひこき|ひっこうき,りょこう|りよこう|りょこお|りょうこ,でんしゃ|でんしや|でんさ|てんしゃ,おもちゃ|おもちや|おもっちゃ|おもた','チョコレート|チヨコレート|チョコレト|チョコレイト,ジュース|ジユース|ジュス|ヅュース,クッキー|クツキー|クキー|クッキイ,サッカー|サツカー|サカー|サッカア,シャツ|シヤツ|ツャシ|シャシ,ケーキ|ケエキ|ケキ|ケーギ,ステージ|ステエジ|ステジ|ステーヅ,ダンス|ダソス|タンス|ダンヌ,ロケット|ロケツト|ロケト|ロッケト,シーソー|ツーソー|シーンー|シソー,パンダ|パソダ|バンダ|パンタ'].map(t=>t.split(',').map(x=>x.split('|')));
+// ぶん：/ は入れかえてもよい まとまり、_ は まとまりの中のことば
+const NB=['あかい_リボンを/つける','かわいい_ふくを/きる','おおきい_こえで/うたう','しろい_いぬが/はしる','つめたい_みずを/のむ','ながい_かみを/むすぶ','まるい_つきが/でる','あたらしい_くつを/はく','きれいな_はなが/さく','ちいさい_ねこが/なく'];
+const NBL=[NB,['わたしは/あかい_リボンを/つけた','おかあさんが/あまい_ケーキを/やいた','いぬが/ひろい_にわを/はしる','ともだちと/たのしい_うたを/うたった','きのう/きれいな_にじが/でた','おとうとは/つめたい_アイスを/たべた','わたしは/ながい_てがみを/かいた','あさ/ちいさな_とりが/ないた'],['ライブの_まえに/みんなで/れんしゅうした','わたしは/ともだちに/きれいな_はなを/あげた','きのう/わたしは/こうえんで/ころんだ','にちようびに/かぞくで/うみへ/いった','がっこうの_あとで/わたしは/ダンスを/おどる','おばあちゃんが/わたしに/あかい_かさを/くれた','よるの_そらに/たくさんの_ほしが/ひかる']];
+const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm(a.filter((_,j)=>j!==i)).map(r=>[x,...r]));
+// よみもの： だい／ぶん…／もん（しつもん|こたえ|まちがい×3|ぶんの ばんごう）。5もんめは ガバPの もんだい
+const YO=[[
+['リボンの いぬ','ももちゃんは、こうえんへ いきました。/ベンチの したに、しろい いぬが いました。/いぬは、あかい リボンを つけて いました。/ももちゃんは、いぬに みずを あげました。','ももちゃんは どこへ いきましたか？|こうえん|がっこう|うみ|えき|0/いぬは どこに いましたか？|ベンチの した|ベンチの うえ|きの うえ|いけの なか|1/いぬは なにを つけて いましたか？|あかい リボン|しろい リボン|あかい ぼうし|くろい くつ|2/ももちゃんは いぬに なにを あげましたか？|みず|リボン|パン|ボール|3/いぬは なにいろ ですか？|しろ|あか|くろ|ちゃいろ|1'],
+['いちごの ケーキ','にちようび、ゆいさんは おばあちゃんと ケーキを つくりました。/ゆいさんは、いちごを のせました。/おばあちゃんは、クリームを ぬりました。/よる、みんなで ケーキを たべました。','ケーキを つくったのは いつ ですか？|にちようび|どようび|なつやすみ|たんじょうび|0/ゆいさんは だれと つくりましたか？|おばあちゃん|おかあさん|ともだち|いもうと|0/おばあちゃんは なにを ぬりましたか？|クリーム|いちご|チョコ|ジャム|2/ケーキを たべたのは いつ ですか？|よる|あさ|ひる|おやつの じかん|3/いちごを のせたのは だれ ですか？|ゆいさん|おばあちゃん|みんな|おとうさん|1'],
+['あめの ひ','あさ、あめが ふって いました。/はるくんは、あおい かさを さして がっこうへ いきました。/みちで、ちいさい かえるを みつけました。/かえるは、ぴょんと いけに とびこみました。','どんな てんき でしたか？|あめ|はれ|くもり|ゆき|0/かさは なにいろ ですか？|あお|きいろ|あか|みどり|1/はるくんは どこへ いきましたか？|がっこう|いけ|こうえん|うち|1/はるくんは なにを みつけましたか？|かえる|かたつむり|さかな|かさ|2/かえるは どこに とびこみましたか？|いけ|みち|かさの なか|がっこう|3'],
+['ねこの ミミ','ねこの ミミは、まいにち まどの そばで ねます。/そこは、ひが あたって あたたかいからです。/ゆうがたに なると、ミミは おきます。/そして、さかなを たべます。','ミミは どこで ねますか？|まどの そば|ベッドの した|にわ|いすの うえ|0/ミミは なんの どうぶつ ですか？|ねこ|いぬ|うさぎ|さかな|0/ミミは いつ おきますか？|ゆうがた|あさ|ひる|よなか|2/ミミは なにを たべますか？|さかな|ミルク|にく|パン|3/ミミは どうして そこで ねますか？|あたたかいから|しずかだから|くらいから|さかなが あるから|1']],[
+['ダンスの はっぴょうかい','きょうは、ダンスの はっぴょうかいです。/りんさんは、ぶたいの うらで どきどきして いました。/すると、ともだちの あいさんが、りんさんの てを にぎって くれました。/「だいじょうぶ。いっしょに たのしもう。」/りんさんは、おおきく うなずきました。/おんがくが なると、ふたりは えがおで おどりました。','きょうは なにが ありますか？|ダンスの はっぴょうかい|うたの れんしゅう|うんどうかい|たんじょうびかい|0/りんさんは どこで どきどき して いましたか？|ぶたいの うら|ぶたいの うえ|きょうしつ|ろうか|1/「だいじょうぶ」と いったのは だれ ですか？|あいさん|りんさん|せんせい|おかあさん|3/おんがくが なると、ふたりは どう しましたか？|えがおで おどった|ないて しまった|うたを うたった|うちに かえった|5/てを にぎって くれたのは だれ ですか？|あいさん|りんさん|せんせい|おかあさん|2'],
+['たんぽぽの たび','たんぽぽは、はるに きいろい はなを さかせます。/はなが おわると、しろい わたげが できます。/わたげには、たねが ついて います。/かぜが ふくと、わたげは とおくへ とんで いきます。/そして、おちた ところで また めを だします。','たんぽぽの はなは いつ さきますか？|はる|なつ|あき|ふゆ|0/わたげには なにが ついて いますか？|たね|はな|はっぱ|むし|2/わたげは なにで とびますか？|かぜ|あめ|とり|むし|3/おちた ところで どう なりますか？|めを だす|はなが おちる|とりに なる|また とぶ|4/はなが おわると なにが できますか？|しろい わたげ|きいろい はな|あおい み|あたらしい はっぱ|1'],
+['わすれた ふでばこ','さくらさんは、がっこうに ふでばこを わすれました。/「どうしよう。しゅくだいが できないよ。」/すると、おにいちゃんが えんぴつを かして くれました。/さくらさんは、すぐに しゅくだいを おわらせました。/そして、おにいちゃんに「ありがとう」と いって、クッキーを あげました。','さくらさんは どこに わすれましたか？|がっこう|うち|こうえん|バス|0/さくらさんは どうして こまりましたか？|しゅくだいが できないから|おなかが すいたから|がっこうに おくれるから|クッキーが ないから|1/おにいちゃんは なにを かして くれましたか？|えんぴつ|ふでばこ|けしゴム|クッキー|2/クッキーを もらったのは だれ ですか？|おにいちゃん|さくらさん|せんせい|ともだち|4/さくらさんは なにを わすれましたか？|ふでばこ|えんぴつ|ノート|クッキー|0'],
+['ゆきだるま','よるの あいだに、ゆきが たくさん つもりました。/ゆうとくんは、いもうとと ゆきだるまを つくりました。/ゆうとくんが からだを、いもうとが あたまを つくりました。/めは どんぐり、ては きの えだです。/おひるに なると、ひが でて、ゆきだるまは すこし ちいさく なりました。','ゆきは いつ つもりましたか？|よるの あいだ|おひる|ゆうがた|きのうの あさ|0/いもうとは どこを つくりましたか？|あたま|からだ|め|て|2/ゆきだるまの めは なに ですか？|どんぐり|きの えだ|いし|ボタン|3/どうして ちいさく なりましたか？|ひが でて とけたから|いもうとが こわしたから|かぜが ふいたから|よるに なったから|4/ゆきだるまの ては なに ですか？|きの えだ|どんぐり|てぶくろ|はっぱ|3']],[
+['あかい くつ','みおさんは、あかい くつが ほしくて たまりませんでした。/でも、おみせの くつは、みおさんには おおきすぎました。/おかあさんは「らいねんに しようね」と いいました。/みおさんは、したを むいて かえりました。/つぎの ひ、いとこの おねえさんから はこが とどきました。/あけて みると、おねえさんが ちいさく なって はけなく なった、あかい くつが はいって いました。/みおさんは、へやの なかで くるくる まわりました。','おみせの くつを かわなかったのは どうして ですか？|おおきすぎたから|たかかったから|あかく なかったから|うりきれて いたから|1/したを むいて かえった とき、どんな きもち でしたか？|がっかりした きもち|うれしい きもち|ねむたい きもち|たのしい きもち|3/はこを おくったのは だれ ですか？|いとこの おねえさん|おかあさん|おみせの ひと|おばあちゃん|4/くるくる まわった とき、どんな きもち でしたか？|とても うれしい|がっかり|こわい|さびしい|6/はこの くつを まえに はいて いたのは だれ ですか？|いとこの おねえさん|みおさん|おかあさん|おみせの ひと|5'],
+['ありの ぎょうれつ','ありは、ちいさな からだで おもい ものを はこびます。/おおきな たべものを みつけると、ありは うちに もどります。/かえる ときに、じめんに においを つけて いきます。/ほかの ありは、その においを たどって たべものの ところへ いきます。/だから、ありの ぎょうれつが できるのです。','たべものを みつけると、ありは まず どう しますか？|うちに もどる|すぐに ぜんぶ たべる|ねむる|じめんに かくれる|1/じめんに なにを つけますか？|におい|たべもの|みず|すな|2/ほかの ありは、どうして たべものの ところへ いけますか？|においを たどるから|こえが きこえるから|ちずが あるから|めが おおきいから|3/においを つけるのは いつ ですか？|うちに かえる とき|ねる とき|たべる とき|うまれた とき|2/これは なんの おはなし ですか？|ぎょうれつが できる わけ|ありの あかちゃん|はなの におい|ありの うちの つくりかた|4'],
+['マイクの こしょう','ライブの とちゅうで、マイクの おとが きえて しまいました。/ひなさんは、あたまの なかが まっしろに なりました。/そのとき、いちばん まえの おきゃくさんが てびょうしを はじめました。/てびょうしは、どんどん おおきく なりました。/ひなさんは マイクを おいて、おおきな こえで うたいました。/うたが おわると、かいじょうから はくしゅが おこりました。','ライブの とちゅうで なにが おきましたか？|マイクの おとが きえた|でんきが きえた|おきゃくさんが かえった|あめが ふった|0/はじめに てびょうしを したのは だれ ですか？|まえの おきゃくさん|ひなさん|せんせい|うしろの おきゃくさん|2/ひなさんは マイクを おいて どう しましたか？|おおきな こえで うたった|ないて かえった|てびょうしを した|おどるのを やめた|4/ひなさんが うたえたのは どうして ですか？|おうえんして もらえたから|マイクが なおったから|うたが おわったから|ひとりに なったから|3/「あたまの なかが まっしろ」とは、どんな ようす ですか？|どう すれば いいか わからない|ゆきが あたまに つもった|とても うれしい|しろい ぼうしを かぶった|1'],
+['りすの わすれもの','りすは、あきに たくさんの どんぐりを あつめます。/そして、じめんに あなを ほって うめて おきます。/ふゆの たべものに する ためです。/でも、りすは うめた ばしょを わすれて しまう ことが あります。/わすれられた どんぐりは、はるに なると めを だします。/こうして、もりに あたらしい きが ふえて いくのです。','どんぐりを あつめるのは いつ ですか？|あき|ふゆ|はる|なつ|0/りすは どうして どんぐりを うめますか？|ふゆに たべる ため|きを ふやす ため|あそぶ ため|ほかの りすに あげる ため|2/りすは なにを わすれて しまいますか？|うめた ばしょ|じぶんの うち|ともだちの なまえ|どんぐりの あじ|3/わすれられた どんぐりは どう なりますか？|はるに めを だす|いしに なる|かわに ながれる|ふゆに はなが さく|4/もりに きが ふえるのは どうして ですか？|わすれた どんぐりが そだつから|りすが きを うえるから|あめが たくさん ふるから|ひとが うえるから|5']]].map(L=>L.map(([t,p,q])=>({t,p:p.split('/'),q:q.split('/').map(x=>x.split('|'))})));
+const yoF=(P,e)=>`<div class="ps"><b>${P.t}</b>${P.p.map((s,i)=>`<p>${i===e?`<mark>${s}</mark>`:s}</p>`).join('')}</div>`;
+const yoQ=(P,i)=>{const [q,a,b,c,d,e]=P.q[i];return ch(q,yoF(P),yoF(P,+e),a,[b,c,d],P.t+i,{lq:'『'+P.t+'』',h1:'もういちど、ゆっくり よんで みよう。しつもんの ことばを さがしてね。',h2:'きいろい ところに こたえが あるよ。',ex:'きいろい ところを よむと わかるね！',tr:{v:b,m:'おしい！ それは べつの ことかも。もういちど ぶんを よんで みて。',say:`${q}<br>ワシの こたえは「${b}」なのだ！`,why:'ぶんを ちゃんと よんで いなかった',no:NO2}})};
+Object.assign(G,{
+kj(l){const x=pkK('kj',KJ[l-1],z=>z.s),f=(u)=>big(x.s.replace(/【(.+?)】/,u?`<ruby>$1<rt>${x.a}</rt></ruby>`:'<em>$1</em>'));return ch('<b>あかい かんじ</b>は なんと よみますか？',f(),f(1),x.a,x.n,x.s,{ji:x.j,lq:x.s,h1:'ぜんぶ つなげて、こえに だして よんで みよう。へんな ところは ないかな？',h2:'うえに よみかたを かいたよ。こえに だして よんでね。',ex:`「${x.j}」は「${x.a}」と よむよ！`,tr:{v:x.n[0],m:'おしい！ その よみかたで ぶんを よむと、ちょっと へんだよ。',say:`「${x.j}」は「${x.n[0]}」なのだ！`,why:'かんじの よみかたが ちがう',no:NO2}})},
+kt(l){const A=[OPP,GRP,ONO][l-1],x=pkK('kt',A,z=>z[0]),ng=mix([...new Set(A.map(z=>z[1]))].filter(v=>v!==x[1]&&v!==x[2]&&v!==x[0])).slice(0,2);
+ const q=['はんたいの いみの ことばは どれ？','まとめて なんと いいますか？','□に ぴったりの ことばは どれ？'][l-1],f=l===3?big(x[0].replace('□',BK)):big(x[0]),f2=l===3?big(x[0].replace('□',`<em>${x[1]}</em>`)):big(`${x[0]}<br><em>${l===1?'⇔ ':'→ '}${x[1]}</em>`);
+ return ch(q,f,f2,x[1],[x[2],...ng],x[0],{lq:x[0],h1:['「ぞうは ○○、ありは ○○」みたいに、くらべて かんがえよう。','ぜんぶに あう なかまの なまえは どれかな？','こえに だして、ひとつずつ いれて みよう。'][l-1],h2:'こたえを いれて みたよ。こえに だして よんでね。',ex:l===1?`「${x[0]}」の はんたいは「${x[1]}」！`:l===2?`ぜんぶ「${x[1]}」の なかま！`:`「${x[0].replace('□',x[1])}」が ぴったり！`,tr:{v:x[2],m:['にて いるけど、はんたいでは ないよ。','ぜんぶに あうか、1つずつ たしかめて みて。','その ようすに あう おとかな？'][l-1],say:l===3?`「${x[0].replace('□',x[2])}」なのだ！`:`「${x[2]}」なのだ！`,why:'ことばの いみが ちがう',no:NO2}})},
+jo(l){if(l===1){const [s,a]=pkK('jo',JO,z=>z[0]),t=JW[a],o=['わ','お','え'].filter(v=>v!==t);return ch('□に はいる じは どれ ですか？',big(s.replace('□',BK)),big(s.replace('□',`<em>${a}</em>`)),a,[t,...o],s,{lq:s,h1:'ことばと ことばを くっつける じだよ。よむ おとと、かく じが ちがうよ。',h2:'こえに だして よんで みてね。',ex:`「${t}」と よむけど、「${a}」と かくよ！`,tr:{v:t,m:`おとは おなじ！ でも くっつきの「${t}」は べつの じで かくよ。`,say:`きこえた とおり「${s.replace('□',t)}」なのだ！`,why:'おとの とおりに かいた',no:NO2}})}
+ const x=pkK('jo',SP[l-2],z=>z[0]);return ch(l===2?'ただしい かきかたは どれ ですか？':'カタカナの ただしい かきかたは どれ？',big('？','よく みて、1じずつ よもう'),big(`<em>${x[0]}</em>`),x[0],x.slice(1),x[0],{lq:x[0],h1:'てを たたきながら よんで みよう。ちいさい じや のばす おとに きを つけて。',h2:'これが ただしい かきかた。1じずつ みくらべてね。',ex:`「${x[0]}」と かくよ！`,tr:{v:x[1],m:'おしい！ 1じだけ ちがうよ。どこかな？',say:`「${x[1]}」と かくのだ！`,why:'じの かきかたが ちがう',no:NO2}})},
+kz(l){if(l===3){const x=pkK('kz',KZ3,z=>z[0]);return ch('なんと よみますか？',big(x[0]),big(`${x[0]}<br><em>${x[1]}</em>`),x[1],x.slice(2),x[0],{lq:x[0],h1:'こえに だすと、いいやすい よみかたに かわるよ。',h2:'こえに だして 3かい よんで みよう。',ex:`「${x[1]}」と よむよ！`,tr:{v:x[2],m:'おしい！ かずが かわると、よみかたも かわるよ。',say:`「${x[2]}」なのだ！`,why:'かずの よみかたが ちがう',no:NO2}})}
+ const A=l===1?KZ:KZ2,x=pkK('kz',A,z=>z[0]),ng=mix([...new Set(A.map(z=>z[1]))].filter(v=>v!==x[1]&&v!==x[2]&&!(v==='ひき'&&['わ','とう'].includes(x[1]))&&!(v==='ほん'&&x[1]==='そく'))).slice(0,2);return ch('かぞえる ことばは どれ ですか？',big(`${x[0]}が 5${BK}`),big(`${x[0]}が 5<em>${x[1]}</em>`),x[1],[x[2],...ng],x[0],{lq:x[0],h1:'どんな かたち？ いきもの？ のりもの？ かぞえかたは ものに よって ちがうよ。',h2:'こえに だして、1から かぞえて みよう。',ex:`「5${x[1]}」と かぞえるよ！`,tr:{v:x[2],m:`「${x[2]}」は、べつの ものを かぞえる ことばだよ。`,say:`${x[0]}が 5${x[2]} なのだ！`,why:'かぞえる ことばが ちがう',no:NO2}})},
+yo(l){return yoQ(pk(YO[l-1]),ri(0,4))},
+na(l){const s=pkK('na',NBL[l-1],z=>z),B=s.split('/'),W=B.flatMap(b=>b.split('_')),al=perm(B.slice(0,-1)).map(p=>[...p,B[B.length-1]].flatMap(b=>b.split('_')).join(' ')),a=W.join(' ');let T;do T=mix(W);while(al.includes(T.join(' ')));return {kk:1,t:'ord',q:'ことばを ならべて、ぶんを つくろう。',a,al,w:T,k:s,lq:a,f:big('<span id="ol"></span>','ことばを じゅんばんに タッチ！'),f2:big(`<em>${a}。</em>`),h1:`さいごに くるのは「${W[W.length-1]}」だよ。`,h2:'これが おてほん。こえに だして よんで、おなじに ならべてね。',ex:'こえに だすと、きもちいい ぶんに なったね！',tr:{v:'',m:'',say:`「${W.slice().reverse().join(' ')}！」…かっこいい ぶん なのだ！`,why:'ことばの じゅんばんが ばらばら',no:NO2}}}
+});
+const KS=[['kj','かんじを よもう','ぶん ぜんぶを こえに だすと、よみかたが わかる！'],['kt','ことばの なかま','ことばを あたまの なかで えに して みよう！'],['jo','じを ただしく','「は・を・へ」と ちいさい じに きを つけよう！'],['yo','おはなしを よもう','「だれが・どこで・なにを」を さがしながら よもう！'],['kz','かぞえかた','ものに よって かぞえかたが かわるよ！'],['na','ぶんを つくろう','「だれが」が はじめ、「どうした」が さいご！']];
 const SK=[['order','なんばんめ？','「なんばんめ」は、じぶんも かぞえる！'],['all','みんなで なん人？','まえの人・じぶん・うしろの人。3つに わけて かこう！'],['back','うしろに なん人？','「じぶん」が どこに いるか、しるしを つけよう！'],['diff','どれだけ おおい？','1こずつ ペアに すると、ちがいが みえる！'],['start','はじめは いくつ？','じかんを まきもどして かんがえよう！'],['three','ふえたり へったり','おはなしの じゅんばんに、1つずつ！'],['clock','とけいを よもう','みじかい はりが「なんじ」、ながい はりが「なんぷん」！'],['pattern','きまりを みつけよう','こえに だすと、リズムで わかる！'],['share','おなじに しよう','1こ あげると、ちがいは 2こ ちぢむ！'],['cube','かくれた はこ','したの だんから じゅんばんに かぞえよう！']];
-const skn=g=>(SK.find(s=>s[0]===g)||[0,({m10:'10を つくる',add:'くりあがり',sub:'くりさがり'})[g]])[1],sk=g=>S.sk[g]=S.sk[g]||{lv:1,c:0};
-const rec=()=>{const last=S.les.length?S.les[S.les.length-1].g:'';return SK.map((s,i)=>[s[0],sk(s[0]).c*20+i+(s[0]===last?15:0)]).sort((a,b)=>a[1]-b[1])[0][0]};
+const skn=g=>(SK.concat(KS).find(s=>s[0]===g)||[0,({m10:'10を つくる',add:'くりあがり',sub:'くりさがり'})[g]])[1],sk=g=>S.sk[g]=S.sk[g]||{lv:1,c:0};
+const rec=(SK_=SK)=>{const last=S.les.length?S.les[S.les.length-1].g:'';return SK_.map((s,i)=>[s[0],sk(s[0]).c*20+i+(s[0]===last?15:0)]).sort((a,b)=>a[1]-b[1])[0][0]};
 const RANK=[[0,'けんしゅうせい'],[30,'デビューまえ'],[60,'しんじんアイドル'],[100,'にんきアイドル'],[160,'スターアイドル'],[240,'トップアイドル'],[350,'でんせつの アイドル']];
 const rank=()=>RANK.filter(r=>S.fan>=r[0]).pop()[1],nextR=()=>RANK.find(r=>S.fan<r[0]);
 
@@ -253,25 +357,29 @@ function home(){stopLive();const gf=gifts();const n=nextR(),g=S.ses?S.ses.g:rec(
  A.innerHTML=`<div class="top"><h1>ガバPの アイドルレッスン</h1><button class="sm" id="mu">${S.mute?'おと なし':'おと あり'}</button></div>
  <div class="hm grow"><div class="stage">${show()}<div class="tag">${nm()}<br>ファン <b>${S.fan}人</b><br><small>${rank()}</small></div></div>
  <div class="side">${say('',gf?'ごほうびが とどいて いるのだ！ きいろい ボタンを おすのだ！':leftIt().length&&S.ses?'つづきを さいごまで やると、ごほうびが もらえるのだ！':td>=2?`きょうは ${td}かいも レッスンしたのだ！ すごいのだ！`:n?`あと <b>${n[0]-S.fan}人</b>で「${n[1]}」なのだ！<br><small>${pk(BOKE)}</small>`:pk(BOKE))}
- ${gf?`<button class="btn gf" id="gf">ごほうび ${gf}こ もらえるよ！</button>`:''}<button class="btn" id="go">${S.ses?'レッスンの つづき':'レッスンする'}<br><small style="font-size:15px">${skn(g)}</small></button>
+ ${gf?`<button class="btn gf" id="gf">ごほうび ${gf}こ もらえるよ！</button>`:''}${S.ses?`<button class="btn" id="go">レッスンの つづき<br><small style="font-size:15px">${skn(g)}</small></button>`:`<div class="row"><button class="btn sj" id="go">さんすう<br><small>${skn(g)}</small></button><button class="btn sj" id="gk2" style="background:#d6336c;box-shadow:0 6px 0 #8f1d45">こくご<br><small>${skn(rec(KS))}</small></button></div>`}
  <div class="row"><button class="btn k" id="dr">おしゃれ</button><button class="btn k" id="lv">ライブ</button></div>
  <div class="row"><button class="sm" id="ls">レッスンを えらぶ</button><button class="sm" id="pa" style="flex:none;font-size:14px">おうちの人</button></div></div></div>`;
- if(gf)$('gf').onclick=()=>{ac();gift()};$('mu').onclick=()=>{S.mute=S.mute?0:1;save();home()};$('go').onclick=()=>{ac();S.ses?quiz():intro(g)};$('dr').onclick=()=>closet();$('lv').onclick=choreo;$('ls').onclick=list;$('pa').onclick=gate}
-function list(){top_('レッスンを えらぶ');const r=rec();add(`<div class="les grow scr">${SK.map(s=>`<button data-g="${s[0]}" class="${s[0]===r?'rc':''}"><span>${s[1]}<small>${s[0]===r?'きょうの おすすめ':'レベル '+sk(s[0]).lv}</small></span>${stars(sk(s[0]).c)}</button>`).join('')}</div>`);A.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(b.dataset.g))}
-function nameP(){A.innerHTML=`<div class="mid grow"><h2>ガバPの アイドルレッスン</h2><div style="width:min(100%,460px)">${say('','ワシは プロデューサーの ガバPなのだ！ きみを アイドルに するのだ！ でも ワシ、さんすうが ちょっと ガバガバなのだ…。たすけてほしいのだ！')}</div><input id="nm" maxlength="8" placeholder="アイドルの なまえ" style="max-width:320px;text-align:center" autocomplete="off"><button class="btn" id="ok">けってい！</button></div>`;$('ok').onclick=()=>{S.name=$('nm').value.trim()||'アイドル';save();closet(1)}}
+ if(gf)$('gf').onclick=()=>{ac();gift()};$('mu').onclick=()=>{S.mute=S.mute?0:1;save();home()};$('go').onclick=()=>{ac();S.ses?quiz():intro(g)};if($('gk2'))$('gk2').onclick=()=>{ac();intro(rec(KS))};$('dr').onclick=()=>closet();$('lv').onclick=choreo;$('ls').onclick=list;$('pa').onclick=gate}
+function list(){top_('レッスンを えらぶ');const sec=(t,L)=>{const r=rec(L);return `<h2 class="sh">${t}</h2><div class="les">${L.map(s=>`<button data-g="${s[0]}" class="${s[0]===r?'rc':''}"><span>${s[1]}<small>${s[0]===r?'おすすめ・':''}レベル ${sk(s[0]).lv}</small></span>${stars(sk(s[0]).c)}</button>`).join('')}</div>`};add(`<div class="grow scr">${sec('さんすう',SK)}${sec('こくご',KS)}</div>`);A.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(b.dataset.g))}
+function nameP(){A.innerHTML=`<div class="mid grow"><h2>ガバPの アイドルレッスン</h2><div style="width:min(100%,460px)">${say('','ワシは プロデューサーの ガバPなのだ！ きみを アイドルに するのだ！ でも ワシ、さんすうも こくごも ちょっと ガバガバなのだ…。たすけてほしいのだ！')}</div><input id="nm" maxlength="8" placeholder="アイドルの なまえ" style="max-width:320px;text-align:center" autocomplete="off"><button class="btn" id="ok">けってい！</button></div>`;$('ok').onclick=()=>{S.name=$('nm').value.trim()||'アイドル';save();closet(1)}}
 
 /* ===== レッスン ===== */
 function mk(g,lv){return Object.assign(CALC[g]?CALC[g]():G[g](lv),{g,lv})}
-function intro(g){const s=SK.find(x=>x[0]===g),lv=sk(g).lv,x=mk(g,1);top_(s[1]);add(`<div class="qz grow"><div class="q">レベル ${lv}　<b>きょうの コツ</b><br>${s[2]}</div><div class="fg">${x.f2}</div><div class="an">${say('','8もん あるのだ！ さいごに ワシの こたえも チェックして ほしいのだ。')}<button class="btn" id="st">レッスン スタート</button></div></div>`);
- $('st').onclick=()=>{sfx('ok');const pool=['add','sub','sub','m10'],bad=S.log.slice(-40).filter(z=>CALC[z.g]&&!z.ok).map(z=>z.g),w=mix(pool.concat(bad.slice(-3)));const L=[w[0],w[1],pk(['add','sub'])].map(z=>mk(z,1));for(let i=0;i<4;i++){let q,t=0;do q=mk(g,lv);while(t++<20&&L.some(z=>z.q+z.f===q.q+q.f));L.push(q)}
+function intro(g){const s=SK.concat(KS).find(x=>x[0]===g),ko=KS.includes(s),lv=sk(g).lv,x=g==='yo'?{f2:big('だれが？<br>どこで？<br>なにを した？')}:mk(g,1);top_(s[1]);add(`<div class="qz grow"><div class="q">レベル ${lv}　<b>きょうの コツ</b><br>${s[2]}</div><div class="fg">${x.f2}</div><div class="an">${say('','8もん あるのだ！ さいごに ワシの こたえも チェックして ほしいのだ。')}<button class="btn" id="st">レッスン スタート</button></div></div>`);
+ $('st').onclick=()=>{sfx('ok');if(ko)return koku(g,lv);const pool=['add','sub','sub','m10'],bad=S.log.slice(-40).filter(z=>CALC[z.g]&&!z.ok).map(z=>z.g),w=mix(pool.concat(bad.slice(-3)));const L=[w[0],w[1],pk(['add','sub'])].map(z=>mk(z,1));for(let i=0;i<4;i++){let q,t=0;do q=mk(g,lv);while(t++<20&&L.some(z=>z.q+z.f===q.q+q.f));L.push(q)}
   let gq,t=0;do gq=mk(g,lv);while(t++<20&&(gq.tr.v===gq.a||L.some(z=>z.q+z.f===gq.q+gq.f)));gq.gb=1;L.push(gq);S.ses={g,lv,i:0,L,r:[],sec:0,re:0,fan0:S.fan};save();quiz()}}
+function koku(g,lv){const L=[];const put=(h,l,gb)=>{let q,t=0;do q=mk(h,l);while(t++<30&&L.some(z=>z.k===q.k));if(gb)q.gb=1;L.push(q)};
+ mix(['kj','kj','kt','jo','kz'].filter(h=>h!==g)).slice(0,3).forEach(h=>put(h,sk(h).lv));
+ if(g==='yo'){const A=YO[lv-1],n=P=>S.log.filter(z=>z.k&&z.k.startsWith(P.t)).length,m=Math.min(...A.map(n)),P=pk(A.filter(z=>n(z)===m));[0,1,2,3,4].forEach(i=>L.push(Object.assign(yoQ(P,i),{g,lv},i===4?{gb:1}:{})))}else{for(let i=0;i<4;i++)put(g,lv);put(g,lv,1)}
+ S.ses={g,lv,i:0,L,r:[],sec:0,re:0,fan0:S.fan};save();quiz()}
 let Q=null;
 function quiz(){const s=S.ses,x=s.L[s.i];if(!x)return sign();Q={n:0,buf:'',h:0,t:Date.now(),w:null,tr:0,pen:false};
- const hide=x.lv>1&&!CALC[x.g]&&!['clock','pattern','cube'].includes(x.g),N=s.L.length;
+ const hide=!x.kk&&x.lv>1&&!CALC[x.g]&&!['clock','pattern','cube'].includes(x.g),N=s.L.length;
  A.innerHTML=`<div class="top"><button class="sm" id="bk">やすむ</button><div class="track" id="tk">${s.L.map((_,i)=>`<i class="${i<s.i?'d':''}" style="left:${8+84*(i+1)/N}%"></i>`).join('')}<div class="ds" style="left:${8+84*s.i/N}%"></div><div class="ru" style="left:${8+84*s.i/N}%">${idol(S.o,P(60,60,60,60,28,20,8))}</div></div></div>
- <div class="qz grow"><div class="q"><span id="qt">${x.q}</span></div><div class="fg" id="fg"></div><div class="an" id="an"></div></div>`;
+ <div class="qz grow ${x.kk?'kk':''} ${x.g==='yo'?'yo':''}"><div class="q"><span id="qt">${x.q}</span></div><div class="fg" id="fg"></div><div class="an" id="an"></div></div>`;
  $('bk').onclick=()=>{save();home()};fig(hide?'':x.f,hide);ans();if(x.gb)$('qt').insertAdjacentHTML('beforebegin',`<div class="say" style="margin-bottom:8px">${gaba('')}<p style="background:var(--pk)">${x.tr.say}<br><small>…あってる？ ほんとうの こたえを おしえて！</small></p></div>`)}
-function fig(h,blank){const x=S.ses.L[S.ses.i],b=$('fg');b.classList.toggle('pen',!!(blank||Q.pen));Q.pen=!!(blank||Q.pen);
+function fig(h,blank){const x=S.ses.L[S.ses.i],b=$('fg');if(x.kk){b.innerHTML=h+(voice?'<div class="tl"><button id="rd">よんで</button></div>':'');if(voice)$('rd').onclick=()=>read(x.q);const m=b.querySelector('mark');if(m)m.scrollIntoView({block:'center'});return}b.classList.toggle('pen',!!(blank||Q.pen));Q.pen=!!(blank||Q.pen);
  b.innerHTML=(h||`<div class="nt">ここに ○を かいて かんがえよう！</div>`)+`<canvas></canvas><div class="tl"><button id="pn" class="${Q.pen?'on':''}">ペン</button><button id="er">けす</button>${blank?'<button id="sh">ずを みる</button>':''}${voice?'<button id="rd">よんで</button>':''}</div>`;
  const c=b.querySelector('canvas'),r=b.getBoundingClientRect(),k=2;c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.scale(k,k);g.lineWidth=5;g.lineCap=g.lineJoin='round';g.strokeStyle='#e2002f';let on=0;
  const p=e=>{const q=c.getBoundingClientRect();return [e.clientX-q.left,e.clientY-q.top]};
@@ -279,27 +387,29 @@ function fig(h,blank){const x=S.ses.L[S.ses.i],b=$('fg');b.classList.toggle('pen
  const cnt=[];b.querySelectorAll('.tp').forEach(t=>t.onclick=()=>{const i=cnt.indexOf(t);if(i>=0)cnt.splice(i,1);else cnt.push(t);sfx('tap');b.querySelectorAll('.ct').forEach(z=>z.remove());cnt.forEach((z,j)=>z.insertAdjacentHTML('beforeend',`<g class="ct"><circle cx="${z.dataset.x}" cy="${z.dataset.y}" r="11" fill="#ffd44a" stroke="#1b1116" stroke-width="2"/>${TX(z.dataset.x,+z.dataset.y+5,j+1,14)}</g>`))});
  $('pn').onclick=()=>{Q.pen=!Q.pen;b.classList.toggle('pen',Q.pen);$('pn').classList.toggle('on',Q.pen)};$('er').onclick=()=>{g.clearRect(0,0,r.width,r.height);cnt.length=0;b.querySelectorAll('.ct').forEach(z=>z.remove())};
  if(blank)$('sh').onclick=()=>{Q.h=1;Q.pen=false;fig(x.f)};if($('rd'))$('rd').onclick=()=>read(x.q)}
-function ans(){const x=S.ses.L[S.ses.i],a=$('an');if(x.t==='ch'){a.innerHTML=`<div id="ms"></div><div class="ch">${x.o.map(o=>`<button data-v="${o.v}">${o.h}</button>`).join('')}</div>`;a.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>judge(b.dataset.v,b));return}
+function ans(){const x=S.ses.L[S.ses.i],a=$('an');if(x.t==='ord'){let P=[];a.innerHTML=`<div id="ms"></div><div class="ch ot">${x.w.map((w,i)=>`<button data-w="${i}">${w}</button>`).join('')}</div><div class="row"><button class="btn w" id="ox">やりなおす</button><button class="btn" id="ok2">こたえる</button></div>`;
+  Q.dr=()=>{const o=$('ol')||$('ol2');if(o)o.innerHTML=P.map(i=>`<u>${x.w[i]}</u>`).join(' ')||'…';a.querySelectorAll('[data-w]').forEach(b=>b.disabled=P.includes(+b.dataset.w));$('ok2').disabled=P.length<x.w.length};Q.rs=()=>{P=[];Q.dr()};
+  a.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{sfx('tap');P.push(+b.dataset.w);Q.dr()});$('ox').onclick=Q.rs;$('ok2').onclick=()=>judge(P.map(i=>x.w[i]).join(' '));Q.dr();return}if(x.t==='ch'){a.innerHTML=`<div id="ms"></div><div class="ch">${x.o.map(o=>`<button data-v="${o.v}">${o.h}</button>`).join('')}</div>`;a.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>judge(b.dataset.v,b));return}
  a.innerHTML=`<div id="ms"></div><div class="box"><span>こたえ</span><output id="ob"></output><span>${x.u||''}</span></div><div class="kp">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="x" style="font-size:17px;grid-column:span 2">けす</button><button class="go" id="gk">こたえる</button></div>`;
  a.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=b.dataset.n;sfx('tap');Q.buf=n==='x'?'':Q.buf.length<2?(Q.buf==='0'?'':Q.buf)+n:Q.buf;$('ob').textContent=Q.buf});$('gk').onclick=()=>{if(Q.buf!=='')judge(+Q.buf)}}
 const GOOD=['かわいい せいかい！','キレッキレなのだ！','ファンが よろこんでるのだ！','てんさいなのだ！','さいこうの ステップなのだ！'];
-function judge(v,b){const s=S.ses,x=s.L[s.i],ok=v===x.a;if(ok){fin(true);return}
- sfx('ng');Q.n++;if(Q.w===null)Q.w=v;const tr=x.tr&&v===x.tr.v;if(tr)Q.tr=1;if(b){b.classList.add('ng');b.disabled=true}else{Q.buf='';$('ob').textContent=''}
+function judge(v,b){const s=S.ses,x=s.L[s.i],ok=x.al?x.al.includes(v):v===x.a;if(ok){fin(true);return}
+ sfx('ng');Q.n++;if(Q.w===null)Q.w=v;const tr=x.tr&&v===x.tr.v;if(tr)Q.tr=1;if(b){b.classList.add('ng');b.disabled=true}else if(x.t==='ord'){}else{Q.buf='';$('ob').textContent=''}
  if(Q.n>=3){fin(false);return}
- Q.pen=false;fig(Q.n===1?x.f:x.f2);$('ms').innerHTML=`<div class="fb">${say(tr?'shock':'',(x.gb&&tr?'それ、ワシと おなじ まちがいなのだ！ ':'')+(tr&&Q.n===1?x.tr.m:Q.n===1?x.h1:x.h2))}</div>`}
+ Q.pen=false;fig(Q.n===1?x.f:x.t==='ord'?x.f2+'<div class="o2" id="ol2"></div>':x.f2);if(x.t==='ord')Q.rs();$('ms').innerHTML=`<div class="fb">${say(tr?'shock':'',(x.gb&&tr?'それ、ワシと おなじ まちがいなのだ！ ':'')+(tr&&Q.n===1?x.tr.m:Q.n===1?x.h1:x.h2))}</div>`}
 function fin(ok){const s=S.ses,x=s.L[s.i],f=ok&&!Q.n,sec=Math.min(300,Math.round((Date.now()-Q.t)/1000));s.sec+=sec;s.r.push({g:x.g,f,ok,gb:x.gb,re:x.re});
- S.log.push({d:day(),g:x.g,lv:x.lv,ok:f?1:0,n:Q.n,s:sec,h:Q.h,tr:Q.tr,w:Q.w,a:x.a,q:x.q.replace(/<br>/g,' ').replace(/<[^>]+>/g,'')});S.log=S.log.slice(-500);
- if(!f&&!x.gb&&s.re<2){s.re++;const n=mk(x.g,x.lv);n.re=1;s.L.splice(Math.max(s.i+2,s.L.length-1),0,n)}
+ S.log.push({d:day(),g:x.g,lv:x.lv,ok:f?1:0,n:Q.n,s:sec,h:Q.h,tr:Q.tr,w:Q.w,a:x.a,k:x.k,q:(x.lq?x.lq+' ':'')+x.q.replace(/<br>/g,' ').replace(/<[^>]+>/g,'')});S.log=S.log.slice(-500);
+ if(!f&&!x.gb&&s.re<2){s.re++;const n=x.g==='yo'?{...x,o:mix(x.o)}:mk(x.g,x.lv);n.re=1;s.L.splice(Math.max(s.i+2,s.L.length-1),0,n)}
  const plus=ok?(f?2:1):0;S.fan+=plus;if(x.gb)A.querySelector('.qz').classList.add('why');fig(x.f2);
  const done=()=>{s.i++;save();quiz()};const why=x.gb;save();
  if(ok){sfx('ok');document.body.insertAdjacentHTML('beforeend',`<div class="big">${f?'せいかい！':'できた！'}</div>`);const bb=document.body.lastElementChild;setTimeout(()=>bb.remove(),900);const N=s.L.length,t=$('tk');t.classList.add('go');t.querySelector('.ru').style.left=8+84*(s.i+1)/N+'%'}
- $('an').innerHTML=`<div class="fb ${ok?'ok':''}">${say(ok&&!why?'':'shock',ok?`${why?'ガーン！ ワシ、まちがってたのだ！':pk(GOOD)}<br>${x.ex}<br><small>ファンが ${plus}人 ふえた！</small>`:`こたえは <b>${x.t==='ch'?(x.g==='pattern'?SN[x.a]:x.a):x.a+(x.u||'')}</b>。<br>${x.ex}<br><small>にた もんだいで もう1かい やろう！</small>`)}${why?'':`<button class="btn" id="nx">つぎへ</button>`}</div>`;
+ $('an').innerHTML=`<div class="fb ${ok?'ok':''}">${say(ok&&!why?'':'shock',ok?`${why?'ガーン！ ワシ、まちがってたのだ！':pk(GOOD)}<br>${x.ex}<br><small>ファンが ${plus}人 ふえた！</small>`:`こたえは <b>${x.t==='ch'?(x.g==='pattern'?SN[x.a]:x.a):x.a+(x.u||'')}</b>。<br>${x.ex}<br><small>あとで もう1かい やろう！</small>`)}${why?'':`<button class="btn" id="nx">つぎへ</button>`}</div>`;
  if(why){$('an').insertAdjacentHTML('beforeend',`<div style="text-align:center">ガバPは なにを まちがえた？</div><div class="ch one">${mix([x.tr.why,...x.tr.no]).map(t=>`<button>${t}</button>`).join('')}</div>`);$('an').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{if(b.textContent===x.tr.why){sfx('ok');$('an').innerHTML=`<div class="fb ok">${say('','なるほど なのだ！ せんせい、ありがとうなのだ！')}<button class="btn" id="nx">つぎへ</button></div>`;$('nx').onclick=done}else{sfx('ng');b.classList.add('ng');b.disabled=true}})}else $('nx').onclick=done}
 
 /* ===== サイン（書写） ===== */
-function sign(){const s=S.ses,c=s.L.map(x=>x.eq).filter(e=>e&&e.length<=7);const main=s.L.filter(x=>x.g===s.g&&x.eq&&x.eq.length<=7).map(x=>x.eq);const str=[...(main[0]||c[0]||'10')];let i=0;const got=[],sc=[];
+function sign(){const s=S.ses,c=s.L.map(x=>x.eq).filter(e=>e&&e.length<=7);const main=s.L.filter(x=>x.g===s.g&&x.eq&&x.eq.length<=7).map(x=>x.eq);const ko=KS.some(z=>z[0]===s.g),ji=[...new Set(s.L.flatMap(x=>x.ji?[...x.ji]:[]))],str=ko?mix(ji).slice(0,3).concat(mix([...'花音月空赤犬虫草森学校先生正早村町糸貝耳']).filter(c=>!ji.includes(c))).slice(0,3):[...(main[0]||c[0]||'10')];let i=0;const got=[],sc=[];
  const load=document.fonts?document.fonts.load('600 100px "Klee One"',str.join('')).catch(()=>{}):Promise.resolve();
- const one=()=>{A.innerHTML=`<div class="top"><h1>サインの じかん</h1><div class="strip" id="sp">${str.map(()=>'<canvas width="88" height="88"></canvas>').join('')}</div></div>${say('','きょうの しきを、せかいいち きれいに かくのだ！ ライブの ボードに のるのだ！')}<div class="mid grow"><div class="pad" id="pd"><canvas id="gd" width="400" height="400"></canvas><canvas id="wr" width="400" height="400"></canvas></div></div><div class="row"><button class="btn w" id="re">かきなおす</button><button class="btn" id="ok" disabled>${i<str.length-1?'つぎの じ':'できた！'}</button></div>`;
+ const one=()=>{A.innerHTML=`<div class="top"><h1>サインの じかん</h1><div class="strip" id="sp">${str.map(()=>'<canvas width="88" height="88"></canvas>').join('')}</div></div>${say('',`きょうの ${ko?'かんじ':'しき'}を、せかいいち きれいに かくのだ！ ライブの ボードに のるのだ！`)}<div class="mid grow"><div class="pad" id="pd"><canvas id="gd" width="400" height="400"></canvas><canvas id="wr" width="400" height="400"></canvas></div></div><div class="row"><button class="btn w" id="re">かきなおす</button><button class="btn" id="ok" disabled>${i<str.length-1?'つぎの じ':'できた！'}</button></div>`;
   got.forEach((st,j)=>ink($('sp').children[j],st));
   const g=$('gd').getContext('2d'),w=$('wr').getContext('2d',{willReadFrequently:true});g.strokeStyle='#f6b9cb';g.lineWidth=3;g.strokeRect(2,2,396,396);g.setLineDash([10,9]);g.beginPath();g.moveTo(200,0);g.lineTo(200,400);g.moveTo(0,200);g.lineTo(400,200);g.stroke();g.setLineDash([]);
   const gl=document.createElement('canvas');gl.width=gl.height=400;const q=gl.getContext('2d',{willReadFrequently:true});q.font='600 330px "Klee One","Hiragino Maru Gothic ProN",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#e9c3cf';const m=q.measureText(str[i]);q.fillText(str[i],200,200+((m.actualBoundingBoxAscent||0)-(m.actualBoundingBoxDescent||0))/2);g.drawImage(gl,0,0);
@@ -379,14 +489,14 @@ function letter(t){A.innerHTML=`<div class="mid grow"><h2>おてがみが とど
 /* ===== おうちの人 ===== */
 function gate(){const a=ri(12,19),b=ri(3,8);top_('おうちの人へ');add(`<div class="mid grow"><h2>${a} × ${b} ＝ ？</h2><input id="ga" inputmode="numeric" style="max-width:200px;text-align:center" autocomplete="off"><button class="btn" id="gk">ひらく</button></div>`);$('gk').onclick=()=>{if(+$('ga').value===a*b)papa();else $('ga').value=''}}
 function stat(g){const L=S.log.filter(x=>x.g===g).slice(-20);return {n:L.length,ok:L.filter(x=>x.ok).length,tr:L.filter(x=>x.tr).length}}
-function report(){const d=day(),T=S.les.filter(x=>x.d===d),L=S.log.filter(x=>x.d===d);return `【ガバPのアイドルレッスン 報告】${d}\n今日：${T.length}レッスン・${L.length}問・${Math.round(L.reduce((a,x)=>a+x.s,0)/60)}分\n`+T.map(x=>`・${skn(x.g)} Lv${x.lv}：一発正解 ${x.ok}/${x.n}`).join('\n')+`\n\n■単元別（直近20問の一発正解）\n`+SK.map(s=>s[0]).concat(['m10','add','sub']).map(g=>[g,stat(g)]).filter(x=>x[1].n).map(([g,s])=>`・${skn(g)}：${s.ok}/${s.n}${s.tr?`（典型ミス${s.tr}回）`:''}`).join('\n')+`\n\n■今日まちがえた問題\n`+(L.filter(x=>!x.ok).map(x=>`・${x.q.replace(/ /g,'')}→最初の答え「${x.w}」正解「${x.a}」${x.s}秒${x.h?'・図を見た':''}`).join('\n')||'なし')}
-function papa(){top_('おうちの人へ');const all=SK.map(s=>s[0]).concat(['m10','add','sub']);
+function report(){const d=day(),T=S.les.filter(x=>x.d===d),L=S.log.filter(x=>x.d===d);return `【ガバPのアイドルレッスン 報告】${d}\n今日：${T.length}レッスン・${L.length}問・${Math.round(L.reduce((a,x)=>a+x.s,0)/60)}分\n`+T.map(x=>`・${skn(x.g)} Lv${x.lv}：一発正解 ${x.ok}/${x.n}`).join('\n')+`\n\n■単元別（直近20問の一発正解）\n`+SK.map(s=>s[0]).concat(['m10','add','sub'],KS.map(s=>s[0])).map(g=>[g,stat(g)]).filter(x=>x[1].n).map(([g,s])=>`・${skn(g)}：${s.ok}/${s.n}${s.tr?`（典型ミス${s.tr}回）`:''}`).join('\n')+`\n\n■今日まちがえた問題\n`+(L.filter(x=>!x.ok).map(x=>`・${x.q.replace(/ /g,'')}→最初の答え「${x.w}」正解「${x.a}」${x.s}秒${x.h?'・図を見た':''}`).join('\n')||'なし')}
+function papa(){top_('おうちの人へ');const all=SK.map(s=>s[0]).concat(['m10','add','sub'],KS.map(s=>s[0]));
  add(`<div class="grow scr"><div class="pa"><h3>単元ごとの一発正解率（直近20問）</h3>${all.map(g=>{const s=stat(g),p=s.n?Math.round(s.ok/s.n*100):0;return `<div class="bar"><span>${skn(g)}</span><div><i style="width:${p}%"></i></div><span>${s.n?p+'%（'+s.n+'問）':'まだ'}</span></div>`}).join('')}</div>
  <div class="pa"><h3>今日の報告</h3><p style="margin:6px 0">コピーしてClaudeに貼ると、つまずきを分析できます。</p><textarea id="rp" rows="9" readonly>${esc(report())}</textarea><button class="btn" id="cp" style="margin-top:10px;font-size:18px">コピーする</button> <span id="cm"></span></div>
- <div class="pa"><h3>しくみ</h3><p>1回8問、約10分です。レベル1は図つき、レベル2からは自分で○をかいて考えます。まちがえた問題は、数字をかえて同じ回にもう一度出ます。4問中3問が一発正解なら次のレベルに進みます。</p><p style="margin-top:6px">レッスンを1回終えるごとに、衣装を1つもらえます。受け取り忘れた分はホーム画面に残ります。記録はこの端末の中だけに残ります。</p></div>
+ <div class="pa"><h3>しくみ</h3><p>1回8問、約10分です。レベル1は図つき、レベル2からは自分で○をかいて考えます。まちがえた問題は、数字をかえて同じ回にもう一度出ます。4問中3問が一発正解なら次のレベルに進みます。国語でまちがえたことばや漢字は、別の日にもまた出ます。</p><p style="margin-top:6px">レッスンを1回終えるごとに、衣装を1つもらえます。受け取り忘れた分はホーム画面に残ります。記録はこの端末の中だけに残ります。</p></div>
  <div class="pa"><h3>なまえの変更</h3><input id="n2" maxlength="8" value="${nm()}" style="margin:6px 0"><button class="sm" id="ns" style="background:var(--pk)">変更する</button></div></div>`);
  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('rp').value)}catch(e){$('rp').select();try{document.execCommand('copy')}catch(_){}}$('cm').textContent='コピーしました'};$('ns').onclick=()=>{S.name=$('n2').value.trim()||'アイドル';save();home()}}
-window.__t={G,CALC,MV,S,mk,quiz,live,sign,IT};
+window.__t={KS,YO,koku,G,CALC,MV,S,mk,quiz,live,sign,IT};
 function boot(){const h=location.hash;if(h==='#papa')return remote();if(h.startsWith('#m-')){let t='';try{t=dec(h.slice(3)).slice(0,60)}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}if(t)return letter(t)}S.name?home():nameP()}
 addEventListener('hashchange',()=>{if(/^#(papa|m-)/.test(location.hash)){stopLive();save();boot()}});boot();
 }
