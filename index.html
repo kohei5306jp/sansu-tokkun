@@ -225,6 +225,7 @@ body.vmdark #ttl{color:#ff4d4d}body.vmdark .unit{color:#fff}body.vmdark .hero .b
 .vpre1 .face{animation:vmf 9s infinite}.vpre2 .face{animation:vmf 3.5s infinite}
 @keyframes vmf{0%,90%{transform:none;filter:none}92%{transform:translate(-3px,1px);filter:hue-rotate(140deg) contrast(1.5)}95%{transform:translate(3px,-1px);filter:invert(1)}97%{transform:translate(-1px,0);filter:grayscale(1)}100%{transform:none;filter:none}}
 .vbug{position:fixed;inset:0;background:#000;color:#39ff6a;font-family:monospace;font-size:18px;line-height:1.9;padding:40px 24px;z-index:9999;white-space:pre-wrap;text-shadow:0 0 6px #39ff6a}
+.lsbar i{background:#e8e1cf;border-color:#c9bfa6}.lsbar i.on{background:#2f6fe0;border-color:#1d4fa8;box-shadow:none}
 .vmshake{animation:gshake .4s 2}
 .zk button.EV{border-color:#e0322b;background:#ffe9e6}.rb.EV{background:#e0322b}.gcard.EV{background:linear-gradient(160deg,#fff,#ffe2dc);box-shadow:0 0 40px #ff7a5c}
 .wtk{display:inline-block;background:#fff3c9;border-radius:6px;padding:2px 6px;margin:2px}
@@ -957,7 +958,7 @@ function eGateView(){const L=dlog();$('view').innerHTML=eHead()+hero('doya',`英
   $('egm').onclick=()=>{MODE=null;home()};$('egh').onclick=home}
 function eStart(sp){sp=sp===true;
   MODE='eng';const ses=S.eses&&S.eses.date===today()?S.eses:{date:today(),q:dueWords().slice(0,40),intro:[],log:[]};
-  if(!S.eses||S.eses.date!==today()){const nd=E().nd[today()]||0;if(nd<ENEW)ses.intro=nextNew(ENEW-nd);const ph=shuffle(EPH.map((x,i)=>'#ph:'+i)).slice(0,3).concat(shuffle(WOI.map(i=>'#wo:'+i)).slice(0,2)).concat(SPOK?shuffle(SPI.map(i=>'#sp:'+i)).slice(0,2):[]);ph.forEach((id,k)=>ses.q.splice(Math.min(ses.q.length,3+k*5),0,id))}
+  if(!S.eses||S.eses.date!==today()){const nd=E().nd[today()]||0;if(nd<ENEW)ses.intro=nextNew(ENEW-nd);const ph=shuffle(EPH.map((x,i)=>'#ph:'+i)).slice(0,4).concat(shuffle(WOI.map(i=>'#wo:'+i)).slice(0,2)).concat(SPOK?shuffle(SPI.map(i=>'#sp:'+i)).slice(0,2):[]);ph.forEach((id,k)=>ses.q.splice(Math.min(ses.q.length,3+k*5),0,id))}
   ses.spq=sp?spPick():[];ses.spr=[];ses.srr=[];ses.spEnd=false;S.eses=ses;save();eNext();
 }
 // 🎤 ホームから直接スピーキング道場へ（12/30）：単語の残りはそのまま取っておく。点の低い文・まだの文から5つ
@@ -1016,7 +1017,7 @@ function eNext(){
   $('view').innerHTML=eHead()+hero('doya',(L.secE||0)>=GE?'英単語、今日の分はカンペキなのだ！':'復習はおわりなのだ。10分まで、新しい単語か、おさらいをやるのだ')+
    `<div class="card"><table><tr><th>覚えた単語（5回以上クリア）</th><td class="n"><b>${learnedN()}</b> / ${WORDS.length}語</td></tr><tr><th>今日といた問題</th><td class="n">${(L.en||{}).n||0}問</td></tr></table></div>
    ${more?'<button class="big" id="emore">🆕 新しい単語をもう5こ</button>':''}
-   <button class="wide" id="eph" style="margin-top:8px">🎧 リスニングチャレンジ（フレーズ10問）</button>
+   <button class="wide" id="eph" style="margin-top:8px">🎧 リスニングチャレンジ（10問・今 Lv${lsS().lv}）</button>
    <button class="wide" id="ewo" style="margin-top:8px">🧩 ならべかえチャレンジ（文を5問）</button>
    ${SPOK?'<button class="wide" id="esp" style="margin-top:8px">🎤 スピーキング道場（5文）</button>':''}
    ${SPOK?'<p style="text-align:center;margin:6px 0 0"><button id="espd2" style="font-size:13px">🔧 マイクのテスト</button></p>':''}
@@ -1148,17 +1149,96 @@ function eSp(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'sp',t0:Date.
    spAbort();const B=(S.spBest=S.spBest||{});B[i]=Math.max(B[i]||0,I.best);spShift(I.best);save();eNext()};
   draw(null);window.scrollTo(0,0)}
 const EKIND=b=>b<=1?'ej':b===2?'listen':b===3?'je':b===4?'lpick':b===5?'spell':'dict';
-function ePh(id){const i=+id.slice(4),[en,ja]=EPH[i];I={en:id,kind:'ph',t0:Date.now()};
-  const opts=shuffle([ja,...shuffle(EPH.filter((x,j)=>j!==i).map(x=>x[1])).slice(0,3)]);
-  $('view').innerHTML=eHead()+`<div class="card" style="text-align:center"><div class="qtag"><span>🎧 フレーズ聞きとり</span><span>中1英語</span></div><div style="font-size:20px;font-weight:800;margin:14px 0 4px">英語を聞いて、意味をえらぼう</div>
-   <button id="esay" style="margin:10px 4px;min-width:120px">🔊 もう一回</button><button id="eslow" style="margin:10px 4px;min-width:120px">🐢 ゆっくり</button></div>
+/* ---- 🎧 リスニング：正解率に合わせてレベルが上がる（1/1 パパ「簡単すぎる」）----
+   Lv1 フレーズ→意味 ／ Lv2 長い文→意味（くり返し2回） ／ Lv3 聞こえた英文をえらぶ（似た文・1回だけ） ／
+   Lv4 質問を聞いて正しい返事をえらぶ ／ Lv5 文の中の単語を聞きわける ／ Lv6 会話を聞いて内容を答える（少し速い） */
+const LH=[["He plays soccer every Sunday.","彼は毎週日曜日にサッカーをします。",["He played soccer every Sunday.","He plays soccer every Monday.","She plays soccer every Sunday."]],
+["Where do you live?","あなたはどこに住んでいますか。",["Where did you live?","When do you leave?","Where do you leave?"]],
+["I can't swim very well.","私はあまり上手に泳げません。",["I can swim very well.","I can't swim very fast.","I can't sing very well."]],
+["What are you doing now?","あなたは今、何をしていますか。",["What are you doing today?","Where are you going now?","What are they doing now?"]],
+["My sister gets up at six thirty.","私の姉は6時30分に起きます。",["My sister got up at six thirty.","My sister gets up at six thirteen.","My sister gets up at seven thirty."]],
+["Whose bag is this?","これはだれのかばんですか。",["Whose bag is that?","Whose bags are these?","Which bag is this?"]],
+["How many books do you have?","あなたは本を何冊持っていますか。",["How many books did you have?","How many boxes do you have?","How many books do they have?"]],
+["She is reading a book in her room.","彼女は自分の部屋で本を読んでいます。",["She was reading a book in her room.","She is reading a book in the room.","He is reading a book in his room."]],
+["Don't run in the classroom.","教室で走ってはいけません。",["Don't run in the hallway.","Don't jump in the classroom.","You can run in the classroom."]],
+["We went to the zoo last Saturday.","私たちはこの前の土曜日に動物園に行きました。",["We go to the zoo every Saturday.","We went to the zoo last Sunday.","We want to go to the zoo on Saturday."]],
+["Can you help me with my homework?","宿題を手伝ってくれますか。",["Can I help you with your homework?","Can you help me with my housework?","Did you help me with my homework?"]],
+["It was rainy yesterday.","昨日は雨でした。",["It is rainy today.","It was windy yesterday.","It was sunny yesterday."]],
+["What time does the movie start?","映画は何時に始まりますか。",["What time did the movie start?","What time does the movie end?","What kind of movie is it?"]],
+["I'm going to visit my grandmother tomorrow.","明日、祖母をたずねるつもりです。",["I visited my grandmother yesterday.","I'm going to visit my grandfather tomorrow.","I want to visit my grandmother tomorrow."]],
+["He doesn't like carrots.","彼はにんじんが好きではありません。",["He didn't like carrots.","He does like carrots.","She doesn't like carrots."]],
+["Which do you like better, dogs or cats?","犬とねこでは、どちらが好きですか。",["Which do you like, dogs or cats?","Why do you like dogs and cats?","Do you like dogs and cats?"]],
+["There are three parks in my town.","私の町には公園が3つあります。",["There were three parks in my town.","There are four parks in my town.","There are three banks in my town."]],
+["I was watching TV at nine last night.","昨夜9時にテレビを見ていました。",["I watched TV at nine last night.","I was watching TV at five last night.","I'm watching TV at nine tonight."]],
+["Be quiet in the library.","図書館では静かにしなさい。",["Be careful in the library.","Be quiet in the classroom.","Don't be quiet in the library."]],
+["How long does it take to get to school?","学校に着くのにどれくらい時間がかかりますか。",["How far is it to school?","How long did it take to get to school?","How long does it take to get to the station?"]],
+["My father works at a hospital.","父は病院で働いています。",["My father walks to the hospital.","My father worked at a hospital.","My mother works at a hospital."]],
+["Thank you for inviting me.","招待してくれてありがとう。",["Thank you for calling me.","Thank you for helping me.","Thanks for inviting him."]],
+["Let's meet in front of the station.","駅の前で会いましょう。",["Let's meet in front of the stadium.","Let's eat in front of the station.","Let's meet behind the station."]],
+["What's the date today?","今日は何月何日ですか。",["What day is it today?","What's the weather today?","What's the date tomorrow?"]]];
+const LQA=[["How are you today?","I'm fine, thank you.",["I'm twelve years old.","Yes, I am.","It's sunny."]],
+["What time do you usually get up?","At six thirty.",["For six hours.","On Sunday.","Yes, I do."]],
+["Where is my bag?","It's under the desk.",["It's blue.","Yes, it is.","It's five dollars."]],
+["Whose pen is this?","It's Tom's.",["It's on the desk.","It's red.","I'm Tom."]],
+["How much is this T-shirt?","It's twenty dollars.",["It's large.","I have two.","It's my T-shirt."]],
+["Did you finish your homework?","Yes, I did.",["Yes, I do.","No, it isn't.","I'm doing fine."]],
+["Can you play the piano?","No, I can't.",["No, I don't.","Yes, I am.","It's a piano."]],
+["What's your favorite subject?","I like science.",["I'm a student.","It's Monday.","Yes, I like it."]],
+["How did you come here?","By bus.",["Last week.","Yes, I did.","At three."]],
+["Why were you late?","Because I missed the bus.",["At eight.","By train.","Yes, I was."]],
+["Would you like some tea?","Yes, please.",["Yes, I like.","No, I'm not.","It's tea."]],
+["Who is that tall boy?","He's my brother.",["He's tall.","He's fifteen dollars.","Yes, he is."]],
+["When is your birthday?","It's in May.",["It's my birthday.","I'm twelve.","At the party."]],
+["What are you going to do this weekend?","I'm going to go fishing.",["I went fishing.","I'm fishing now.","Yes, I am."]],
+["May I use your eraser?","Sure. Here you are.",["Yes, I may.","It's my eraser.","No, thank you."]],
+["How often do you play tennis?","Twice a week.",["For two hours.","At the park.","Yes, I often do."]],
+["Which bus goes to the station?","Bus number five.",["At five.","It's fast.","Yes, it does."]],
+["What's wrong?","I have a headache.",["That's right.","It's three o'clock.","Yes, it is."]]];
+const LDI=[["I ___ to school every day.","walk",["work","wake","week"]],["She ___ a letter to her friend.","wrote",["rode","red","write"]],["Can I ___ your pen?","borrow",["follow","bottle","tomorrow"]],
+["The ___ is very hot today.","water",["winter","weather","waiter"]],["I ___ my keys yesterday.","lost",["last","list","lust"]],["He ___ a new bike last week.","bought",["brought","boat","thought"]],
+["Please ___ the door.","close",["clothes","cross","clouds"]],["We ___ soccer after school.","played",["prayed","plate","play"]],["I'm ___ for my glasses.","looking",["cooking","locking","liking"]],
+["She can ___ English and French.","speak",["spike","speed","sleep"]],["It's ___ o'clock now.","eight",["eighty","age","late"]],["The library ___ at nine.","opens",["often","open","owns"]],
+["Let's ___ the bus.","take",["talk","tape","make"]],["There are ___ students in my class.","thirty",["thirteen","dirty","forty"]],["I usually ___ up at seven.","wake",["walk","work","weak"]],["Do you ___ a pen?","have",["half","hat","had"]]];
+const LCV=[[[["A","Hi, Mike. What time is it?"],["B","It's ten forty."],["A","Oh no! The movie starts at eleven."]],"映画は何時に始まる？",["11時","10時40分","10時","11時40分"]],
+[[["A","Where are you going, Lisa?"],["B","I'm going to the library. I want to read a book about space."]],"リサは何の本を読みたい？",["宇宙の本","動物の本","歴史の本","料理の本"]],
+[[["A","How was your weekend?"],["B","It was great. I went to the beach with my family."],["A","Nice! Did you swim?"],["B","No, it was too cold."]],"Bさんは海で泳いだ？",["寒くて泳がなかった","家族と泳いだ","一人で泳いだ","海には行かなかった"]],
+[[["A","Can I have two hamburgers and one orange juice?"],["B","Sure. That's eight dollars."]],"代金はいくら？",["8ドル","2ドル","18ドル","80ドル"]],
+[[["A","Is this your cap, Ryo?"],["B","No, it's not mine. I think it's Tom's. His cap is blue."]],"この帽子はだれのもの？（たぶん）",["トム","リョウ","先生","話しているA"]],
+[[["A","What do you usually do on Sundays?"],["B","I usually practice the piano in the morning, and play tennis in the afternoon."]],"日曜日の午後にすることは？",["テニス","ピアノ","サッカー","宿題"]],
+[[["A","Excuse me. Where is the station?"],["B","Go straight and turn left at the second corner. It's next to the bank."]],"駅はどこ？",["2つ目の角を左、銀行のとなり","1つ目の角を左、銀行のとなり","2つ目の角を右、病院のとなり","まっすぐ行った先、公園のとなり"]],
+[[["A","Whose birthday is it today?"],["B","It's my sister's. She is ten years old today."]],"Bさんのきょうだいは今日で何歳？",["10歳","12歳","7歳","13歳"]],
+[[["A","It's raining. Do you have an umbrella?"],["B","No, I forgot it at home."],["A","OK. Let's share mine."]],"Bさんのかさは？",["家にわすれた","こわれた","友だちにかした","持っている"]],
+[[["A","How many people are there in your family?"],["B","Five. My parents, my two brothers, and me."]],"Bさんの兄弟は何人？",["2人","5人","3人","1人"]]];
+const LSN_NAME=['','フレーズ→意味','長い文→意味','聞こえた英文をえらぶ','質問に返事','単語を聞きわける','会話を聞きとる'];
+function lsS(){if(!S.lsn){let n=0,ok=0;Object.values(S.log||{}).forEach(L=>{if(L.enPh){n+=L.enPh.n;ok+=L.enPh.ok}});S.lsn={lv:n>=30&&ok/n>=.85?3:n>=15&&ok/n>=.8?2:1,h:[],seen:{}}}return S.lsn}
+function lsRec(ok){const s=lsS(),L=dlog();s.h.push(ok?1:0);let msg='';const h=s.h,last=h.slice(-8),ac=last.reduce((a,b)=>a+b,0);
+  if(h.length>=8&&ac>=7&&s.lv<6){s.lv++;s.h=[];L.lsUp=(L.lsUp||0)+1;msg=`⬆️ リスニング Lv${s.lv}「${LSN_NAME[s.lv]}」にレベルアップ！`}
+  else if(h.length>=6&&h.slice(-6).reduce((a,b)=>a+b,0)<=2&&s.lv>1){s.lv--;s.h=[];msg=`リスニングを Lv${s.lv} にもどして、もう少し練習するのだ`}
+  L.lsLv=s.lv;return msg}
+function lsPick(bank,key){const s=lsS(),seen=(s.seen[key]=s.seen[key]||[]);let c=bank.map((_,i)=>i).filter(i=>!seen.includes(i));if(!c.length){seen.length=0;c=bank.map((_,i)=>i)}const i=pk(c);seen.push(i);if(seen.length>bank.length-2)seen.shift();return i}
+function speakR(t,rate,pitch){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;u.pitch=pitch||1;speechSynthesis.speak(u)}catch(e){}}
+function speakSeq(lines,rate){try{speechSynthesis.cancel()}catch(e){}lines.forEach(([who,t])=>speakR(t,rate,who==='A'?1:1.5))}
+function ePh(id){const s=lsS(),lv=s.lv,i=+id.slice(4);let play,slow=null,rep=99,head,prompt,opts,ans,shown='',explain;
+  if(lv===1){const [en,ja]=EPH[i];play=()=>speak(en);slow=()=>speak(en,1);head='フレーズ→意味';prompt='英語を聞いて、意味をえらぼう';ans=ja;opts=shuffle([ja,...shuffle(EPH.filter((x,j)=>j!==i).map(x=>x[1])).slice(0,3)]);explain=`${esc(en)}<br>${esc(ja)}`}
+  else if(lv===2){const k=lsPick(LH,'h2'),[en,ja]=LH[k];play=()=>{try{speechSynthesis.cancel()}catch(e){}speakR(en,.85)};slow=()=>speak(en,1);rep=2;head='長い文→意味';prompt='英語を聞いて、意味をえらぼう（くり返しは2回まで）';ans=ja;opts=shuffle([ja,...shuffle(LH.filter((x,j)=>j!==k).map(x=>x[1])).slice(0,3)]);explain=`${esc(en)}<br>${esc(ja)}`}
+  else if(lv===3){const k=lsPick(LH,'h3'),[en,ja,ds]=LH[k];play=()=>{try{speechSynthesis.cancel()}catch(e){}speakR(en,.95)};rep=1;head='聞こえた英文をえらぶ';prompt='聞こえた英文はどれ？（くり返しは1回だけ）';ans=en;opts=shuffle([en,...ds]);explain=`${esc(en)}<br>${esc(ja)}`}
+  else if(lv===4){const k=lsPick(LQA,'qa'),[qq,a,ds]=LQA[k];play=()=>{try{speechSynthesis.cancel()}catch(e){}speakR(qq,.95)};rep=1;head='質問に返事';prompt='質問を聞いて、正しい返事をえらぼう';ans=a;opts=shuffle([a,...ds]);explain=`Q: ${esc(qq)}<br>A: ${esc(a)}`}
+  else if(lv===5){const k=lsPick(LDI,'di'),[sn,w,ds]=LDI[k],full=sn.replace('___',w);play=()=>{try{speechSynthesis.cancel()}catch(e){}speakR(full,1)};rep=1;head='単語を聞きわける';prompt='（　）に入る単語はどれ？';shown=sn.replace('___','（　　）');ans=w;opts=shuffle([w,...ds]);explain=esc(full)}
+  else{const k=lsPick(LCV,'cv'),[lines,qj,os]=LCV[k];play=()=>speakSeq(lines,1);rep=1;head='会話を聞きとる';prompt='会話を聞いて答えよう：'+qj;ans=os[0];opts=shuffle(os.slice());explain=lines.map(([w,t])=>`${w}: ${esc(t)}`).join('<br>')}
+  I={en:id,kind:'ph',t0:Date.now(),rep};
+  $('view').innerHTML=eHead()+`<div class="card" style="text-align:center"><div class="qtag"><span>🎧 リスニング Lv${lv}</span><span>${head}</span></div><div style="font-size:18px;font-weight:800;margin:12px 0 4px">${esc(prompt)}</div>
+   ${shown?`<div style="font-size:22px;font-weight:800;margin:6px 0">${esc(shown)}</div>`:''}
+   <button id="esay" style="margin:10px 4px;min-width:140px">🔊 もう一回${rep<99?`（あと${rep}回）`:''}</button>${slow?'<button id="eslow" style="margin:10px 4px;min-width:120px">🐢 ゆっくり</button>':''}
+   <div class="vmbar lsbar" style="max-width:240px;margin:4px auto 0">${[1,2,3,4,5,6].map(x=>`<i class="${x<=lv?'on':''}" style="height:8px"></i>`).join('')}</div></div>
    <div class="fopts" id="eopts">${opts.map(o=>`<button data-ja="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="efb"></div>`;
-  speak(en);$('esay').onclick=()=>speak(en);$('eslow').onclick=()=>speak(en,1);
-  $('eopts').onclick=e=>{const b=e.target.closest('[data-ja]');if(!b||I.done)return;I.done=true;const ok=b.dataset.ja===ja;const L=dlog();L.enPh=L.enPh||{n:0,ok:0};L.enPh.n++;if(ok){L.enPh.ok++;gainXP(2,'英語リスニング')}
-    [...$('eopts').children].forEach(x=>{if(x.dataset.ja===ja)x.classList.add('okb');else if(x===b)x.classList.add('x')});
-    S.eses.q.shift();if(!ok&&!S.eses.rev)S.eses.q.splice(Math.min(S.eses.q.length,4),0,id);save();
-    $('efb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'せいかい！':'ざんねん！'}</b><br><span style="font-size:20px;font-weight:800">${esc(en)}</span><br>${esc(ja)}</div><button class="big" id="enx">つぎへ →</button>`;
-    $('enx').onclick=eNext};
+  play();
+  $('esay').onclick=()=>{if(I.rep<=0||I.done&&false)return;if(I.rep<99){I.rep--;const b=$('esay');b.textContent=I.rep>0?`🔊 もう一回（あと${I.rep}回）`:'🔇 もう聞けない';b.disabled=I.rep<=0}play()};
+  if(slow&&$('eslow'))$('eslow').onclick=()=>{if(I.rep<99){if(I.rep<=0)return;I.rep--;const b=$('esay');b.textContent=I.rep>0?`🔊 もう一回（あと${I.rep}回）`:'🔇 もう聞けない';b.disabled=I.rep<=0;if(I.rep<=0)$('eslow').disabled=true}slow()};
+  $('eopts').onclick=e=>{const b=e.target.closest('[data-ja]');if(!b||I.done)return;I.done=true;const ok=b.dataset.ja===ans;const L=dlog();L.enPh=L.enPh||{n:0,ok:0};L.enPh.n++;if(ok){L.enPh.ok++;gainXP(1+lv,'英語リスニング')}
+    [...$('eopts').children].forEach(x=>{if(x.dataset.ja===ans)x.classList.add('okb');else if(x===b)x.classList.add('x')});
+    const msg=lsRec(ok);S.eses.q.shift();if(!ok&&!S.eses.rev)S.eses.q.splice(Math.min(S.eses.q.length,4),0,id);save();if($('esay')){$('esay').disabled=false;$('esay').textContent='🔊 もう一回聞く'}I.rep=99;
+    $('efb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'せいかい！':'ざんねん！'}</b><br><span style="font-size:17px;font-weight:700">${explain}</span></div>${msg?`<div class="fb ok" style="background:#fff3c9"><b>${esc(msg)}</b></div>`:''}<button class="big" id="enx">つぎへ →</button>`;
+    $('enx').onclick=eNext;if(msg&&msg.startsWith('⬆'))gSnd('SR')};
   window.scrollTo(0,0)}
 function eAsk(en){
   if(String(en).startsWith('#ph:'))return ePh(en);
@@ -2432,7 +2512,7 @@ function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
-  return `\n■ 国語\n${kk||'・まだ'}\n■ 英単語\n・${Math.floor((L.secE||0)/60)}分 といた問題${en.n}問（1回で正解${en.ok}）・新しく習った${L.enNew||0}語・覚えた単語の合計${learnedN()}語${L.enPh?`\n・🎧 フレーズ聞きとり：${L.enPh.ok}/${L.enPh.n}`:''}${L.enWo?`\n・🧩 ならべかえ：${L.enWo.ok}/${L.enWo.n}（1回で正解）`:''}${L.enSp&&L.enSp.n?`\n・🎤 スピーキング：${L.enSp.n}文 平均${Math.round(L.enSp.sum/L.enSp.n)}点（ネイティブ級S ${L.enSp.s}回）`:''}${L.enRv?`\n・🔥 発音リベンジ：成功${L.enRv.ok.length}${L.enRv.ok.length?'（'+L.enRv.ok.join('、')+'）':''}／まだ${L.enRv.ng.length}${L.enRv.ng.length?'（'+L.enRv.ng.join('、')+'）':''}`:''}${L.enSp&&srWords().length?`\n・赤くなりやすい単語：${srWords().slice(0,8).join('、')}`:''}${L.enSpErr?`\n・🎤 マイクのエラー：${Object.entries(L.enSpErr).map(([k,v])=>k+'×'+v).join('、')}`:''}${miss.length?`\n・まちがえた単語：${miss.join(', ')}`:''}${(L.msgs||[]).length?'\n■ 伝言への返事\n'+L.msgs.map(m=>`・「${m.t.slice(0,20)}${m.t.length>20?'…':''}」→ ${m.r}`).join('\n'):''}`}
+  return `\n■ 国語\n${kk||'・まだ'}\n■ 英単語\n・${Math.floor((L.secE||0)/60)}分 といた問題${en.n}問（1回で正解${en.ok}）・新しく習った${L.enNew||0}語・覚えた単語の合計${learnedN()}語${L.enPh?`\n・🎧 リスニング${L.lsLv?`（Lv${L.lsLv}）`:''}：${L.enPh.ok}/${L.enPh.n}${L.lsUp?` ⬆️レベルアップ${L.lsUp}回`:''}`:''}${L.enWo?`\n・🧩 ならべかえ：${L.enWo.ok}/${L.enWo.n}（1回で正解）`:''}${L.enSp&&L.enSp.n?`\n・🎤 スピーキング：${L.enSp.n}文 平均${Math.round(L.enSp.sum/L.enSp.n)}点（ネイティブ級S ${L.enSp.s}回）`:''}${L.enRv?`\n・🔥 発音リベンジ：成功${L.enRv.ok.length}${L.enRv.ok.length?'（'+L.enRv.ok.join('、')+'）':''}／まだ${L.enRv.ng.length}${L.enRv.ng.length?'（'+L.enRv.ng.join('、')+'）':''}`:''}${L.enSp&&srWords().length?`\n・赤くなりやすい単語：${srWords().slice(0,8).join('、')}`:''}${L.enSpErr?`\n・🎤 マイクのエラー：${Object.entries(L.enSpErr).map(([k,v])=>k+'×'+v).join('、')}`:''}${miss.length?`\n・まちがえた単語：${miss.join(', ')}`:''}${(L.msgs||[]).length?'\n■ 伝言への返事\n'+L.msgs.map(m=>`・「${m.t.slice(0,20)}${m.t.length>20?'…':''}」→ ${m.r}`).join('\n'):''}`}
 function dayText(k){
   k=k||today();const L=(S.log||{})[k]||{sec:0,n:0};const m=Math.floor(L.sec/60);
   const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
