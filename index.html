@@ -226,6 +226,7 @@ body.vmdark #ttl{color:#ff4d4d}body.vmdark .unit{color:#fff}body.vmdark .hero .b
 @keyframes vmf{0%,90%{transform:none;filter:none}92%{transform:translate(-3px,1px);filter:hue-rotate(140deg) contrast(1.5)}95%{transform:translate(3px,-1px);filter:invert(1)}97%{transform:translate(-1px,0);filter:grayscale(1)}100%{transform:none;filter:none}}
 .vbug{position:fixed;inset:0;background:#000;color:#39ff6a;font-family:monospace;font-size:18px;line-height:1.9;padding:40px 24px;z-index:9999;white-space:pre-wrap;text-shadow:0 0 6px #39ff6a}
 .lsbar i{background:#e8e1cf;border-color:#c9bfa6}.lsbar i.on{background:#2f6fe0;border-color:#1d4fa8;box-shadow:none}
+.nobadge{font-size:14px;font-weight:800;margin:4px 2px;color:#5a4a2a}.nobadge b{color:#e0322b}
 .vmshake{animation:gshake .4s 2}
 .zk button.EV{border-color:#e0322b;background:#ffe9e6}.rb.EV{background:#e0322b}.gcard.EV{background:linear-gradient(160deg,#fff,#ffe2dc);box-shadow:0 0 40px #ff7a5c}
 .wtk{display:inline-block;background:#fff3c9;border-radius:6px;padding:2px 6px;margin:2px}
@@ -2349,7 +2350,8 @@ function item(){
   const slips=(((S.log||{})[today()]||{}).it||[]).filter(x=>x.g===p.g&&x.st==='slip').length;
   const meet=slips>=3&&SKN[p.g]?`<div class="fb ng" style="margin-top:0"><b>🧠 作戦会議なのだ！</b> 「${esc(SKN[p.g][2])}」で、見当や式のまちがいが今日${slips}回。あせらず、問題文を1文ずつ読もう。<br>💡 ${esc(SKN[p.g][3])}</div>`:'';
   const trapMsg=traps.length?`<div class="fb ng" style="margin-top:0;border:3px solid #e0322b"><b>⚠ わなに注意なのだ！</b> この問題で、きみは前に${traps.map(([k,t])=>`<b>${esc(t.lab)}</b>（${t.n}回）`).join('、')}のまちがいをしているのだ。<br>💡 ${esc(SKN[p.g][3])}<br><small>このわなを3回つづけてよけたら「わな卒業」なのだ！（いま ${Math.min(...traps.map(([k,t])=>t.ok))}/3）</small></div>`:'';
-  $('view').innerHTML=stepsBar()+preBar()+meet+trapMsg+`<div class="card"><div class="qtag"><span>${p.flip&&!p.twin?`🔄 ひっくり返し特訓 ${p.flip}/${FLIPN}　`:''}${p.vb&&!p.twin?`🧱 体積の土台 ${p.vb}/${VBN}　`:''}${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div>${p.pic||''}</div>
+  const nno=(dlog().n||0)+1;
+  $('view').innerHTML=stepsBar()+preBar()+`<div class="nobadge">📓 No.${nno}${nno<=3?' ← ノートに<b>番号</b>と<b>式</b>を書いてから とくのだ':''}</div>`+meet+trapMsg+`<div class="card"><div class="qtag"><span>${p.flip&&!p.twin?`🔄 ひっくり返し特訓 ${p.flip}/${FLIPN}　`:''}${p.vb&&!p.twin?`🧱 体積の土台 ${p.vb}/${VBN}　`:''}${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div>${p.pic||''}</div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
    ${pneed?`<div class="fstep" id="prebox"><p>🪜 ステップ1：${esc(p.pre.t||'まず時間になおそう')}${p.pre.note?`<br><small style="color:#e0322b;font-weight:800">⚠ ${esc(p.pre.note)}</small>`:''}</p><div class="qtxt" style="font-size:19px">${fr(p.pre.q)}</div></div>`:''}
    ${eneed?`<div class="fstep ${pneed?'hide':''}" id="estep"><p>🔍 見当チェック：${esc(p.E.q)}</p><div class="fopts" style="grid-template-columns:1fr 1fr">${shuffle(p.E.o.map((t,v)=>[v,t])).map(([v,t])=>`<button data-e="${v}">${esc(t)}</button>`).join('')}</div><div id="emsg"></div></div>`:''}
