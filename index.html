@@ -2294,6 +2294,7 @@ function kenEnd(){const M=KEN,n=M.list.length,L=dlog(),all=M.e===n&&M.f===n;L.ke
   $('view').innerHTML=hero(all?'king':'doya',all?'ぜんぶ1回で正解なのだ！ワシより見当がうまいのだ…！':'おつかれさまなのだ！このあとの問題も「大きくなる？小さくなる？」を先に考えるのだ。')+`<div class="card"><table><tr><th>① 大きい？小さい？</th><td class="n">${M.e} / ${n}</td></tr><tr><th>② 式はどれ？</th><td class="n">${M.f} / ${n}</td></tr></table><p class="sub" style="margin:6px 0 0">1回で正解した数だよ</p></div>`+(all?'':kenRule)+`<button class="big" id="kn">つづきへ ▶</button>`;
   if(kenGrad())party('🔍 見当マスター！3回つづけて全問正解なのだ');$('kn').onclick=()=>M.next();window.scrollTo(0,0)}
 function startDay(n){
+  notePull();
   if(noteIntroNeed())return noteIntro(()=>startDay(n));
   if(noteFbNeed())return noteFbShow(()=>startDay(n));
   if(!(S.days[n]&&S.days[n].done)&&kenNeed())return kenStart(()=>startDay(n));
@@ -2701,6 +2702,11 @@ const NRULE={num:['問題の番号を書く','左上に No.○ を書くのだ�
  kigou:['記号をはっきり書く','÷ は横線と点2つ。「く」に見えないように。＝ も書くのだ'],ji:['数字を大きく、ていねいに','0と6、1と7、4と9がまざらないように。マス1つに数字1つ'],
  keta:['筆算のけたと小数点をそろえる','たての線をそろえると、計算ミスが へるのだ'],tani:['答えに単位と○をつける','最後に「答え 24km」のように書いて、○でかこむのだ'],hissan:['筆算が正確','計算そのものは ばっちりなのだ']};
 const NK=Object.keys(NRULE);
+// パパがチャットでノートの写真を見せる → Claude がここに診断を書いて公開 → 子どものアプリが次に開いたとき受け取る（パパの操作はいらない）
+// ※公開ファイルなので、名前など個人が分かることは書かない
+const NOTE_PUSH=[{id:'2027-01-02',g:['hissan','kasane'],b:['shiki','num'],c:'かさね書きがへって、ノートがきれいになった！あとは番号と式！'}];
+function notePull(){const p=NOTE_PUSH[NOTE_PUSH.length-1];if(!p||S.notePush===p.id)return;if(S.noteFb&&S.noteFb.date>p.id&&!S.noteFb.shown)return;
+  S.notePush=p.id;S.noteFb={b:p.b.filter(k=>NRULE[k]),g:p.g.filter(k=>NRULE[k]),c:String(p.c||'').slice(0,80),date:today()};save()}
 function noteSVG(){return `<svg viewBox="0 0 300 150" style="width:100%;max-width:300px;display:block;margin:6px auto"><rect x="2" y="2" width="296" height="146" fill="#fff" stroke="#8fd3c9"/>
  ${[...Array(10)].map((_,i)=>`<line x1="${2+i*29.6}" y1="2" x2="${2+i*29.6}" y2="148" stroke="#cdeeea"/>`).join('')}
  <line x1="150" y1="2" x2="150" y2="148" stroke="#e0322b" stroke-width="2.5" stroke-dasharray="5 3"/>
