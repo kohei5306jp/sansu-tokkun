@@ -2286,6 +2286,8 @@ function kenEnd(){const M=KEN,n=M.list.length,L=dlog(),all=M.e===n&&M.f===n;L.ke
   $('view').innerHTML=hero(all?'king':'doya',all?'ぜんぶ1回で正解なのだ！ワシより見当がうまいのだ…！':'おつかれさまなのだ！このあとの問題も「大きくなる？小さくなる？」を先に考えるのだ。')+`<div class="card"><table><tr><th>① 大きい？小さい？</th><td class="n">${M.e} / ${n}</td></tr><tr><th>② 式はどれ？</th><td class="n">${M.f} / ${n}</td></tr></table><p class="sub" style="margin:6px 0 0">1回で正解した数だよ</p></div>`+(all?'':kenRule)+`<button class="big" id="kn">つづきへ ▶</button>`;
   if(kenGrad())party('🔍 見当マスター！3回つづけて全問正解なのだ');$('kn').onclick=()=>M.next();window.scrollTo(0,0)}
 function startDay(n){
+  if(noteIntroNeed())return noteIntro(()=>startDay(n));
+  if(noteFbNeed())return noteFbShow(()=>startDay(n));
   if(!(S.days[n]&&S.days[n].done)&&kenNeed())return kenStart(()=>startDay(n));
   const replay=!!(S.days[n]&&S.days[n].done);
   const c=dueCheck();let wl=(n>CH4+2?negCap(warmFor(n),0):negCap(warmFor(n))).map((g,i)=>({g,...GEN[g](),rev:i===0&&g===c}));
@@ -2351,7 +2353,7 @@ function item(){
   const meet=slips>=3&&SKN[p.g]?`<div class="fb ng" style="margin-top:0"><b>🧠 作戦会議なのだ！</b> 「${esc(SKN[p.g][2])}」で、見当や式のまちがいが今日${slips}回。あせらず、問題文を1文ずつ読もう。<br>💡 ${esc(SKN[p.g][3])}</div>`:'';
   const trapMsg=traps.length?`<div class="fb ng" style="margin-top:0;border:3px solid #e0322b"><b>⚠ わなに注意なのだ！</b> この問題で、きみは前に${traps.map(([k,t])=>`<b>${esc(t.lab)}</b>（${t.n}回）`).join('、')}のまちがいをしているのだ。<br>💡 ${esc(SKN[p.g][3])}<br><small>このわなを3回つづけてよけたら「わな卒業」なのだ！（いま ${Math.min(...traps.map(([k,t])=>t.ok))}/3）</small></div>`:'';
   const nno=(dlog().n||0)+1;
-  $('view').innerHTML=stepsBar()+preBar()+`<div class="nobadge">📓 No.${nno}${nno<=3?' ← ノートに<b>番号</b>と<b>式</b>を書いてから とくのだ':''}</div>`+meet+trapMsg+`<div class="card"><div class="qtag"><span>${p.flip&&!p.twin?`🔄 ひっくり返し特訓 ${p.flip}/${FLIPN}　`:''}${p.vb&&!p.twin?`🧱 体積の土台 ${p.vb}/${VBN}　`:''}${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div>${p.pic||''}</div>
+  $('view').innerHTML=stepsBar()+preBar()+`<div class="nobadge">📓 No.${nno}${nno<=3?' ← ノートに<b>番号</b>と<b>式</b>を書いてから とくのだ':''}${noteFocus()?`<br><span style="color:#e0322b">${esc(noteFocus())}</span>`:''}</div>`+meet+trapMsg+`<div class="card"><div class="qtag"><span>${p.flip&&!p.twin?`🔄 ひっくり返し特訓 ${p.flip}/${FLIPN}　`:''}${p.vb&&!p.twin?`🧱 体積の土台 ${p.vb}/${VBN}　`:''}${p.twin?'🔁 リベンジ問題　':''}${p.rev?'❓ 抜き打ち　':''}${s.phase==='extra'?`${p.mon?'苦手たいじ':'おかわり'} ${s.i+1}問目`:`${s.phase==='warm'?'ウォームアップ':'練習'}　${s.i+1} / ${n}`}</span><span>${esc(TOPIC(p.g))}</span></div><div class="qtxt">${fr(p.q)}</div>${p.pic||''}</div>
    <p class="sub" style="margin:0">紙に式を書いて解いてから、答えを入れよう ✏️</p>
    ${pneed?`<div class="fstep" id="prebox"><p>🪜 ステップ1：${esc(p.pre.t||'まず時間になおそう')}${p.pre.note?`<br><small style="color:#e0322b;font-weight:800">⚠ ${esc(p.pre.note)}</small>`:''}</p><div class="qtxt" style="font-size:19px">${fr(p.pre.q)}</div></div>`:''}
    ${eneed?`<div class="fstep ${pneed?'hide':''}" id="estep"><p>🔍 見当チェック：${esc(p.E.q)}</p><div class="fopts" style="grid-template-columns:1fr 1fr">${shuffle(p.E.o.map((t,v)=>[v,t])).map(([v,t])=>`<button data-e="${v}">${esc(t)}</button>`).join('')}</div><div id="emsg"></div></div>`:''}
@@ -2575,7 +2577,7 @@ function analyze(items){
 }
 const misLabel=k=>/見当|ステップ/.test(k)?k:`${k} のような式`;
 function mathText(L){const fl=(L.floors||[]).map(n=>{const r=S.days[n];return `B${n}F ${DAYS[n-1].t} ${'★'.repeat((r&&r.stars)||0)}`}).join('、');
-  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?(()=>{const ts=[...new Set(L.trapHit)].map(k=>(S.trap||{})[k]).filter(Boolean).sort((a,b)=>b.n-a.n);return `\n⚠ くり返しのまちがい（わな）${ts.length}こ：`+ts.slice(0,5).map(t=>`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`).join('、')+(ts.length>5?` ほか${ts.length-5}こ`:'')})():''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${L.vm?`\n🚨 緊急ミッション：ガバ博士を救出！（${L.vm.ok}問正解・まちがい${L.vm.ng}回・のこり${mmss(L.vm.left)}${L.vm.ext?'・延長あり':''}）`:''}${(L.secAM||L.secPM)?`\n❄️ 冬休み：1回目 ${Math.floor((L.secAM||0)/60)}/30分${(L.secAM||0)>=1800?' ✅':''}　2回目 ${Math.floor((L.secPM||0)/60)}/30分${(L.secPM||0)>=1800?' ✅':''}`:''}${L.ta?`\n⏱ タイムアタック：${L.ta}問（自己ベスト ${(S.ta||{}).best||L.ta}問）`:''}${L.kuji?`\n🎍 おみくじ：${L.kuji}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.wd&&L.wd.n?`\n⚔️ わり算特訓：${L.wd.cl.length?`ステージ${L.wd.cl.join('・')} クリア！ `:''}${L.wd.ok}/${L.wd.n}問（1回で正解）・最高${L.wd.best}連続・今ステージ${Math.min((S.wd||{}).st+1,WDS.length)}${(S.wd||{}).st>=WDS.length?'（全クリア）':''}${L.wdMis?` まちがい：${Object.entries(L.wdMis).map(([k,v])=>k+'×'+v).join('、')}`:''}`:''}${L.ken?`\n🔍 見当トレ：大きい小さい ${L.ken.e}/${L.ken.n}、式 ${L.ken.f}/${L.ken.n}（1回で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${L.goldGot?'\n🌟 ゴールデンチケット ゲット！':''}${(L.gold||[]).length?`\n🌟 ゴールデンガチャ：${L.gold.map(id=>{const c=GC.find(x=>x[0]===id);return c?`${GRL[c[1]]}「${c[3]}」`:''}).join('、')}`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\n${GMINI[id]&&GMINI[id].course?'📚 場合の数の教室':'ミニ授業'}（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）${r.ms&&r.ms.length?` まちがえた所「${[...new Set(r.ms)].join('・')}」`:''}`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
+  return `\n■ 算数\nといた問題：${L.n}問${L.ex?`（うち、おかわり${L.ex}問）`:''}\nクリアしたフロア：${fl||'なし'}\n苦手モンスター：のこり${monsters().length}体${monsters().length?'（'+monsters().map(g=>SKN[g][1]+' HP'+S.sk[g].hp).join('、')+'）':''}\nヒントで正解：${L.hint||0}問／答えを見た：${L.give||0}問${(n=>n?`\n⏸ 5分以上手が止まった問題：${n}問（止まっていた時間は平均秒数から除いています）`:'')((L.it||[]).filter(x=>x.p).length)}${(L.trapHit||[]).length?(()=>{const ts=[...new Set(L.trapHit)].map(k=>(S.trap||{})[k]).filter(Boolean).sort((a,b)=>b.n-a.n);return `\n⚠ くり返しのまちがい（わな）${ts.length}こ：`+ts.slice(0,5).map(t=>`${SKN[t.g]?SKN[t.g][2]:''}で${t.lab}（通算${t.n}回）`).join('、')+(ts.length>5?` ほか${ts.length-5}こ`:'')})():''}${(L.trapGrad||[]).length?`\n🎓 わな卒業：${L.trapGrad.join('、')}`:''}${L.vm?`\n🚨 緊急ミッション：ガバ博士を救出！（${L.vm.ok}問正解・まちがい${L.vm.ng}回・のこり${mmss(L.vm.left)}${L.vm.ext?'・延長あり':''}）`:''}${(L.secAM||L.secPM)?`\n❄️ 冬休み：1回目 ${Math.floor((L.secAM||0)/60)}/30分${(L.secAM||0)>=1800?' ✅':''}　2回目 ${Math.floor((L.secPM||0)/60)}/30分${(L.secPM||0)>=1800?' ✅':''}`:''}${L.ta?`\n⏱ タイムアタック：${L.ta}問（自己ベスト ${(S.ta||{}).best||L.ta}問）`:''}${L.kuji?`\n🎍 おみくじ：${L.kuji}`:''}${L.furi&&L.furi.n?`\nふりかえり3択（まちがえた後のにた問題）：式 ${L.furi.ok}/${L.furi.n}${L.feN?`、見当 ${L.feOk||0}/${L.feN}`:''}（1回目で正解）`:''}${L.noteFb?`\n📓 ノート診断を読んだ${L.noteFb.b.length?`（直すこと：${L.noteFb.b.map(k=>NRULE[k][0]).join('・')}）`:'（直すことなし）'}`:''}${L.wd&&L.wd.n?`\n⚔️ わり算特訓：${L.wd.cl.length?`ステージ${L.wd.cl.join('・')} クリア！ `:''}${L.wd.ok}/${L.wd.n}問（1回で正解）・最高${L.wd.best}連続・今ステージ${Math.min((S.wd||{}).st+1,WDS.length)}${(S.wd||{}).st>=WDS.length?'（全クリア）':''}${L.wdMis?` まちがい：${Object.entries(L.wdMis).map(([k,v])=>k+'×'+v).join('、')}`:''}`:''}${L.ken?`\n🔍 見当トレ：大きい小さい ${L.ken.e}/${L.ken.n}、式 ${L.ken.f}/${L.ken.n}（1回で正解）`:''}${L.eN?`\n見当チェック：${L.eN}回（1回目で逆${L.eNg||0}回）　うち2.5秒以内に答えた：${L.eFast||0}回（そのうち逆${L.eFastNg||0}回）`:''}${L.goldGot?'\n🌟 ゴールデンチケット ゲット！':''}${(L.gold||[]).length?`\n🌟 ゴールデンガチャ：${L.gold.map(id=>{const c=GC.find(x=>x[0]===id);return c?`${GRL[c[1]]}「${c[3]}」`:''}).join('、')}`:''}${(L.gacha||[]).length?`\n🎰 ガバガチャ：今日${L.gacha.length}回（図鑑 ${Object.keys(gcS().own).length}/${GC.length}）${(L.gacha||[]).map(id=>GC.find(c=>c[0]===id)).filter(c=>c&&c[1]!=='N'&&c[1]!=='R').map(c=>` ${GRL[c[1]]}「${c[3]}」`).join('')}`:''}${Object.entries(L.gmini||{}).map(([id,r])=>`\n${GMINI[id]&&GMINI[id].course?'📚 場合の数の教室':'ミニ授業'}（${GMINI[id]?GMINI[id].lab:id}）：${r.sc}/${r.n}問（1回で正解）${r.ms&&r.ms.length?` まちがえた所「${[...new Set(r.ms)].join('・')}」`:''}`).join('')}${L.zen?'\n🎉 苦手モンスター全滅！（チケット3枚）':''}${L.amini?`\nミニ授業（面積の公式ふっかつ）：どの式？ ${L.amini.sc}/${L.amini.n}問（1回で正解）`:''}${L.mini?`\nミニ授業（1より小さい数でわる）：当てるだけ問題 ${L.mini.sc}/${L.mini.n}問（1回で正解）`:''}${L.fast?`\nスピード正解（2段階の問題を4秒以内・参考）：${L.fast}問`:''}${L.skew?`\n⚠ スマホの時計のずれ：${L.skew}分`:''}${(()=>{const a=analyze(L.it);if(!a.rows.length)return '';
     return '\n（技ごと 1回正解／問題数）\n'+a.rows.map(r=>`・${SKN[r.g][2]}：${r.b.f}/${r.b.n}（${r.rate}%）${r.b.h?` ヒント${r.b.h}`:''}${r.b.gv?` 答え見た${r.b.gv}`:''} 平均${Math.round(r.b.sec/r.b.n)}秒${r.top?` まちがい方「${misLabel(r.top[0])}」×${r.top[1]}`:''}`).join('\n')+(a.notes.length?'\n（見えてきたこと）\n'+a.notes.map(n=>'・'+n).join('\n'):'')})()}`}
 function subjText(L){const kk=(L.kk||[]).map(x=>{const P=PASS.find(p=>p.id===x.id);return `・${P?P.title:x.id}${x.redo?'（やり直し）':''}：${f(x.sc)}/${x.n}（${x.res.map(r=>KTYPE[r.t]+(r.v===1?'⭕':r.v>0?'△':'❌')).join(' ')}）読む速さ1分${x.readSec?Math.round((P?kLen(P):0)/x.readSec*60):'-'}字${x.cr&&x.cr.n?`\n　読んだかチェック：${x.cr.ok}/${x.cr.n}（読み直し${x.cr.re}回）`:''}`}).join('\n');
   const en=L.en||{n:0,ok:0,miss:{}},miss=Object.keys(en.miss||{});
@@ -2683,6 +2685,41 @@ if(!S.mig2&&(S.tests||[]).length){const t=S.tests[S.tests.length-1],by={};t.item
 if(!S.mig3){S.lv=S.lv||{};const up=[];['rat1','rat2','rat3'].forEach(g=>{const k=S.sk&&S.sk[g];if((!k||k.state!=='weak')&&LV(g)<2){S.lv[g]=2;up.push(SKN[g][2])}});S.mig3=1;if(up.length)S.lvMsg=up;save()}
 if(!S.mig1){let n=0;for(const k of Object.values(S.sk||{})){if(k.state==='weak'&&k.downAt&&!k.checked&&!k.hist.some(([d,st])=>d>=k.downAt&&/hint|giveup|boss/.test(st))){k.state='down';k.hp=0;k.hits={};n++}}S.mig1=1;if(n)S.migN=n;save()}
 window.__tk=()=>S;window.__gr=()=>gRoll();window.__mini=()=>MINI;window.__amini=()=>AMINI;window.__gms=()=>GMS;window.__W=WORDS;window.__EPH=EPH;window.__ta=()=>TA&&TA.p;window.__gg=()=>gRollG();window.__GMINI=GMINI;window.__ken=()=>KEN;window.__zen=()=>zenmetsu();window.__dt=()=>dayText(today());
+/* ========== 📓 ノートのルール と ノート診断（1/2）==========
+   ルールはアプリから指示。パパがノートの写真をClaudeに見せる → Claudeが作ったリンクをパパがリモコンで開いて、LINEで子どもに送る
+   → 子どもが次に算数をはじめるとき、ガバ博士がノートの良いところ・直すところを伝える */
+const NRULE={num:['問題の番号を書く','左上に No.○ を書くのだ。日報の番号とそろうのだ'],shiki:['式を書いてから計算する','いきなり筆算はダメ。まず「12 ÷ 3」みたいに式を書く。わる向きのまちがいが へるのだ'],
+ sen:['1問ずつ場所を決めて、線で区切る','1問＝横2マス分。となりの問題とまざらないのだ'],kasane:['上にかさねて書かない','まちがえたら消しゴムで消してから書くのだ'],
+ kigou:['記号をはっきり書く','÷ は横線と点2つ。「く」に見えないように。＝ も書くのだ'],ji:['数字を大きく、ていねいに','0と6、1と7、4と9がまざらないように。マス1つに数字1つ'],
+ keta:['筆算のけたと小数点をそろえる','たての線をそろえると、計算ミスが へるのだ'],tani:['答えに単位と○をつける','最後に「答え 24km」のように書いて、○でかこむのだ'],hissan:['筆算が正確','計算そのものは ばっちりなのだ']};
+const NK=Object.keys(NRULE);
+function noteSVG(){return `<svg viewBox="0 0 300 150" style="width:100%;max-width:300px;display:block;margin:6px auto"><rect x="2" y="2" width="296" height="146" fill="#fff" stroke="#8fd3c9"/>
+ ${[...Array(10)].map((_,i)=>`<line x1="${2+i*29.6}" y1="2" x2="${2+i*29.6}" y2="148" stroke="#cdeeea"/>`).join('')}
+ <line x1="150" y1="2" x2="150" y2="148" stroke="#e0322b" stroke-width="2.5" stroke-dasharray="5 3"/>
+ <text x="10" y="22" font-size="13" font-weight="800" fill="#2f6fe0">No.1</text><text x="10" y="46" font-size="15" font-weight="800">12 ÷ 3</text>
+ <text x="70" y="70" font-size="14" font-family="monospace">3)12</text><line x1="84" y1="58" x2="112" y2="58" stroke="#1d1b16"/><text x="12" y="132" font-size="14" font-weight="800">答え 4kg</text><ellipse cx="50" cy="127" rx="44" ry="13" fill="none" stroke="#e0322b" stroke-width="2"/>
+ <text x="158" y="22" font-size="13" font-weight="800" fill="#2f6fe0">No.2</text><text x="158" y="46" font-size="15" font-weight="800">2.4 × 60</text>
+ <text x="200" y="72" font-size="13" font-family="monospace">　2.4</text><text x="200" y="88" font-size="13" font-family="monospace">× 60</text><line x1="200" y1="92" x2="250" y2="92" stroke="#1d1b16"/><text x="200" y="108" font-size="13" font-family="monospace">144.0</text>
+ <text x="160" y="132" font-size="14" font-weight="800">答え 144分</text><ellipse cx="205" cy="127" rx="50" ry="13" fill="none" stroke="#e0322b" stroke-width="2"/></svg>`}
+const NRULE3=['num','shiki','sen'];
+function noteRulesHTML(){return `<div class="card"><p style="margin:0 0 4px;font-weight:800">📓 ワシのノートのルール</p>${noteSVG()}
+  <p style="margin:2px 0">① <b>No.番号</b>を左上に書く</p><p style="margin:2px 0">② <b>まず式</b>を書いて、となりに筆算</p><p style="margin:2px 0">③ <b>1問ずつ区切る</b>（横2マス分）。かさねて書かない</p><p style="margin:2px 0">④ 最後に <b>答え＋単位</b> を書いて○</p></div>`}
+const noteIntroNeed=()=>!S.noteRule;
+function noteIntro(next){MODE=null;$('ttl').textContent='📓 ノートのルール';
+  $('view').innerHTML=hero('doya','きのうのノートを見せてもらったのだ。計算は合ってるのに、どの問題の計算か ワシにもわからなかったのだ…。今日からこのルールで書くのだ！')+noteRulesHTML()+
+   `<p class="sub" style="text-align:center">おうちの人がノートを見て、ワシにチェックを送ってくれることがあるのだ。ていねいに書くのだ！</p><button class="big" id="nrok">わかった！このルールで書く ▶</button>`;
+  $('nrok').onclick=()=>{S.noteRule=today();save();next()};window.scrollTo(0,0)}
+const noteFbNeed=()=>!!(S.noteFb&&!S.noteFb.shown);
+function noteFbShow(next){const F=S.noteFb;MODE=null;$('ttl').textContent='📓 ノート診断';
+  const bad=(F.b||[]).filter(k=>NRULE[k]),good=(F.g||[]).filter(k=>NRULE[k]);
+  $('view').innerHTML=hero(bad.length>2?'shock':'doya',`ノート診断の結果がとどいたのだ！${good.length?'いいところもあるのだ。':''}${bad.length?`直すところは <b>${bad.length}こ</b> なのだ。`:'完ぺきなのだ！！'}`)+
+   (good.length?`<div class="card"><p style="margin:0 0 4px;font-weight:800">⭕ できてたこと</p>${good.map(k=>`<p style="margin:2px 0">⭕ ${esc(NRULE[k][0])}</p>`).join('')}</div>`:'')+
+   (bad.length?`<div class="card" style="border:3px solid #e0322b"><p style="margin:0 0 4px;font-weight:800">🔧 直すこと</p>${bad.map((k,i)=>`<p style="margin:6px 0 0"><b>${i+1}. ${esc(NRULE[k][0])}</b><br><span class="sub">${esc(NRULE[k][1])}</span></p>`).join('')}</div>`:'')+
+   (F.c?`<div class="card"><p style="margin:0">💬 ${esc(F.c)}</p></div>`:'')+noteRulesHTML()+
+   `<button class="big" id="nfok">${bad.length?'つぎは気をつけて書く ▶':'このまま続ける ▶'}</button>`;
+  $('nfok').onclick=()=>{F.shown=today();const L=dlog();L.noteFb={b:bad,g:good};save();next()};window.scrollTo(0,0)}
+// 問題画面の番号の横に出す、今日気をつけること
+const noteFocus=()=>{const F=S.noteFb;if(!F||!F.shown||dayDiff(F.shown,today())>3)return '';const k=(F.b||[]).find(x=>NRULE[x]);return k?`（今日は「${NRULE[k][0]}」に気をつけるのだ）`:''};
 /* ========== パパのスマホから送る（リンクで伝言・設定） ========== */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -2695,11 +2732,13 @@ function useCode(c){c=String(c||'').trim().replace(/^.*[?&]c=/,'').replace(/&.*$
   if(o.ts)S.cmdTs=o.ts;
   if(o.t==='rest'){S.rest=S.rest||{};if(o.on)S.rest[o.d]=true;else delete S.rest[o.d];save();return 'rest:'+o.d+':'+(o.on?1:0)}
   if(o.t==='plan'){S.plan=o.v==='plus'?'plus':'normal';applyPlan();save();return 'plan'}
+  if(o.t==='note'){S.noteFb={b:(o.b||[]).filter(k=>NRULE[k]),g:(o.g||[]).filter(k=>NRULE[k]),c:String(o.c||'').slice(0,80),date:today()};save();return 'note'}
   return 'bad'}
 function codeResult(r){const md=k=>`${+k.slice(5,7)}/${+k.slice(8)}`;
   if(r==='msg')return;if(r==='pair')toast('おうちの人のスマホとつながったのだ！');
   else if(r==='same')toast('もうつながってるのだ！');
   else if(r==='old')toast('このリンクは、もう受け取ってあるのだ');
+  else if(r==='note')toast('📓 ノート診断がとどいたのだ！算数をはじめるときに見るのだ');
   else if(r==='plan')toast(S.plan==='plus'?'💪 おうちの人が「しっかりモード」にしたのだ！':'おうちの人が「ふつう」にもどしたのだ');
   else if(r.startsWith('rest:')){const [,d,on]=r.split(':');toast(on==='1'?`😷 おうちの人が ${md(d)} を「おやすみの日」にしたのだ`:`${md(d)} の「おやすみの日」が取り消されたのだ`)}
   else toast('このリンクは使えないのだ')}
@@ -2713,6 +2752,7 @@ function papaPage(){const K='gaba-papa';let ph=null;try{ph=localStorage.getItem(
     $('qok').onclick=()=>{const a=$('q1').value;if(!/^\d{4}$/.test(a)){$('qm').innerHTML='<div class="fb ng">4けたの数字を入れてください</div>';return}if(a!==$('q2').value){$('qm').innerHTML='<div class="fb ng">2回の番号がちがいます</div>';return}
       try{localStorage.setItem(K,sig('pin'+a))}catch(_){}papaPage()};return}
   const md=k=>`${+k.slice(5,7)}/${+k.slice(8)}`,tk=today();
+  let NPRE={g:[],b:[],c:''};try{if(QP.get('note')){const o=b64d(QP.get('note'));NPRE={g:(o.g||[]).filter(k=>NRULE[k]),b:(o.b||[]).filter(k=>NRULE[k]),c:String(o.c||'').slice(0,80)}}}catch(_){}
   const url=c=>location.origin+location.pathname+'?c='+c+'&openExternalBrowser=1';
   const send=(c,head)=>{const t=`${head}\n${url(c)}`;$('out').innerHTML=`<div class="card" style="margin-top:10px"><p style="margin:0 0 8px"><b>送る準備ができました</b></p>
      <a class="big" style="display:block;text-align:center;text-decoration:none;background:#06c755;color:#fff;padding:16px;border-radius:14px;font-weight:800;box-sizing:border-box" href="https://line.me/R/share?text=${encodeURIComponent(t)}">LINEで子どもに送る</a>
@@ -2723,6 +2763,10 @@ function papaPage(){const K='gaba-papa';let ph=null;try{ph=localStorage.getItem(
      <div class="tools" style="margin:0 0 6px">${['今日もがんばってるね！見てるよ','病み上がりなのにえらい！むりするなよ','明日のテスト、いつもどおりでいいぞ！','今度の休み、何して遊ぶか考えといて！'].map(t=>`<button class="mpre">${t}</button>`).join('')}</div>
      <textarea id="mtxt" maxlength="80" rows="3" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #ccc" placeholder="伝言（80字まで）"></textarea>
      <button class="wide" id="msend" style="margin-top:6px">伝言のリンクを作る</button></div>
+   <h2>📓 ノート診断を送る</h2><div class="card"><p class="sub" style="margin:0 0 6px">ノートを見て、できていたこと・直してほしいことにチェック。子どもが次に算数をはじめるときに、ガバ博士が伝えます。</p>
+     <table style="width:100%;font-size:14px"><tr><th style="text-align:left">項目</th><th>⭕できた</th><th>🔧直す</th></tr>${NK.map(k=>`<tr><td>${esc(NRULE[k][0])}</td><td style="text-align:center"><input type="checkbox" class="ng1" data-k="${k}"${NPRE.g.includes(k)?' checked':''}></td><td style="text-align:center">${k==='hissan'?'':`<input type="checkbox" class="nb1" data-k="${k}"${NPRE.b.includes(k)?' checked':''}>`}</td></tr>`).join('')}</table>
+     <textarea id="nct" maxlength="80" rows="2" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #ccc;margin-top:6px" placeholder="ひとこと（80字まで・なくてもOK）">${esc(NPRE.c)}</textarea>
+     <button class="wide" id="nsend" style="margin-top:6px">ノート診断のリンクを作る</button></div>
    <h2>😷 おやすみの日</h2><div class="card"><p class="sub" style="margin:0 0 6px">体調不良の日に。やらなくても連続記録がとぎれません（7日前までさかのぼれます）。</p>
      <input id="rd" type="date" value="${tk}" style="font-size:16px;padding:6px"> <div class="tools" style="margin:8px 0 0"><button id="ron">おやすみの日にする</button><button id="roff">取り消す</button></div></div>
    <h2>📋 1日のメニュー</h2><div class="card"><div class="tools" style="margin:0"><button id="pn">ふつう（算数20分・国語1題・英単語10分）</button><button id="pp">しっかり（算数30分・国語2題・英単語15分）</button></div></div>
@@ -2735,6 +2779,8 @@ function papaPage(){const K='gaba-papa';let ph=null;try{ph=localStorage.getItem(
   $('ron').onclick=()=>rest(true);$('roff').onclick=()=>rest(false);
   $('pn').onclick=()=>send(mkCode({t:'plan',v:'normal',ts:Date.now()},ph),'📋 特訓のメニューを「ふつう」にするリンクです。タップしてね');
   $('pp').onclick=()=>send(mkCode({t:'plan',v:'plus',ts:Date.now()},ph),'💪 特訓のメニューを「しっかり」にするリンクです。タップしてね');
+  $('nsend').onclick=()=>{const g=[...document.querySelectorAll('.ng1:checked')].map(x=>x.dataset.k),b=[...document.querySelectorAll('.nb1:checked')].map(x=>x.dataset.k),c=$('nct').value.trim().slice(0,80);if(!g.length&&!b.length&&!c){toast('チェックを入れてください');return}send(mkCode({t:'note',g,b,c,ts:Date.now()},ph),'📓 ガバ博士より：ノート診断がとどいたのだ！タップして受け取るのだ')};
+  if(QP.get('note'))setTimeout(()=>{const e=$('nsend');if(e)e.scrollIntoView({block:'center'})},200);
   $('pair').onclick=()=>send(b64e({t:'pair',ph})+'.0','🔗 特訓アプリとおうちの人のスマホをつなぐリンクです。タップしてね');
   $('preset').onclick=()=>{try{localStorage.removeItem(K)}catch(_){}papaPage()};
 }
